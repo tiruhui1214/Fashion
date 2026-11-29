@@ -24,17 +24,57 @@ if($action==='admin_product_delete'){
     if(one('SELECT id FROM order_items WHERE product_id=? LIMIT 1',[$id]))throw new RuntimeException('This product has order history. Unpublish it instead of deleting it.');
     query('DELETE FROM products WHERE id=?',[$id]);db()->commit();flash('Product deleted.');go('admin',['section'=>'products']);
 }
-if($action==='admin_variant_save'){
-    $old=$id?one('SELECT * FROM variants WHERE id=?',[$id]):null;if($id&&!$old)throw new RuntimeException('Variant not found.');
-    $pid=integer_input('product_id',1);if(!one('SELECT id FROM products WHERE id=?',[$pid]))throw new RuntimeException('Product not found.');
-    if($old&&(int)$old['product_id']!==$pid&&one('SELECT id FROM order_items WHERE variant_id=? LIMIT 1',[$id]))throw new RuntimeException('A purchased variant cannot be moved to another product.');
-    $size=text_input('size',10);if(!in_array($size,size_options(),true))throw new RuntimeException('Choose a valid size.');
-    $color=text_input('color',60);$sku=text_input('sku',80);
-    if(one('SELECT id FROM variants WHERE sku=? AND id<>?',[$sku,$id])||one('SELECT id FROM variants WHERE product_id=? AND color=? AND size=? AND id<>?',[$pid,$color,$size,$id]))throw new RuntimeException('SKU or product colour/size already exists.');
-    $values=[$pid,$color,color_input('hex'),$size,$sku,integer_input('stock',0,100000),upload('image',$old['image']??'',true),integer_input('minimum_stock_level',0,100000),isset($_POST['active'])?1:0];
-    if($id)query('UPDATE variants SET product_id=?,color=?,hex=?,size=?,sku=?,stock=?,image=?,minimum_stock_level=?,active=? WHERE id=?',array_merge($values,[$id]));
-    else query('INSERT INTO variants(product_id,color,hex,size,sku,stock,image,minimum_stock_level,active) VALUES(?,?,?,?,?,?,?,?,?)',$values);
-    flash('Variant saved.');go('admin',['section'=>'inventory','product_id'=>$pid]);
+if ($action === 'admin_variant_restock') {
+    require_once __DIR__ . '/inventory-restock.php';
+    $variantId = integer_input('id', 1, PHP_INT_MAX);
+    $quantity = integer_input('quantity', 1, INVENTORY_STOCK_LIMIT);
+    $restock = restock_variant($variantId, $quantity, scalar_value($_POST, 'restock_request_id'));
+    $message = $restock['already_recorded'] ? 'Restock already recorded.' : 'Restock saved.';
+    flash($message . ' Current stock: ' . $restock['stock'] . '.');
+    go('admin', ['section' => 'inventory', 'product_id' => $restock['product_id']]);
+}
+if ($action === 'admin_variant_save') {
+    require_once __DIR__ . '/inventory-restock.php';
+    $variant = $id ? one('SELECT product_id, image FROM variants WHERE id=?', [$id]) : null;
+    if ($id && !$variant) {
+        throw new RuntimeException('Variant not found.');
+    }
+    $productId = integer_input('product_id', 1);
+    if (!one('SELECT id FROM products WHERE id=?', [$productId])) {
+        throw new RuntimeException('Product not found.');
+    }
+    if ($variant && (int)$variant['product_id'] !== $productId && one('SELECT id FROM order_items WHERE variant_id=? LIMIT 1', [$id])) {
+        throw new RuntimeException('A purchased variant cannot be moved to another product.');
+    }
+    $size = text_input('size', 10);
+    if (!in_array($size, size_options(), true)) {
+        throw new RuntimeException('Choose a valid size.');
+    }
+    $color = text_input('color', 60);
+    $sku = text_input('sku', 80);
+    if (one('SELECT id FROM variants WHERE sku=? AND id<>?', [$sku, $id])
+        || one('SELECT id FROM variants WHERE product_id=? AND color=? AND size=? AND id<>?', [$productId, $color, $size, $id])) {
+        throw new RuntimeException('SKU or product colour/size already exists.');
+    }
+
+    $initialStock = $id ? null : integer_input('stock', 0, INVENTORY_STOCK_LIMIT);
+    $hex = color_input('hex');
+    $minimumStock = integer_input('minimum_stock_level', 0, 100000);
+    $image = upload('image', $variant['image'] ?? '', true);
+    $values = [$productId, $color, $hex, $size, $sku, $image, $minimumStock, isset($_POST['active']) ? 1 : 0];
+    if ($id) {
+        query(
+            'UPDATE variants SET product_id=?,color=?,hex=?,size=?,sku=?,image=?,minimum_stock_level=?,active=? WHERE id=?',
+            [...$values, $id]
+        );
+    } else {
+        query(
+            'INSERT INTO variants(product_id,color,hex,size,sku,image,minimum_stock_level,active,stock) VALUES(?,?,?,?,?,?,?,?,?)',
+            [...$values, $initialStock]
+        );
+    }
+    flash('Variant saved.');
+    go('admin', ['section' => 'inventory', 'product_id' => $productId]);
 }
 if($action==='admin_variant_delete'){
     db()->beginTransaction();one('SELECT id FROM variants WHERE id=? FOR UPDATE',[$id]);ensure_deletable_variant($id);query('DELETE FROM variants WHERE id=?',[$id]);db()->commit();flash('Variant deleted.');go('admin',['section'=>'inventory']);
