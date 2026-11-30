@@ -36,3 +36,22 @@
 .fashion-chat button:focus-visible,.fashion-chat a:focus-visible { outline:2px solid var(--accent,#6c5963); outline-offset:3px; }
 @media(max-width:600px) { .fashion-chat { right:12px; bottom:calc(12px + env(safe-area-inset-bottom) + var(--chat-keyboard)); }.chat-launcher { padding:13px 17px; min-height:50px; }.chat-panel { width:calc(100vw - 24px); bottom:64px; height:min(620px,calc(var(--chat-vh,100dvh) - 100px)); border-radius:18px; }.chat-panel-header { padding:15px 16px 13px; }.chat-panel-header h2 { font-size:25px; }.chat-thread { padding:16px; }.chat-compose textarea { font-size:16px; }.chat-compose small { font-size:8px; } }
 @media(prefers-reduced-motion:reduce) { .chat-thread { scroll-behavior:auto; } }
+
+.chat-quick-replies { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }.chat-quick-replies .chat-example { width:auto; min-height:44px; margin:0; }.chat-example:disabled { opacity:.55; cursor:wait; }
+
+.chat-launcher,.chat-panel-header { touch-action:none; }.chat-launcher { cursor:grab; user-select:none; }.chat-panel-header { cursor:grab; }.chat-panel-header h2 { font-size:clamp(21px,2vw,25px); }.chat-panel-header>div:first-child { min-width:0; }.chat-header-actions { flex-shrink:0; gap:0; }.chat-icon-button { width:32px; height:36px; }.chat-icon-button svg { width:19px; height:19px; }.chat-is-ball .chat-launcher { width:54px; height:54px; min-height:54px; padding:14px; justify-content:center; border-radius:50%; }.chat-is-ball .chat-launcher>span { display:none; }.chat-dragging { cursor:grabbing!important; user-select:none; box-shadow:0 12px 40px #0004; }.chat-panel-header.chat-dragging { cursor:grabbing; }.chat-history-heading h3 { margin:0 0 8px; font:400 26px var(--serif); }.chat-history-heading p { font-size:12px; line-height:1.6; color:var(--muted); }.chat-text-button { font:inherit; font-size:12px; text-decoration:underline; text-underline-offset:4px; min-height:36px; }.chat-history-list { display:grid; gap:8px; margin-top:16px; }.chat-history-list button { text-align:left; padding:14px; border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere; }.chat-history-list button:hover { background:var(--surface); }.chat-history-list span,.chat-history-list small { display:block; }.chat-history-list span { font-size:13px; line-height:1.5; }.chat-history-list small { margin-top:6px; color:var(--muted); font-size:10px; }.chat-reset-dialog { width:min(360px,calc(100vw - 32px)); padding:26px; border:1px solid var(--line); border-radius:18px; background:var(--paper); color:var(--ink); box-shadow:0 20px 70px #0003; }.chat-reset-dialog::backdrop { background:#14181766; backdrop-filter:blur(3px); }.chat-reset-dialog h3 { font:400 30px var(--serif); margin:0 0 12px; }.chat-reset-dialog p { font:12px/1.7 var(--sans); }.chat-reset-actions { display:flex; gap:10px; margin-top:20px; }.chat-reset-actions button { min-height:44px; padding:10px 14px; font-size:11px; border:1px solid var(--line); border-radius:24px; }.chat-reset-actions .chat-confirm { background:var(--ink); color:#fff; }.chat-reset-actions .chat-cancel { background:transparent; }
+
+.fashion-chat .chat-panel,.chat-reset-dialog { animation:none!important; }
+
+.chat-history-pages { display:flex; justify-content:space-between; gap:12px; margin-top:12px; }
+
+/* One quiet title and four evenly aligned tools. */
+.chat-panel-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:16px; align-items:center; }
+.chat-panel-header h2 { font-size:22px; line-height:1.2; margin:0; }
+.chat-header-actions { display:grid; grid-template-columns:repeat(4,32px); align-items:center; gap:2px; }
+.chat-header-actions .chat-icon-button { display:grid; place-items:center; width:32px; height:36px; padding:0; border-radius:8px; }
+.chat-header-actions .chat-icon-button svg { display:block; width:18px; height:18px; }
+.chat-welcome h3 { margin-top:0; }
+.chat-quick-replies { align-items:stretch; }
+.chat-quick-replies .chat-example { flex:1 1 80px; text-align:center; }
+@media(max-width:350px) { .chat-panel-header { padding:14px 12px; gap:6px; }.chat-header-actions { grid-template-columns:repeat(4,30px); gap:1px; }.chat-header-actions .chat-icon-button { width:30px; }.chat-panel-header h2 { font-size:20px; } }

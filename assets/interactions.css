@@ -1,0 +1,109 @@
+/* HIFIVE: restrained feedback, using existing typefaces and colour tokens. */
+body:not(.page-admin) :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit,.product-save,.heart,.swatch,.product-thumb,.bag-update,.chat-icon-button) {
+ transition-property:background-color,border-color,color,box-shadow,scale;
+ transition-duration:180ms;
+ transition-timing-function:ease;
+}
+:is(.product-size-buttons,.queue-size-buttons) button {
+ min-width:44px; min-height:44px;
+ transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,box-shadow 180ms ease,scale 140ms ease;
+}
+:is(.product-size-buttons,.queue-size-buttons) button:is(.is-selected,[aria-pressed="true"]) {
+ background:var(--ink); border-color:var(--ink); color:var(--paper); box-shadow:inset 0 0 0 1px var(--ink);
+}
+:is(.home-hero-arrow,.product-photo-controls button,.queue-controls button) {
+ transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,translate 180ms ease,scale 140ms ease;
+}
+:is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit) > span[aria-hidden="true"] { display:inline-block; transition:translate 180ms ease; }
+.header-tools a svg { transition:color 180ms ease,scale 180ms ease; }
+.main-nav a::after { transition-duration:180ms; }
+body:not(.page-admin) :is(.text-link,.editorial-arrow,.editorial-hero-link) {
+ background-image:linear-gradient(currentColor,currentColor); background-repeat:no-repeat; background-position:0 100%; background-size:0 1px;
+ transition:background-size 200ms ease,color 180ms ease;
+}
+@media(hover:hover) and (pointer:fine) {
+ body:not(.page-admin) :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit):not(:disabled):not([aria-disabled="true"]):hover { box-shadow:0 4px 14px #20232512; }
+ body:not(.page-admin) :is(.product-add,.queue-add,.bag-checkout,.checkout-submit):not(:disabled):not([aria-disabled="true"]):hover { filter:brightness(1.08); }
+ body:not(.page-admin) :is(.btn-outline,.product-save,.bag-update):not(:disabled):hover { background:var(--surface); color:var(--ink); border-color:var(--ink); }
+ body:not(.page-admin) :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit):not(:disabled):hover > span[aria-hidden="true"] { translate:3px 0; }
+ :is(.product-size-buttons,.queue-size-buttons) button:not(:disabled):not(.is-selected):not([aria-pressed="true"]):hover { border-color:var(--ink); background:var(--surface); color:var(--ink); }
+ :is(.product-size-buttons,.queue-size-buttons) button:not(:disabled):is(.is-selected,[aria-pressed="true"]):hover { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+ :is(.heart,.product-save):not(:disabled):hover { color:#8a293e; }
+ .heart:not(:disabled):hover { scale:1.05; transform:none; }
+ .swatch:not(:disabled):hover { scale:1.05; box-shadow:0 0 0 1px var(--ink); }
+ .product-thumb:not(:disabled):hover { border-color:var(--ink); }
+ .header-tools a:hover svg { color:#8a293e; scale:1.05; }
+ .page-home .overlay:not(.scrolled) .header-tools a:hover svg { color:#fff; }
+ body:not(.page-admin) :is(.text-link,.editorial-arrow,.editorial-hero-link):hover { background-size:100% 1px; }
+ .product-photo:hover img { transform:scale(1.025); }
+ :is([data-photo-prev],[data-queue-prev],.home-hero-arrow.prev):not(:disabled):hover { translate:-3px 0; }
+ :is([data-photo-next],[data-queue-next],.home-hero-arrow.next):not(:disabled):hover { translate:3px 0; }
+ .product-photo-controls button:not(:disabled):hover { background:var(--paper); border-color:var(--ink); }
+ .queue-controls button:not(:disabled):hover { color:#8a293e; }
+}
+body:not(.page-admin) :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit,.heart,.product-save,.bag-update):not(:disabled):not([aria-disabled="true"]):active,
+:is(.product-size-buttons,.queue-size-buttons) button:not(:disabled):active,
+:is(.home-hero-arrow,.product-photo-controls button,.queue-controls button):not(:disabled):active { scale:.98; }
+/* Keep the hero arrow's translateY transform intact; pressing uses independent scale. */
+body:not(.page-admin) .btn:not(:disabled):active { transform:none; }
+body:not(.page-admin) :is(button,a,input,select,textarea):focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+:is(.product-size-buttons,.queue-size-buttons) button:disabled { scale:1; translate:0; box-shadow:none; cursor:not-allowed; }
+@media(hover:none) {
+ .product-photo:hover img { transform:none; }
+ .heart:hover { transform:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+ body:not(.page-admin) :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit,.heart,.product-save,.bag-update,.swatch,.product-thumb,.chat-icon-button,.text-link,.editorial-arrow,.editorial-hero-link,.header-tools a svg,.product-photo img),
+ :is(.product-size-buttons,.queue-size-buttons) button,
+ :is(.home-hero-arrow,.product-photo-controls button,.queue-controls button),
+ :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit) > span[aria-hidden="true"],.main-nav a::after { transition:none!important; }
+ body:not(.page-admin) :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit,.heart,.product-save,.bag-update,.swatch,.header-tools a svg),
+ :is(.product-size-buttons,.queue-size-buttons) button,
+ :is(.home-hero-arrow,.product-photo-controls button,.queue-controls button) { scale:1!important; translate:0!important; }
+ .product-photo:hover img { transform:none; }
+ :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit):hover > span[aria-hidden="true"] { translate:0; }
+}
+
+/* Text-only links and secondary controls: include management and account pages. */
+:where(a[href]:not(:has(img,svg)):not(.btn):not(.queue-add):not(.queue-details-link):not(.bag-checkout):not([aria-disabled="true"])),
+:is(.text-button,.text-link,.bag-remove,.chat-text-button) {
+ text-underline-offset:3px;
+ transition:color 180ms ease,text-decoration-color 180ms ease,text-underline-offset 180ms ease,background-color 180ms ease,border-color 180ms ease;
+}
+:is(.information-sidebar a,.account-sidebar nav a) { border-left:2px solid transparent; padding-left:14px; border-radius:var(--radius-sm); transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease; }
+:is(.information-sidebar a,.account-sidebar nav a)[aria-current="page"] { border-left-color:var(--accent); }
+.admin-sidebar nav a { transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease; }
+:is(.chat-icon-button,.chat-example,.chat-cancel,.chat-confirm,.bag-update) { transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,translate 180ms ease,scale 140ms ease; }
+@media(hover:hover) and (pointer:fine) {
+ body :where(a[href]:not(:has(img,svg)):not(.btn):not(.queue-add):not(.queue-details-link):not(.bag-checkout):not(.danger):not([aria-disabled="true"])):hover,
+ :is(.text-button,.text-link,.bag-remove,.chat-text-button):not(.danger):not(:disabled):hover { color:#8a293e; text-decoration:underline; text-underline-offset:5px; }
+ body .main-nav a:hover { text-decoration:none; }
+ body.page-home .overlay:not(.scrolled) .main-nav a:hover,body.page-home .overlay:not(.scrolled) .header-tools a:hover { color:#fff; }
+ body .site-footer a[href]:not(.btn):hover { color:#8a293e; }
+ :is(.information-sidebar a,.account-sidebar nav a):hover { color:#8a293e; background:var(--surface); border-left-color:var(--accent); }
+ body .admin-sidebar nav a:hover { color:#fff; text-decoration:none; }
+ body:not(.page-admin) .btn:not(:disabled):not([aria-disabled="true"]):hover { transform:none; translate:0 -2px; }
+ body:not(.page-admin) :is(.product-add,.queue-add,.bag-checkout,.checkout-submit):not(:disabled):not([aria-disabled="true"]):hover { translate:0 -2px; }
+ .chat-icon-button:not(:disabled):hover { color:#8a293e; background:var(--surface); }
+ .chat-example:not(:disabled):hover { border-color:var(--accent); background:var(--surface); translate:0 -1px; }
+ .chat-cancel:not(:disabled):hover { border-color:var(--ink); background:var(--surface); }
+ .chat-confirm:not(:disabled):hover { background:var(--accent); }
+}
+body:not(.page-admin) :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit):not(:disabled):active { translate:0 0; }
+:is(.text-button,.bag-remove,.chat-text-button,.chat-example,.chat-icon-button,.chat-cancel,.chat-confirm):not(:disabled):active { scale:.98; }
+:is(.information-sidebar a,.account-sidebar nav a):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.page-admin :is(a,button,input,select,textarea):focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+@media(max-width:959px) {
+ .account-sidebar nav a { border-left:0; border-bottom:2px solid transparent; padding:10px 12px; }
+ .account-sidebar nav a[aria-current="page"] { border-bottom-color:var(--accent); }
+}
+@media(prefers-reduced-motion:reduce) {
+ a[href]:not(:has(img,svg)),:is(.text-button,.text-link,.bag-remove,.chat-text-button,.chat-example,.chat-icon-button,.chat-cancel,.chat-confirm,.information-sidebar a,.account-sidebar nav a,.admin-sidebar nav a) { transition:none!important; }
+ body:not(.page-admin) :is(.btn,.product-add,.queue-add,.bag-checkout,.checkout-submit),:is(.chat-example,.chat-icon-button,.chat-cancel,.chat-confirm,.text-button,.bag-remove,.chat-text-button) { translate:0!important; scale:1!important; }
+}
+
+/* One underline per text control, rather than stacking border and gradient lines. */
+:is(.text-link,.text-button,.editorial-arrow,.editorial-hero-link):not(.btn) { border-bottom-color:transparent; background-image:none; text-decoration-line:underline; text-decoration-thickness:1px; }
+.text-button.danger:hover { color:#762a27; }
+
+@media(hover:hover) and (pointer:fine) { .admin-main a:not(.btn):not(.danger):not(:has(img,svg)):hover { color:#8a293e; text-decoration:underline; text-underline-offset:5px; } }

@@ -44,3 +44,13 @@ function promotion_status(array $promotion,?DateTimeImmutable $now=null): string
 function promotion_schema_ready(): bool {
     return one("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='promotions'")!==null;
 }
+
+function promotion_rejection_reason(?array $promotion,?DateTimeImmutable $now=null):?string {
+ if(!$promotion)return 'Promotion code not found. Check the code and try again.';
+ return match(promotion_status($promotion,$now)){
+  'Disabled'=>'This promotion has been disabled.',
+  'Scheduled'=>'This promotion has not started yet.',
+  'Expired'=>'This promotion has expired.',
+  default=>null,
+ };
+}

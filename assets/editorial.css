@@ -208,3 +208,10 @@
 @media(prefers-reduced-motion:reduce) {
  .page-home .site-header.editorial-header.overlay::before { transition:none; }
 }
+
+/* Collection captions sit on the photograph with a borderless readability gradient. */
+.editorial-department > div { position:relative; isolation:isolate; }
+.editorial-department > div::after { content:""; position:absolute; inset:35% 0 0; z-index:1; pointer-events:none; background:linear-gradient(to bottom,transparent,rgba(15,17,16,.12) 35%,rgba(15,17,16,.68)); }
+.editorial-department-meta { position:absolute; z-index:2; inset:auto 0 0; padding:28px; margin:0; color:#fff; }
+.editorial-department-meta h3,.editorial-department-meta small,.editorial-department-meta > span { color:#fff; }
+@media(max-width:700px) { .editorial-department-meta { padding:14px 10px; }.editorial-department-meta h3 { font-size:clamp(20px,4.4vw,30px); } }

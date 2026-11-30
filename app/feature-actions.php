@@ -35,11 +35,18 @@ if($action==='cart_select'){
     if($ids)query('UPDATE cart_items SET is_selected=1 WHERE user_id=? AND id IN ('.implode(',',array_fill(0,count($ids),'?')).')',array_merge([$uid],$ids));
     db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Selection updated.']);flash('Selection updated.');go('cart');
 }
+if($action==='cart_variant_edit'){
+ $itemId=integer_input('id',1);
+ $target=cart_variant_from_choices($uid,$itemId,text_input('color',60),text_input('size',10));
+ $result=cart_change_variant($uid,$itemId,$target,integer_input('quantity',1,99),integer_input('original_variant_id',1),integer_input('original_quantity',1,99));
+ $message=$result['merged']?'Variant updated and matching items combined.':'Colour and size updated.';
+ if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>$message]);flash($message);go('cart');
+}
 if($action==='cart_update'){
     $id=integer_input('id',1);$quantity=integer_input('quantity',1,99);
     db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);
     $r=one('SELECT c.id,v.stock,v.active variant_active,p.active FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id WHERE c.id=? AND c.user_id=? FOR UPDATE',[$id,$uid]);
-    if(!$r||!$r['active']||!$r['variant_active']||$quantity>$r['stock'])throw new RuntimeException('Requested quantity or product is unavailable.');
+    if(!$r||!$r['active']||!$r['variant_active'])throw new FormValidationException('This item is unavailable. Remove or unselect it.',[], $id);if($quantity>(int)$r['stock']){$message='Only '.(int)$r['stock'].' available. Reduce the quantity.';throw new FormValidationException($message,['quantity'=>$message],$id);}
     query('UPDATE cart_items SET quantity=? WHERE id=? AND user_id=?',[$quantity,$id,$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Bag updated.']);flash('Bag updated.');go('cart');
 }
 if($action==='cart_delete'){

@@ -81,7 +81,7 @@ function stripe_session_for_order(int $id,?callable $request=null):array {
   query('UPDATE payments SET payment_status=? WHERE order_id=?',[($payment['payment_status']==='Pending'?'Creating':'Recovering'),$id]);
   db()->commit();
  }catch(Throwable $e){if(db()->inTransaction())db()->rollBack();throw $e;}
- $params=['mode'=>'payment','payment_method_types'=>['card'],'client_reference_id'=>(string)$id,
+ $params=['mode'=>'payment','allowed_payment_method_types'=>['card'],'client_reference_id'=>(string)$id,
   'metadata'=>['app'=>'hifive','order_id'=>(string)$id,'order_reference'=>$order['reference']],
   'success_url'=>$settings['public_url'].'/index.php?page=payment&order='.$id.'&return=1',
   'cancel_url'=>$settings['public_url'].'/index.php?page=payment&order='.$id,

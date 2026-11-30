@@ -48,6 +48,7 @@ $sessions=[];$calls=0;
 $remote=static function(string $method,string $path,array $params=[],string $key='')use(&$sessions,&$calls):array {
  check(!db()->inTransaction(),'Remote API never runs inside DB transaction');$calls++;
  if($method==='POST'&&$path==='/checkout/sessions'){
+  check(!array_key_exists('payment_method_types',$params)&&($params['allowed_payment_method_types']??null)===['card'],'Endive creation uses supported allowed payment methods parameter');
   $id='cs_test_fixture'.$params['metadata']['order_id'];
   return $sessions[$id]??=$params+['id'=>$id,'object'=>'checkout.session','livemode'=>false,'status'=>'open','payment_status'=>'unpaid','amount_total'=>$params['line_items'][0]['price_data']['unit_amount'],'currency'=>'myr','url'=>'https://checkout.stripe.com/c/pay/'.$id,'payment_intent'=>'pi_fixture'];
  }

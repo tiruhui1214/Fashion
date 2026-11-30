@@ -33,7 +33,7 @@ jobs:
           for file in index.php setup.php config.example.php ai.example.php payment.example.php stripe-webhook.php; do
             php -l "$file"
           done
-          for test in promotions features recommendation-service assistant-service schema-readiness new-in recommendation-context homepage-content stripe-api payment-schema stripe-payments; do
+          for test in promotions features recommendation-service assistant-service schema-readiness new-in recommendation-context homepage-content stripe-api payment-schema stripe-payments search customer-addresses review-query cart-edit validation recommendation-cache recommendation-demo assistant-intents assistant-history; do
             php "tests/$test.php"
           done
       - name: Install SFTP client library

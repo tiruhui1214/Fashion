@@ -96,11 +96,14 @@ function cart_recommendation_result(array $selected): array {
     $config=ai_settings();
     if(empty($config['enabled'])||empty($config['cart_ai_enabled'])||empty($config['api_key'])||empty($config['model']))return recommendations([], '', [], $selected);
     $fingerprint=hash('sha256',json_encode([$selected,recommendation_catalog(),$config['model']],JSON_THROW_ON_ERROR));
-    $cached=$_SESSION['cart_recommendations']??null;
-    if($cached&&$cached['fingerprint']===$fingerprint&&$cached['expires']>time())return refresh_recommendations($cached['result']);
-    $context=array_map(fn($r)=>['name'=>$r['name'],'category'=>$r['category'],'color'=>$r['color'],'size'=>$r['size']],$selected);
-    $result=recommendations([],'Suggest complementary items for these already selected garments. Do not recommend replacements for occupied outfit roles. Selected garments: '.json_encode($context,JSON_UNESCAPED_UNICODE),[],$selected);
-    $_SESSION['cart_recommendations']=['fingerprint'=>$fingerprint,'expires'=>time()+600,'result'=>$result];return $result;
+    require_once __DIR__.'/recommendation-cache.php';
+    return recommendation_cached($fingerprint,static function()use($selected){
+        $context=array_map(fn($r)=>['name'=>$r['name'],'category'=>$r['category'],'color'=>$r['color'],'size'=>$r['size']],$selected);
+        return recommendations([],'Suggest complementary items for these already selected garments. Do not recommend replacements for occupied outfit roles. Selected garments: '.json_encode($context,JSON_UNESCAPED_UNICODE),[],$selected);
+    },'refresh_recommendations',static function()use($config){
+        $uid=(int)($_SESSION['uid']??0);$current=$uid?selected_cart($uid):[];
+        return hash('sha256',json_encode([$current,recommendation_catalog(),$config['model']],JSON_THROW_ON_ERROR));
+    });
 }
 function render_recommendations(array $result): void { ?>
 <p class="eyebrow"><?=e($result['mode'])?></p><?php if($result['notice']):?><p class="notice info"><?=e($result['notice'])?></p><?php endif;?>

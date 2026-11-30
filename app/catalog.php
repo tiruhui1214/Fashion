@@ -5,9 +5,10 @@ $categoryRow=!empty($_GET['category'])?one('SELECT * FROM categories WHERE id=?'
 if($categoryRow)$department=$categoryRow['department'];
 $scope=$categoryRow?'category_'.$categoryRow['id']:($department?'department_'.strtolower($department):'all');
 $catalogBanner=catalog_banner($scope);
-$search=trim((string)($_GET['search']??''));$where=['p.active=1'];$params=[];
+require_once __DIR__.'/search-service.php';
+$search=search_term($_GET['search']??'');$where=['p.active=1'];$params=[];
 if(in_array($department,['Women','Men','Kids'],true)){$where[]='c.department=?';$params[]=$department;}
-if($search!==''){$where[]='(p.name LIKE ? OR p.description LIKE ?)';$params[]='%'.$search.'%';$params[]='%'.$search.'%';}
+if($search!==''){$where[]=search_predicate();$params=array_merge($params,search_parameters($search));}
 if(!empty($_GET['category'])){$where[]='c.id=?';$params[]=(int)$_GET['category'];}
 $variantWhere=['v.product_id=p.id','v.active=1','v.stock>0'];
 if(!empty($_GET['color'])){$variantWhere[]='v.color=?';$params[]=(string)$_GET['color'];}

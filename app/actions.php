@@ -1,7 +1,7 @@
 <?php
 if($_SERVER['REQUEST_METHOD']!=='POST')return;
 $wishlistJson=($_POST['action']??'')==='wishlist'&&str_contains($_SERVER['HTTP_ACCEPT']??'','application/json');
-$cartJson=in_array($_POST['action']??'',['cart_add','cart_select','cart_update','cart_delete'],true)&&str_contains($_SERVER['HTTP_ACCEPT']??'','application/json');
+$cartJson=in_array($_POST['action']??'',['cart_add','cart_select','cart_update','cart_delete','cart_variant_edit'],true)&&str_contains($_SERVER['HTTP_ACCEPT']??'','application/json');
 $asyncJson=$wishlistJson||$cartJson;
 if($cartJson)require_once __DIR__.'/cart-drawer.php';
 $asyncReply=static function(array $body,int $status=200): never {
@@ -56,9 +56,10 @@ try {
  if(isset($GLOBALS['pdo'])&&$GLOBALS['pdo']->inTransaction())$GLOBALS['pdo']->rollBack();
  try{if(db()->inTransaction())db()->rollBack();}catch(Throwable $ignored){}
  if($ex instanceof PDOException){error_log($ex->getMessage());$message=$ex->getCode()==='23000'?'This record is in use, or a value already exists. Check the data before trying again.':'Database operation failed. Please try again.';}else $message=$ex->getMessage();
- if($asyncJson)$asyncReply(['ok'=>false,'message'=>$message],$ex instanceof PDOException?500:400);
+ if($asyncJson)$asyncReply(['ok'=>false,'message'=>$message,'errors'=>$ex instanceof FormValidationException?$ex->errors:[],'item_id'=>$ex instanceof FormValidationException?$ex->itemId:null],$ex instanceof PDOException?500:400);
+ if($ex instanceof FormValidationException)$_SESSION['field_errors']=['action'=>$action,'errors'=>$ex->errors,'item_id'=>$ex->itemId,'record_id'=>is_scalar($_POST['id']??null)?(string)$_POST['id']:null];
  flash($message,'error');
  // Keep normal field values across the redirect; never retain passwords, tokens or uploaded files.
- $_SESSION['old']=array_filter($_POST,fn($key)=>!in_array($key,['password','confirm_password','csrf','checkout_key'],true),ARRAY_FILTER_USE_KEY);
+ $_SESSION['old']=array_filter($_POST,fn($value,$key)=>is_scalar($value)&&!in_array($key,['password','confirm_password','csrf','checkout_key'],true),ARRAY_FILTER_USE_BOTH);
 }
 header('Location: '.url((string)($_GET['page']??'home'),array_diff_key($_GET,['page'=>true])));exit;

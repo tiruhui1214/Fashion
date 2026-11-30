@@ -1,17 +1,18 @@
 <?php
 // All operations arrive through the existing admin_required() and CSRF gates.
+require __DIR__.'/admin-address-actions.php';
 if($action==='admin_customer_save'){
     $name=text_input('name',100);$email=strtolower(text_input('email',190));$phone=validated_phone(scalar_value($_POST,'phone'),true);$enabled=isset($_POST['active'])?1:0;
-    if(!filter_var($email,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Invalid email.');
+    if(!filter_var($email,FILTER_VALIDATE_EMAIL))throw new FormValidationException('Enter a valid email address.',['email'=>'Enter a valid email address.']);
     if($id&&!one("SELECT id FROM users WHERE id=? AND role='customer'",[$id]))throw new RuntimeException('Customer not found.');
-    if(one('SELECT id FROM users WHERE email=? AND id<>?',[$email,$id]))throw new RuntimeException('Email is already registered.');
+    if(one('SELECT id FROM users WHERE email=? AND id<>?',[$email,$id]))throw new FormValidationException('Email is already registered.',['email'=>'This email is already registered.']);
     if($id)query("UPDATE users SET name=?,email=?,phone=?,active=? WHERE id=? AND role='customer'",[$name,$email,$phone,$enabled,$id]);
     else{$password=scalar_value($_POST,'password');if(strlen($password)<8||strlen($password)>72)throw new RuntimeException('Use a password between 8 and 72 characters.');query('INSERT INTO users(name,email,phone,active,password_hash) VALUES(?,?,?,?,?)',[$name,$email,$phone,$enabled,password_hash($password,PASSWORD_DEFAULT)]);}
     flash('Customer saved.');go('admin',['section'=>'customers']);
 }
 if($action==='admin_product_save'){
     $category=integer_input('category_id',1);if(!one('SELECT id FROM categories WHERE id=?',[$category]))throw new RuntimeException('Choose a category.');
-    $price=scalar_value($_POST,'price');$cents=to_cents($price);if($cents<1||$cents>99999999)throw new RuntimeException('Price must be RM 0.01–999999.99.');
+    $price=scalar_value($_POST,'price');try{$cents=to_cents($price);}catch(InvalidArgumentException $e){throw new FormValidationException('Enter a valid price with up to two decimal places.',['price'=>'Enter a valid price with up to two decimal places.']);}if($cents<1||$cents>99999999)throw new RuntimeException('Price must be RM 0.01–999999.99.');
     $values=[$category,text_input('name',150),from_cents($cents),text_input('description',10000),text_input('material',255),isset($_POST['featured'])?1:0,isset($_POST['active'])?1:0];
     $style=scalar_value($_POST,'style');$occasion=scalar_value($_POST,'occasion');
     if(mb_strlen($style)>255||mb_strlen($occasion)>255)throw new RuntimeException('Style and occasion tags must be at most 255 characters.');

@@ -1,16 +1,7 @@
-<?php if($pendingPayment):?><div class="drawer-empty"><h3>Checkout in progress.</h3><p>Your bag is held while selected stock is reserved. Finish or cancel the unpaid test payment to edit your items.</p><a class="btn" href="<?=e(url('payment',['order'=>$pendingPayment['id']]))?>">Continue payment →</a></div><?php return;endif;?>
-<?php if(!$allRows):?>
-<div class="drawer-empty"><h3>Your bag is empty.</h3><p>Find something for your everyday.</p><a class="btn" href="<?=e(url('catalog'))?>">Explore the collection</a></div>
-<?php else:?>
-<form method="post" action="<?=e(url('cart'))?>" id="drawer-cart-selection" class="drawer-selection"><?=token()?><input type="hidden" name="action" value="cart_select"><label class="checkbox"><input type="checkbox" data-drawer-select-all <?=count($rows)===count($allRows)?'checked':''?>>Select all</label><span><?=count($rows)?> of <?=count($allRows)?> selected</span></form>
-<div class="drawer-items">
-<?php foreach($allRows as $r):?><article class="drawer-item" data-cart-item="<?=$r['id']?>"><a href="<?=e(url('product',['id'=>$r['product_id']]))?>"><img src="<?=e(safe_image($r['image']))?>" alt="<?=e($r['name'])?>" width="88" height="116"></a><div>
-<label class="checkbox"><input type="checkbox" form="drawer-cart-selection" name="selected[]" value="<?=$r['id']?>" <?=$r['is_selected']?'checked':''?> data-drawer-selected><span><?=e($r['name'])?></span></label><p><?=e($r['color'].' / '.$r['size'])?></p><strong><?=money($r['price'])?></strong>
-<?php if(!$r['active']||$r['quantity']>$r['stock']):?><p class="error-text">Unavailable in this quantity. Update, remove or unselect it.</p><?php endif;?>
-<form method="post" action="<?=e(url('cart'))?>" class="drawer-quantity"><?=token()?><input type="hidden" name="action" value="cart_update"><input type="hidden" name="id" value="<?=$r['id']?>"><label>Qty<input type="number" name="quantity" min="1" max="99" value="<?=$r['quantity']?>" required aria-label="Quantity for <?=e($r['name'])?>"></label><button type="submit" class="text-button">Update</button></form>
-<form method="post" action="<?=e(url('cart'))?>" data-confirm="Remove this item from your bag?"><?=token()?><input type="hidden" name="action" value="cart_delete"><input type="hidden" name="id" value="<?=$r['id']?>"><button class="text-button muted">Remove</button></form>
-</div><strong class="drawer-line-total"><?=money((float)$r['price']*$r['quantity'])?></strong></article><?php endforeach;?></div>
-<?php if($rows):?><section class="drawer-recommendations"><button type="button" class="text-link" data-cart-recommend>Complete your selected outfit ↗</button><div data-cart-recommendations></div></section><?php endif;?>
-<footer class="drawer-summary"><p class="summary-line"><span>Selected subtotal</span><strong><?=money($quote['subtotal']/100)?></strong></p><p class="summary-line"><span>Delivery</span><span><?=money($quote['shipping']/100)?></span></p><p class="summary-line"><span>Estimated total</span><strong><?=money($quote['total']/100)?></strong></p><small>Discounts applied at checkout. Unselected items stay in your bag.</small>
-<?php if($rows&&!$unavailable):?><a class="btn full" href="<?=e(url('checkout'))?>">Checkout selected items →</a><?php else:?><p class="notice info"><?=$unavailable?'Update or unselect unavailable items to continue.':'Select an item to continue.'?></p><?php endif;?></footer>
-<?php endif;?>
+<?php if($pendingPayment):?><div class="drawer-empty"><h3>Checkout in progress.</h3><p>Your selected stock is reserved. Finish or cancel the unpaid test checkout before changing your bag.</p><a class="btn" href="<?=e(url('payment',['order'=>$pendingPayment['id']]))?>">Continue payment ↗</a></div><?php return;endif;?>
+<?php if(!$allRows):?><div class="drawer-empty"><h3>Your bag is empty.</h3><p>Find something for your everyday.</p><a class="btn" href="<?=e(url('catalog'))?>">Explore the collection ↗</a></div>
+<?php else:$isDrawer=true;$cartSelectionId='drawer-cart-selection';?>
+<div class="drawer-cart-body"><form method="post" action="<?=e(url('cart'))?>" id="<?=$cartSelectionId?>" class="drawer-selection"><?=token()?><input type="hidden" name="action" value="cart_select"><label class="checkbox"><input type="checkbox" data-drawer-select-all <?=count($rows)===count($allRows)?'checked':''?>>Select all</label><span><?=count($rows)?> of <?=count($allRows)?> selected</span></form>
+<div class="drawer-items"><?php require __DIR__.'/cart-items.php';?></div>
+<?php if($rows):?><section class="drawer-recommendations"><h3>Complete your selection.</h3><p data-recommendation-status role="status"></p><div data-cart-recommendations data-selection-key="<?=e($selectionKey)?>"></div></section><?php endif;?></div>
+<?php require __DIR__.'/cart-summary.php';endif;?>
