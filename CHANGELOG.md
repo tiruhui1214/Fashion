@@ -416,3 +416,84 @@
 ## 2026-11-27｜顶部账户图标
 
 - 顶部 Account／Sign in 文字替换为与搜索、收藏、购物袋一致的线条人物图标；链接、悬停提示及屏幕阅读器名称保留。
+
+
+## 2026-11-30｜Editorial 首页与后台图片管理
+
+- 首页改为 50/50 双图首屏、居中 Logo 导航、轻量提示条、留白介绍、部门画册、新品、品牌故事、专题与精选商品；保留原字体和色系。
+- 第一张 Hero 保留原图，第二张内置示意图提供摄影默认图；额外 Hero 和原 Campaign 保留并映射到 lookbook／专题区。
+- 增加后台 Editorial sections：故事与专题的桌面／手机图片、图片描述、标题／段落／按钮／链接及显示开关可独立保存；沿用 banners、settings、图片上传验证和管理员权限，不新增数据库表。
+- 摄影素材本地保存并在 README 记录来源与授权；不添加虚构媒体、评价、获奖或新订阅功能。保留队友的 Add Stock 功能、商品／购物车／登录／收藏／聊天逻辑。
+- 验证：140 项 PHP 规则／服务／首页检查、7 个后台保存场景、100 项浏览器检查通过，覆盖原图保留、字体色系、桌面／平板／手机、图片加载、空目录、隐藏故事、展开菜单及后台图片字段。独立检查发现的表单回填串值已修复并回归验证。
+- 本地原有上传图缺失时，从现有网站读取公开副本供本地预览，未覆盖已有图片、修改线上数据库或部署网站。
+
+
+## 2026-11-30｜恢复首页三个标题的原文与字体样式
+
+- 部门标题恢复 FIND YOUR EVERYDAY / Yours, in every way.；新品恢复 JUST ARRIVED / A fresh perspective.；精选恢复 THE CONSIDERED EDIT / Good things, on repeat.。
+- 恢复原 Cormorant Garamond 正体与局部斜体、原字号／字距／字重，以及 Manrope 小标题样式；保留新首页布局与图片管理。
+- 验证：12 项桌面／390px／320px 浏览器检查通过，覆盖原文、局部斜体、字体及无横向溢出；PHP 语法通过。
+
+
+## 2026-11-30｜移除重复专题区
+
+- 移除衣架照片＋Good things, on repeat. 的整块左右专题布局及对应后台编辑入口；保留精选商品区与其原文／斜体标题。
+- 旧设置和素材不删除，其他首页排版不变；Hero 文字布局本次仅提出建议。
+
+
+## 2026-11-30｜Hero 单组文案
+
+- 双图首屏仅在左下显示第一张的标题与购物文字链接；右侧纯图片，不叠文字或遮罩。
+- 移除两侧重复标签、编号、说明段落和装饰 H，胶囊 CTA 改为细线文字链接；字体和色系不变，后台配置保留。
+- 验证：12 项桌面／手机浏览器检查通过，覆盖单组标题、纯图片右侧、唯一文字链接及无横向溢出；PHP 语法通过。
+
+
+## 2026-11-30｜透明首页导航与白色 Logo
+
+- 首页导航叠在照片上，初始透明底、浅色文字／图标及用户提供的白色 Logo；滚动后恢复原浅色实底和原 Logo。
+- 白色 SVG 只移除整块黑色背景，原 D 盘文件不修改。保留双图结构、现有文字和业务功能，未开始单图或新动效改造。
+- 验证：20 项桌面／手机检查通过，覆盖透明背景、滚动切换、Logo 显隐、其他页面、双图保留和 SVG 四角 alpha=0；PHP 语法通过。
+
+
+## 2026-11-30 | React Bits MCP setup
+
+- Added components.json with the @react-bits registry for component discovery.
+- Registered the shadcn MCP server in this computer's Codex configuration; teammates must configure their own Codex client.
+- No React runtime, components, or page animations installed. Restart Codex to load the server.
+- Validation: parsed project JSON and Codex TOML; verified registry URL and server launch configuration. Live MCP connection must be checked after restart.
+
+
+## 2026-11-30 | Hero navigation contrast
+
+- Added a dark translucent, blurred homepage navigation background for readable white navigation and logo.
+- White navigation background now appears near the end of the hero, with a 0.7-second colour transition; reverse scrolling restores the dark state.
+- Recalculates on resize and respects reduced-motion preferences. Existing hero images and layout retained.
+- Validation: JavaScript syntax and header scroll-state checks.
+
+
+## 2026-11-30 | Feathered hero navigation gradient
+
+- Replaced the rectangular translucent navigation fill and blur with a dark-to-transparent gradient extending 100px below the header.
+- Gradient ignores pointer input and fades out when the white scrolled navigation appears; reduced-motion preferences retained.
+- Validation: checked gradient, scrolled override and non-interactive pseudo-element rules.
+
+
+## 2026-11-30｜全站动效与响应式布局
+
+### 修改
+
+- 首页前两个已发布 Hero 改为每次一张、6 秒交叉淡入淡出；图片轻微推近、标题单词 Staggered reveal，提供箭头、圆点和方向键。后台图片、文案和目标链接继续可编辑，额外 Hero 保持 lookbook 展示。
+- 保留无边界暗色导航渐变、白色 Logo 和接近 Hero 底部时转浅色的效果。
+- 前后台使用原生跨文档 View Transitions；不支持时对普通站内页面链接渐隐并正常导航，支持返回恢复。购物、付款及后台表单仍走原有服务器流程。
+- 商品网格 4／3／2 列、24／24／12px 间隔；视口进入动画按 0.05 秒错开，不重复滚动播放。
+- 手机菜单和现有 details／FAQ 展开折叠；原生删除、取消等确认替换为可键盘操作的弹窗，保留原确认文字、submitter、验证和正常 POST。动效文件不可用时保留原生确认。
+- 弹窗和聊天助手使用 scale 0.95→1、opacity 0→1；浮动通知从顶部滑入。包含减少动态效果、标签页隐藏、焦点及悬停暂停。
+- 更新 README 部署及后台图片尺寸说明。没有新增 React 运行时、数据库迁移、配置变更、提交或部署。
+
+### 验证
+
+- PHP／JavaScript 语法检查。
+- 隔离浏览器预览：51 项布局、交互、键盘、减少动态效果及聊天检查；11 项实际自动播放、悬停暂停、原生页面过渡、降级导航／返回及无 JS 检查。
+- 另行复核确认提交安全，补充遗漏资源时原生确认后备；4 项后备确认、无效表单、快速反向折叠及焦点暂停检查通过。
+
+最终应用后验证：原有 8 组 PHP 测试共 140 项通过；本次浏览器预览共 66 项通过；PHP／JS 语法和 git diff --check 通过。

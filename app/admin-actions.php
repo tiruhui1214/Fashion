@@ -1,6 +1,7 @@
 <?php
 $section=(string)($_POST['section']??'dashboard');$id=(int)($_POST['id']??0);
 require __DIR__.'/admin-feature-actions.php';
+if($action==='admin_home_content_save'){require __DIR__.'/admin-home-content-actions.php';return;}
 if(in_array($action,['admin_promotion_save','admin_promotion_delete'],true)){
  require __DIR__.'/admin-promotions-actions.php';
  return;
@@ -26,9 +27,10 @@ if(in_array($action,['admin_catalog_banner_save','admin_catalog_banner_reset'],t
 }elseif($action==='admin_banner_save'){
  $old=$id?one('SELECT * FROM banners WHERE id=?',[$id]):null;
  $placement=(string)($_POST['placement']??'hero');$alignment=(string)($_POST['alignment']??'left');
+ if($id&&!$old)throw new RuntimeException('Banner not found.');
  if(!in_array($placement,['hero','campaign'],true)||!in_array($alignment,['left','center','right'],true))throw new RuntimeException('Invalid banner settings.');
  $title=text_input('title',150);$subtitle=text_input('subtitle',255);$button=text_input('button_text',60);$link=text_input('link',255);
- if(!preg_match('/^index\.php\?page=(catalog|product|about)(&[a-z_]+=[a-zA-Z0-9%+_-]+)*$/D',$link))throw new RuntimeException('Use an internal link, for example index.php?page=catalog&department=Women');
+ if(!homepage_valid_link($link))throw new RuntimeException('Use an internal index.php destination.');
  $values=[$placement,$title,$subtitle,upload('image',$old['image']??'',true),upload('mobile_image',$old['mobile_image']??''),color_input('text_color'),$alignment,$button,$link,integer_input('sort_order',0,999),isset($_POST['active'])?1:0];
  if($id)query('UPDATE banners SET placement=?,title=?,subtitle=?,image=?,mobile_image=?,text_color=?,alignment=?,button_text=?,link=?,sort_order=?,active=? WHERE id=?',array_merge($values,[$id]));
  else query('INSERT INTO banners(placement,title,subtitle,image,mobile_image,text_color,alignment,button_text,link,sort_order,active) VALUES(?,?,?,?,?,?,?,?,?,?,?)',$values);

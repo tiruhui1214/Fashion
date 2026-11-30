@@ -3,11 +3,22 @@ const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const decorativeAnimations = new Set();
 const header=document.querySelector('.site-header.overlay');
-if(header){const updateHeader=()=>header.classList.toggle('scrolled',window.scrollY>60);updateHeader();window.addEventListener('scroll',updateHeader,{passive:true});}
+if(header){
+  const homeHero=document.querySelector('.page-home .editorial-hero');
+  const updateHeader=()=>{
+    const pastHero=homeHero
+      ? homeHero.getBoundingClientRect().bottom<=header.offsetHeight+80
+      : window.scrollY>60;
+    header.classList.toggle('scrolled',pastHero);
+  };
+  updateHeader();
+  window.addEventListener('scroll',updateHeader,{passive:true});
+  window.addEventListener('resize',updateHeader,{passive:true});
+}
 const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('.main-nav');
 menu?.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
 document.querySelector('[data-dismiss]')?.addEventListener('click',e=>e.target.closest('.notice').remove());
-document.querySelectorAll('form[data-confirm]').forEach(form=>form.addEventListener('submit',e=>{if(!window.confirm(form.dataset.confirm))e.preventDefault();}));
+document.addEventListener('submit',event=>{const form=event.target.closest('form[data-confirm]');if(!event.defaultPrevented&&form&&!window.hifiveConfirmReady&&!window.confirm(form.dataset.confirm))event.preventDefault();});
 document.querySelectorAll('[data-card-image]').forEach(button=>button.addEventListener('click',()=>{const card=button.closest('.product-card');softImageSwap(card.querySelector('.product-photo img'),button.dataset.cardImage);card.querySelectorAll('.swatch').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false');});button.classList.add('selected');button.setAttribute('aria-pressed','true');}));
 // Manual browsing keeps one shopping CTA and avoids an extra autoplay/pause control.
 const slides = [...document.querySelectorAll('.hero-slide')];
@@ -89,19 +100,19 @@ function softImageSwap(image, source) {
 let reveal;
 if ('IntersectionObserver' in window) {
   document.querySelectorAll('.department-grid, .product-grid').forEach(grid => {
-    [...grid.children].forEach((card, index) => card.dataset.revealDelay = String((index % 4) * 75));
+    [...grid.children].forEach((card, index) => card.dataset.revealDelay = String((index % Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length)) * 50));
   });
   reveal = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
       decorate(entry.target,
-        [{ opacity: .55, transform: 'translateY(22px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'translateY(0)' }],
         { duration: 680, fill: 'backwards', delay: Number(entry.target.dataset.revealDelay || 0), easing: 'cubic-bezier(.22,.61,.36,1)' }
       );
       reveal.unobserve(entry.target);
     });
   }, { threshold: .1 });
-  document.querySelectorAll('.section-heading, .department-card, .product-card').forEach(element => reveal.observe(element));
+  document.querySelectorAll('.section-heading, .editorial-section-heading, .department-card, .product-card').forEach(element => reveal.observe(element));
 }
 
 // A small image drift follows the pointer only on desktop collection cards.

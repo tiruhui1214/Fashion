@@ -24,7 +24,7 @@ function money($value): string { return 'RM '.number_format((float)$value,2); }
 function text_input(string $name,int $max=255): string { $v=trim((string)($_POST[$name]??'')); if($v===''||mb_strlen($v)>$max) throw new RuntimeException(ucwords(str_replace('_',' ',$name))." is required (maximum $max characters)."); return $v; }
 function integer_input(string $name,int $min=0,int $max=100000): int { $v=filter_var($_POST[$name]??null,FILTER_VALIDATE_INT); if($v===false||$v===null||$v<$min||$v>$max)throw new RuntimeException("Enter a valid $name between $min and $max."); return $v; }
 function color_input(string $name): string { $v=(string)($_POST[$name]??'');if(!preg_match('/^#[0-9a-fA-F]{6}$/',$v))throw new RuntimeException('Choose a valid colour.');return $v; }
-function safe_image(?string $path): string { if(in_array($path,['assets/branding/HIFIVE_PrimaryLogo.svg','assets/branding/HIFIVE_BrandLogo.svg','assets/branding/HIFIVE_Favicon.svg'],true))return $path; if($path&&preg_match('~^(assets/[a-zA-Z0-9_.-]+\.(svg|jpg|jpeg|png|webp)|uploads/[a-f0-9]+\.(jpg|png|webp))$~D',$path)) return $path; return 'assets/product-sage.svg'; }
+function safe_image(?string $path): string { if(in_array($path,['assets/branding/HIFIVE_PrimaryLogo.svg','assets/branding/HIFIVE_BrandLogo.svg','assets/branding/HIFIVE_Favicon.svg','assets/branding/HIFIVE_PrimaryLogoWhite.svg'],true))return $path; if($path&&preg_match('~^(assets/[a-zA-Z0-9_.-]+\.(svg|jpg|jpeg|png|webp)|uploads/[a-f0-9]+\.(jpg|png|webp))$~D',$path)) return $path; return 'assets/product-sage.svg'; }
 function upload(string $field,string $existing='',bool $required=false): string {
  $f=$_FILES[$field]??null;
  if(!$f||$f['error']===UPLOAD_ERR_NO_FILE){if($required&&!$existing)throw new RuntimeException('Please upload an image.');return $existing;}
@@ -72,7 +72,9 @@ require_once __DIR__ . '/feature-services.php';
 
 // Fixed, reviewed brand assets; arbitrary uploaded SVG remains disallowed.
 function brand_asset(string $kind='primary'): string {
- $files=['primary'=>'HIFIVE_PrimaryLogo.svg','brand'=>'HIFIVE_BrandLogo.svg','favicon'=>'HIFIVE_Favicon.svg'];
+ $files=['primary'=>'HIFIVE_PrimaryLogo.svg','brand'=>'HIFIVE_BrandLogo.svg','favicon'=>'HIFIVE_Favicon.svg','primary_white'=>'HIFIVE_PrimaryLogoWhite.svg'];
  $path='assets/branding/'.($files[$kind]??$files['primary']);
  return $path.'?v='.filemtime(ROOT.'/'.$path);
 }
+
+require_once __DIR__.'/home-content.php';

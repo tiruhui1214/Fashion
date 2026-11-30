@@ -213,7 +213,7 @@ Set-Location 'C:\xampp\htdocs\Fashion'
 
 JPG/PNG/WebP，单张最多 5 MB；拒绝上传 SVG 和可执行文件。建议产品图 3:4、横向海报约 1920×1080、手机图约 900×1200，最终构图要按页面裁切实测。内置 SVG 是占位插画，不是真实服装照片。
 
-主题使用 Cormorant Garamond/Manrope，字体和 OFL 授权保留在 assets/fonts。首屏直角海报贴边、透明导航叠加，支持滑动/键盘、不自动播放；宣传海报在部门卡片后。圆角卡片/表单和装饰动画尊重减少动态效果设置。图片压缩、WOFF2 和批量查询是可评估优化，不代表已实现。
+主题使用 Cormorant Garamond/Manrope，字体和 OFL 授权保留在 assets/fonts。首屏单张摄影轮播贴边，暗色渐变导航叠加，支持箭头／圆点／键盘和 6 秒自动切换；详见下方动效说明。圆角卡片/表单和装饰动画尊重减少动态效果设置。图片压缩、WOFF2 和批量查询是可评估优化，不代表已实现。
 
 <a id="testing"></a>
 ## 10. 测试
@@ -351,3 +351,42 @@ Account 默认 Overview，提供个人资料、最近订单和默认地址；左
 ### 登录、收藏与聊天显示
 
 顾客登录后进入主页，管理员仍进入后台。点击收藏以异步 POST 保存，服务器确认后更新爱心及提示，不刷新页面；未启用 JavaScript 时保留原表单提交。未登录及登录／注册页面不显示 Style Assistant，登录后的商店页面才显示。New In PREV／NEXT 直接置于米色舞台，文字后方局部渐变衬底，不显示独立控制条。
+
+
+## 首页 Editorial 排版与图片管理（2026-11-30）
+
+保留 HIFIVE 字体（Cormorant Garamond / Manrope）和原色系，参考 DESIGN.md 调整为单图轮播 Hero、留白、直角摄影、品牌故事与专题展示。没有复制 Advene 商标、媒体评价或获奖声明。
+
+后台 **Homepage content**：
+- 按 display order 排序的前两个已发布 Hero 组成单图轮播，每次显示一张；第一张原图保留。第二张若仍为内置示意图，显示初始摄影素材；在对应 Hero 的 Edit 上传照片即可替换。第三张以后的 Hero 展示在下方 lookbook，不删除原记录。只发布一张 Hero 时会铺满首屏，取消发布不会被默认内容重新补回。
+- Hero / Campaign 仍可编辑桌面图、手机图、标题、说明、颜色、按钮和链接。Hero 桌面图建议 1920×1080，手机图约 900×1200；Campaign 建议 1920×1080。
+- **Editorial sections** 可分别编辑 Introduction、Brand story 的文案和显示开关；品牌故事可上传桌面／手机图片及图片描述。不上传则保留当前图片。
+- 部门三张图片仍在 **Departments & categories** 修改；男装／童装和 Campaign 的内置示意图提供初始摄影默认值，自定义上传图片始终优先。新品和精选区继续来自真实商品，商品图及收藏行为不变。
+- 每张上传上限 5 MB，仅 JPG / PNG / WebP；每个专题独立保存，沿用 CSRF 和管理员权限。
+
+本次使用现有 banners / settings 表，无需执行数据库迁移。初始图片随 assets 部署，浏览页面时不需要连接 Unsplash；替换图片后存入服务器 uploads。不会自动改写已有数据库配置或订单数据。
+
+初始摄影来源（2026-11-30 获取，按 [Unsplash License](https://unsplash.com/license) 使用；这些是氛围参考图，并非真实在售商品照片）：
+- `assets/home-hero-right.jpg`：[原始图片](https://images.unsplash.com/photo-1539109136881-3be0616acf4b)
+- `assets/home-story.jpg`：[原始图片](https://images.unsplash.com/photo-1441986300917-64674bd600d8)
+- `assets/home-feature.jpg`：[原始图片](https://images.unsplash.com/photo-1490481651871-ab68de25d43d)
+
+- `assets/home-men.jpg`：[原始图片](https://images.unsplash.com/photo-1617137968427-85924c800a22)
+- `assets/home-kids.jpg`：[Sourav Ahmmad / Unsplash](https://unsplash.com/photos/boy-standing-holding-his-pocket-during-daytime-fwJMG9zm3dI)
+- `assets/home-campaign.jpg`：[原始图片](https://images.unsplash.com/photo-1483985988355-763728e1935b)
+
+截图中的衣架照片＋Good things, on repeat. 左图右文专题区已移除；下方同名精选商品列表保留。旧专题设置及素材保留作兼容，不再展示该区块或后台编辑入口。
+
+每张 Hero 显示自己的标题和购物文字链接；标题以单词依次显现。说明段落仍保留在后台数据中，首屏不展示，以维持简约排版。
+
+首页导航使用无边界的暗色渐变和 `assets/branding/HIFIVE_PrimaryLogoWhite.svg`；接近 Hero 底部时以 0.7 秒过渡至浅色实底和原 Logo，往上滚动恢复渐变。白色 Logo 来自用户提供文件，仅移除整块黑色背景；其他页面继续使用原 Logo。
+
+
+## 页面动效与响应式布局（2026-11-30）
+
+- Hero 每 6 秒淡入淡出切换，图片轻微推近，标题单词依次显现；箭头、圆点及左右方向键可切换。鼠标悬停、键盘焦点在轮播内、离开视口或切换浏览器标签页时暂停。只有一张时不显示控制；没有图片时保留普通浏览入口。
+- 商品网格：桌面一行 4 张、平板（641–1100px）3 张，间隔 24px；手机（640px 以下）2 张，间隔 12px。卡片进入视口时依次显现，每张错开 0.05 秒，普通滚动不重复播放。
+- 前后台保留正常服务器导航。支持的浏览器使用原生跨文档 View Transitions；其他浏览器对普通站内链接使用短暂淡出／淡入。表单仍按原方法提交，锚点、外链、下载和新标签页不拦截；返回页面恢复可见状态。动效不会消除服务器或网络等待时间。
+- 手机导航及现有 FAQ／详情展开区域使用折叠动效；没有新增 FAQ 内容。确认弹窗采用原文案、Cancel／Confirm 按钮，支持 Escape、键盘焦点约束，确认后仅提交原表单一次。
+- 弹窗与聊天助手从 scale 0.95、opacity 0 进入正常状态；成功／错误浮动通知从上方滑入。减少动态效果设置会停用装饰动画与 Hero 自动播放，手动浏览仍可用。
+- 新增资源 `assets/motion.css`、`assets/motion.js`、`assets/home-hero.js`；部署时须与更新后的 `index.php`、`app/home.php`、`app/admin-homepage.php`、`assets/app.js` 一起上传。无需安装 React、npm 依赖或执行数据库迁移。使用现有自动部署则随代码提交上传。

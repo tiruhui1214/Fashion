@@ -806,3 +806,9 @@ tbody tr:hover { background: #f7f7f4; }
 
 .heart.is-saved { color:#8a293e; }
 .heart.is-saved svg { fill:currentColor; }
+
+/* Homepage editorial content management, scoped to its own panel. */
+.homepage-content-sections details { padding:18px 0; border-bottom:1px solid var(--line); }
+.homepage-content-sections summary { cursor:pointer; font-weight:600; }
+.homepage-content-sections details > form { margin-top:24px; }
+.homepage-content-sections .homepage-section-preview { display:block; width:100%; max-height:280px; object-fit:cover; }
