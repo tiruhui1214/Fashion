@@ -47,6 +47,7 @@ elseif($action==='admin_gallery_add'){
 }elseif($action==='admin_gallery_delete'){query('DELETE FROM product_images WHERE id=?',[$id]);$section='inventory';}
 elseif($action==='admin_order_delete'){
  db()->beginTransaction();$order=one('SELECT * FROM orders WHERE id=? FOR UPDATE',[$id]);
+ if(($order['payment_provider']??'')==='stripe')throw new RuntimeException('Stripe test orders are retained for payment audit.');
  if(!$order||$order['status']!=='Cancelled')throw new RuntimeException('Only cancelled demonstration orders can be deleted.');
  query('DELETE FROM orders WHERE id=?',[$id]);db()->commit();$section='orders';
 }elseif($action==='admin_settings_save'){

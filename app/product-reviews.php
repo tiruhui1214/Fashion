@@ -1,5 +1,5 @@
 <?php
-$pid=(int)$p['id'];$summary=review_summary($pid);
+$pid=(int)$p['id'];$summary=$productRating??review_summary($pid);
 $own=$currentUser?one('SELECT * FROM reviews WHERE product_id=? AND user_id=? AND customer_deleted=0',[$pid,$currentUser['id']]):null;
 $eligible=$currentUser&&one("SELECT o.id FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.user_id=? AND i.product_id=? AND o.status='Completed' LIMIT 1",[$currentUser['id'],$pid]);
 ?>

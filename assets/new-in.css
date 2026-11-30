@@ -95,3 +95,12 @@
 .queue-controls { padding:0; background:transparent; border:0; backdrop-filter:none; -webkit-backdrop-filter:none; }
 .queue-controls button { color:#34312c; padding:8px 14px; background:linear-gradient(90deg,rgba(242,240,233,.98),rgba(242,240,233,.75) 60%,rgba(242,240,233,0)); text-shadow:0 1px rgba(255,255,255,.5); }
 .queue-controls [data-queue-next] { background:linear-gradient(270deg,rgba(242,240,233,.98),rgba(242,240,233,.75) 60%,rgba(242,240,233,0)); }
+
+.queue-size-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; font-size:11px; }
+.queue-size-heading a { font-size:10px; }
+.queue-size-buttons { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+.queue-size-buttons button { min-width:40px; min-height:40px; padding:8px 10px; border:1px solid var(--line); background:transparent; font-size:11px; }
+.queue-size-buttons button.is-selected { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.queue-size-buttons button:disabled { opacity:.35; text-decoration:line-through; cursor:not-allowed; }
+[data-queue-sizes][hidden],[data-queue-native-size][hidden] { display:none !important; }
+.queue-purchase-meta { justify-content:flex-end; margin-top:0; }

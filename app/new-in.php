@@ -8,7 +8,7 @@ if($queueProducts){
 }
 $queueItems=new_in_presenters($queueProducts,$queueVariants);
 ?>
-<section class="new-in-intro container"><div><p class="eyebrow">HIFIVE / THE LATEST EDIT</p><h1>New in<span>.</span></h1></div><p>Fresh perspectives.<br>Find your next everyday favourite.</p><a class="text-link" href="#new-in-grid">Browse all <?=count($newProducts)?> pieces ↓</a></section>
+<h1 class="sr-only">New In</h1>
 <?php if($queueItems):?>
 <section class="new-in-queue" data-new-in-queue aria-label="New arrivals showcase">
  <div class="queue-stage" data-queue-stage tabindex="0" aria-label="Product queue. Use left and right arrow keys to browse.">
@@ -25,24 +25,22 @@ $queueItems=new_in_presenters($queueProducts,$queueVariants);
  <?php foreach($queueItems as $i=>$item):$selected=$item['selected'];$color=$selected['color']??'';?>
   <article class="queue-panel" data-queue-panel="<?=$i?>" <?=$i!==0?'hidden':''?>>
    <div class="queue-panel-top"><span><?=e($item['department'].' / '.$item['category'])?></span><a href="<?=e(url('product',['id'=>$item['id']]))?>">Full details ↗</a></div>
-   <p class="queue-edition">THE LATEST / <?=str_pad((string)($i+1),2,'0',STR_PAD_LEFT)?></p>
    <h2><?=e($item['name'])?></h2><p class="queue-price"><?=money($item['price'])?></p>
-   <p class="queue-description"><?=e($item['description'])?></p>
    <?php if($selected):?>
    <form method="post" class="queue-purchase" data-queue-purchase>
     <?=token()?><input type="hidden" name="action" value="cart_add">
     <fieldset class="queue-colors"><legend>Colour · <strong data-queue-color-name><?=e($color)?></strong></legend><div>
      <?php foreach($item['colors'] as $name=>$variant):?><button type="button" class="queue-color <?=$name===$color?'is-selected':''?>" data-new-color="<?=e($name)?>" data-image="<?=e(safe_image($variant['image']))?>" style="--color:<?=e($variant['hex'])?>" aria-label="<?=e($name)?>" aria-pressed="<?=$name===$color?'true':'false'?>"></button><?php endforeach;?>
     </div></fieldset>
-    <label class="queue-size">Size<select name="variant_id" required data-queue-variant>
-     <?php foreach($item['variants'] as $variant):$same=$variant['color']===$color;?><option value="<?=(int)$variant['id']?>" data-color="<?=e($variant['color'])?>" data-stock="<?=(int)$variant['stock']?>" <?=$same?'':'hidden'?> <?=$same&&$variant['stock']>0?'':'disabled'?> <?=(int)$variant['id']===(int)$selected['id']?'selected':''?>><?=e($variant['size'].($variant['stock']>0?'':' · Sold out'))?></option><?php endforeach;?>
-    </select></label>
-    <div class="queue-purchase-meta"><a href="<?=e(url('help',['topic'=>'size']))?>">Size guide ↗</a><label>Qty<input type="number" name="quantity" min="1" max="<?=max(1,min(99,(int)$selected['stock']))?>" value="1" required data-queue-quantity></label></div>
+    <label class="queue-size" data-queue-native-size>Size<select name="variant_id" required data-queue-variant>
+     <?php foreach($item['variants'] as $variant):$same=$variant['color']===$color;?><option value="<?=(int)$variant['id']?>" data-color="<?=e($variant['color'])?>" data-stock="<?=(int)$variant['stock']?>" data-size="<?=e($variant['size'])?>" <?=$same?'':'hidden'?> <?=$same&&$variant['stock']>0?'':'disabled'?> <?=(int)$variant['id']===(int)$selected['id']?'selected':''?>><?=e($variant['size'].($variant['stock']>0?'':' · Sold out'))?></option><?php endforeach;?>
+    </select><a class="text-link" href="<?=e(url('help',['topic'=>'size']))?>">Size guide ↗</a></label>
+    <div data-queue-sizes hidden><div class="queue-size-heading"><span>Size · <strong data-queue-size-name><?=e($selected['size'])?></strong></span><a class="text-link" href="<?=e(url('help',['topic'=>'size']))?>">Size guide ↗</a></div><div class="queue-size-buttons" role="group" aria-label="Choose a size"><?php foreach(array_unique(array_column($item['variants'],'size')) as $size):?><button type="button" data-queue-size="<?=e($size)?>" aria-pressed="false"><?=e($size)?></button><?php endforeach;?></div></div>
+    <div class="queue-purchase-meta"><label>Quantity<input type="number" name="quantity" min="1" max="<?=max(1,min(99,(int)$selected['stock']))?>" value="1" required data-queue-quantity></label></div>
     <p class="queue-stock" data-queue-stock aria-live="polite"><?=$item['available']?(int)$selected['stock'].' available in this size':'This colour / size is currently sold out.'?></p>
     <button class="queue-add" data-queue-add <?=$item['available']?'':'disabled'?>><?=$item['available']?'Add to bag':'Sold out'?> <span aria-hidden="true">↗</span></button>
    </form>
    <?php else:?><p class="queue-stock">No available variants yet.</p><a class="queue-details-link" href="<?=e(url('product',['id'=>$item['id']]))?>">View product details ↗</a><?php endif;?>
-   <p class="queue-delivery">Malaysia delivery · RM 8<br>Complimentary from RM 200</p>
   </article>
  <?php endforeach;?>
  <p class="sr-only" data-queue-status aria-live="polite" aria-atomic="true"></p>

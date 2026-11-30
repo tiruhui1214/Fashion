@@ -85,6 +85,7 @@ if($action==='admin_review_moderate'){
 }
 if($action==='admin_order_status'){
     $target=text_input('status',30);db()->beginTransaction();$o=one('SELECT * FROM orders WHERE id=? FOR UPDATE',[$id]);
+    if(($o['payment_provider']??'')==='stripe'&&$o['payment_status']!=='Paid')throw new RuntimeException('Only verified paid Stripe orders can enter fulfillment.');
     $next=['Confirmed'=>'Processing','Processing'=>'Shipped','Shipped'=>'Completed'];
     if(!$o||($next[$o['status']]??null)!==$target)throw new RuntimeException('Invalid order transition. Follow Confirmed → Processing → Shipped → Completed.');
     query('UPDATE orders SET status=?,last_status_updated_by_admin_id=? WHERE id=?',[$target,(int)$u['id'],$id]);record_status($id,(int)$u['id'],$o['status'],$target);db()->commit();flash('Order status updated.');go('admin',['section'=>'orders','view'=>$id]);

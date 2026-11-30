@@ -5,9 +5,9 @@ import posixpath
 import subprocess
 import tempfile
 
-ROOT_FILES = {"index.php", "setup.php", ".htaccess", "config.example.php", "ai.example.php"}
+ROOT_FILES = {"index.php", "setup.php", ".htaccess", "config.example.php", "ai.example.php", "payment.example.php", "stripe-webhook.php"}
 APP_DIRS = {"app", "assets", "database"}
-PRIVATE_NAMES = {"config.local.php", "ai.local.php", ".installed", "sftp.json"}
+PRIVATE_NAMES = {"config.local.php", "ai.local.php", "payment.local.php", ".installed", "sftp.json"}
 
 
 def allowed(path):

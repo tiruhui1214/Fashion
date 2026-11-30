@@ -93,8 +93,18 @@
     const quantity = form.querySelector('[data-queue-quantity]');
     const add = form.querySelector('[data-queue-add]');
     const stock = form.querySelector('[data-queue-stock]');
+    const sizeButtons = [...form.querySelectorAll('[data-queue-size]')];
     const refreshStock = () => {
       const available = Number(select.selectedOptions[0]?.dataset.stock || 0);
+      const current = select.selectedOptions[0];
+      const color = form.querySelector('[data-queue-color-name]').textContent;
+      form.querySelector('[data-queue-size-name]').textContent = current?.dataset.size || 'Select a size';
+      sizeButtons.forEach(button => {
+        const option = [...select.options].find(row => row.dataset.color === color && row.dataset.size === button.dataset.queueSize);
+        button.disabled = !option || Number(option.dataset.stock) < 1;
+        button.classList.toggle('is-selected', !!option && option === current);
+        button.setAttribute('aria-pressed', String(!!option && option === current));
+      });
       quantity.max = String(Math.max(1, Math.min(99, available)));
       quantity.value = String(Math.max(1, Math.min(Number(quantity.value) || 1, Number(quantity.max))));
       add.disabled = available === 0;
@@ -122,6 +132,13 @@
       refreshStock();
     };
     form.querySelectorAll('[data-new-color]').forEach(button => button.addEventListener('click', () => chooseColor(button)));
+    sizeButtons.forEach(button => button.addEventListener('click', () => {
+      const color = form.querySelector('[data-queue-color-name]').textContent;
+      const option = [...select.options].find(row => row.dataset.color === color && row.dataset.size === button.dataset.queueSize && !row.disabled);
+      if (option) { select.value = option.value; quantity.value = '1'; refreshStock(); }
+    }));
+    form.querySelector('[data-queue-native-size]').hidden = true;
+    form.querySelector('[data-queue-sizes]').hidden = false;
     select.addEventListener('change', refreshStock);
     refreshStock();
     // Normal CSRF-protected cart_add submission performs server stock/ownership checks.

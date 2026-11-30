@@ -61,11 +61,6 @@ if (hero && slides.length > 1) {
   hero.addEventListener('dragstart', event => { if (!event.target.closest('a')) event.preventDefault(); });
   paint();
 }
-const product=document.querySelector('[data-product]');
-if(product){const select=product.querySelector('[data-variant-select]'),buttons=[...product.querySelectorAll('[data-product-color]')],quantity=product.querySelector('[name=quantity]'),add=product.querySelector('[data-add-button]'),note=product.querySelector('[data-stock-note]');
- const stock=()=>{const option=select?.selectedOptions[0],available=Number(option?.dataset.stock||0);if(quantity)quantity.max=String(Math.min(99,available||1));if(add)add.disabled=!available;if(note)note.textContent=available?`${available} available in this size`:'This colour / size is currently sold out.';};
- const choose=button=>{const color=button.dataset.productColor;buttons.forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',String(b===button));});product.querySelector('[data-color-name]').textContent=color;const main=product.querySelector('[data-main-product-image]');softImageSwap(main,button.dataset.image);main.alt=`${document.querySelector('.product-info h1').textContent} — ${color}`;product.querySelectorAll('[data-gallery-color]').forEach(img=>img.hidden=img.dataset.galleryColor!==color);[...select.options].forEach(option=>{option.hidden=option.dataset.color!==color;option.disabled=option.hidden||Number(option.dataset.stock)===0;});const first=[...select.options].find(o=>!o.disabled);select.value=first?.value||'';if(quantity)quantity.value='1';stock();};
- buttons.forEach(button=>button.addEventListener('click',()=>choose(button)));select?.addEventListener('change',stock);if(buttons[0])choose(buttons[0]);}
 const bannerForm=document.querySelector('[data-banner-form]');
 if(bannerForm){const preview=bannerForm.querySelector('[data-banner-preview]');let objectURL;bannerForm.addEventListener('input',e=>{preview.style.color=bannerForm.elements.text_color.value;preview.querySelector('[data-preview-title]').textContent=bannerForm.elements.title.value||'Your heading';preview.querySelector('[data-preview-subtitle]').textContent=bannerForm.elements.subtitle.value||'Supporting text';preview.querySelector('div').style.textAlign=bannerForm.elements.alignment.value;});bannerForm.elements.image.addEventListener('change',e=>{const file=e.target.files[0];if(file&&['image/jpeg','image/png','image/webp'].includes(file.type)){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(file);preview.querySelector('img').src=objectURL;}});}
 
@@ -182,10 +177,8 @@ if (selectionForm) {
 // Saving a favourite updates the current view; POST remains available without JS.
 (() => {
   const pendingProducts = new Set();
-  let toastTimer;
   const notify = (message, error = false) => {
     document.querySelector('[data-wishlist-notice]')?.remove();
-    clearTimeout(toastTimer);
     const toast = document.createElement('div');
     toast.className = `notice toast ${error ? 'error' : 'success'}`;
     toast.dataset.wishlistNotice = '';
@@ -195,7 +188,6 @@ if (selectionForm) {
     close.textContent = '×'; close.setAttribute('aria-label', 'Dismiss notification');
     close.addEventListener('click', () => toast.remove());
     toast.append(text, close); document.body.append(toast);
-    toastTimer = setTimeout(() => toast.remove(), error ? 7000 : 4000);
   };
   document.addEventListener('submit', async event => {
     const form = event.target;
@@ -221,7 +213,21 @@ if (selectionForm) {
         const control = other.querySelector('button');
         control?.classList.toggle('is-saved', data.saved);
         control?.setAttribute('aria-pressed', String(data.saved));
+        if (control?.dataset.wishlistName) control.setAttribute('aria-label', `${data.saved ? 'Remove' : 'Save'} ${control.dataset.wishlistName} ${data.saved ? 'from' : 'to'} wishlist`);
+        const label = control?.querySelector('[data-wishlist-label]'); if (label) label.textContent = data.saved ? 'Saved to wishlist' : 'Save to wishlist';
       });
+      const grid = document.querySelector('[data-wishlist-grid]');
+      if (grid && !data.saved) {
+        const card = form.closest('.product-card');
+        const next = card?.nextElementSibling || card?.previousElementSibling;
+        card?.remove();
+        const remaining = grid.querySelectorAll('.product-card').length;
+        const empty = document.querySelector('[data-wishlist-empty]');
+        grid.hidden = !remaining; if (empty) empty.hidden = !!remaining;
+        const count = document.querySelector('[data-wishlist-count]');
+        if (count) count.textContent = `${remaining} saved ${remaining === 1 ? 'piece' : 'pieces'}`;
+        (next?.querySelector('.heart') || empty?.querySelector('a'))?.focus({ preventScroll: true });
+      }
       notify(data.message);
     } catch (error) {
       notify(error.name === 'AbortError' ? 'The request timed out. Check your wishlist before trying again.' : error.message, true);

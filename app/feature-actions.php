@@ -28,35 +28,52 @@ if($action==='address_delete'){
 if($action==='cart_select'){
     $ids=$_POST['selected']??[];if(!is_array($ids))throw new RuntimeException('Invalid cart selection.');
     $ids=array_values(array_unique(array_map(function($id){if(!is_scalar($id)||!ctype_digit((string)$id))throw new RuntimeException('Invalid cart selection.');return (int)$id;},$ids)));
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);
     $own=array_map('intval',array_column(all('SELECT id FROM cart_items WHERE user_id=?',[$uid]),'id'));
     if(array_diff($ids,$own))throw new RuntimeException('Cart item not found.');
     query('UPDATE cart_items SET is_selected=0 WHERE user_id=?',[$uid]);
     if($ids)query('UPDATE cart_items SET is_selected=1 WHERE user_id=? AND id IN ('.implode(',',array_fill(0,count($ids),'?')).')',array_merge([$uid],$ids));
-    db()->commit();flash('Selection updated.');go('cart');
+    db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Selection updated.']);flash('Selection updated.');go('cart');
 }
 if($action==='cart_update'){
     $id=integer_input('id',1);$quantity=integer_input('quantity',1,99);
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);
     $r=one('SELECT c.id,v.stock,v.active variant_active,p.active FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id WHERE c.id=? AND c.user_id=? FOR UPDATE',[$id,$uid]);
     if(!$r||!$r['active']||!$r['variant_active']||$quantity>$r['stock'])throw new RuntimeException('Requested quantity or product is unavailable.');
-    query('UPDATE cart_items SET quantity=? WHERE id=? AND user_id=?',[$quantity,$id,$uid]);db()->commit();flash('Bag updated.');go('cart');
+    query('UPDATE cart_items SET quantity=? WHERE id=? AND user_id=?',[$quantity,$id,$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Bag updated.']);flash('Bag updated.');go('cart');
 }
 if($action==='cart_delete'){
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);query('DELETE FROM cart_items WHERE id=? AND user_id=?',[integer_input('id',1),$uid]);db()->commit();flash('Item removed.');go('cart');
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);query('DELETE FROM cart_items WHERE id=? AND user_id=?',[integer_input('id',1),$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Item removed.']);flash('Item removed.');go('cart');
 }
 if($action==='promotion_apply'){
     $code=strtoupper(text_input('promo_code',40));$rows=selected_cart($uid);if(!$rows)throw new RuntimeException('Select at least one item before applying a code.');
     checkout_quote($rows,$code);$_SESSION['promo_code']=$code;flash('Promotion applied.');go('checkout');
 }
 if($action==='promotion_remove'){unset($_SESSION['promo_code']);flash('Promotion removed.');go('checkout');}
+if(in_array($action,['stripe_resume','stripe_refresh','stripe_cancel'],true)){
+ $oid=integer_input('id',1);$paymentOrder=($u['role']??'')==='admin'?one('SELECT * FROM orders WHERE id=?',[$oid]):stripe_owned_order($oid,$uid);
+ if(!$paymentOrder||($paymentOrder['payment_provider']??'')!=='stripe')throw new RuntimeException('Test payment order not found.');
+ if($action==='stripe_resume'&&$paymentOrder['status']==='PendingPayment'&&strtotime((string)$paymentOrder['reserved_until'])>time()){
+  $session=stripe_session_for_order($oid);$paymentOrder=stripe_apply_session($session);
+  if($paymentOrder['status']==='PendingPayment'&&($session['status']??'')==='open'){header('Location: '.stripe_checkout_url($session),true,303);exit;}
+ }else $paymentOrder=stripe_reconcile_order($oid,$action==='stripe_cancel');
+ flash($paymentOrder['payment_status']==='Paid'?'Test payment confirmed.':'Payment status: '.$paymentOrder['status'].'.');
+ if(($u['role']??'')==='admin')go('admin',['section'=>'orders','view'=>$oid]);
+ go($paymentOrder['payment_status']==='Paid'?'order':'payment',[($paymentOrder['payment_status']==='Paid'?'id':'order')=>$oid]);
+}
+if($action==='checkout'&&stripe_enabled()){
+ $key=scalar_value($_POST,'checkout_key');
+ if(empty($_SESSION['checkout_key'])||!hash_equals($_SESSION['checkout_key'],$key))throw new RuntimeException('Checkout session expired. Refresh checkout.');
+ $result=stripe_begin_checkout($uid,$key,checkout_address($uid,$_POST),scalar_value($_POST,'quote_signature'));
+ unset($_SESSION['promo_code']);header('Location: '.$result['url'],true,303);exit;
+}
 if($action==='checkout'){
     $key=scalar_value($_POST,'checkout_key');
     if(empty($_SESSION['checkout_key'])||!hash_equals($_SESSION['checkout_key'],$key))throw new RuntimeException('Checkout session expired. Refresh checkout.');
     if($oldOrder=one('SELECT id FROM orders WHERE checkout_key=? AND user_id=?',[$key,$uid]))go('order',['id'=>$oldOrder['id']]);
     $address=checkout_address($uid,$_POST);
     db()->beginTransaction();$account=one('SELECT active FROM users WHERE id=? FOR UPDATE',[$uid]);
-    if(!$account||!$account['active'])throw new RuntimeException('Account is inactive.');
+    if(!$account||!$account['active'])throw new RuntimeException('Account is inactive.');stripe_guard_cart($uid);
     if($oldOrder=one('SELECT id FROM orders WHERE checkout_key=? AND user_id=?',[$key,$uid])){db()->commit();go('order',['id'=>$oldOrder['id']]);}
     $rows=selected_cart($uid,true);if(!$rows)throw new RuntimeException('Select at least one item for checkout.');
     foreach($rows as $r)if(!$r['active']||$r['quantity']>$r['stock'])throw new RuntimeException('Stock changed for '.$r['name'].'. Update your bag.');

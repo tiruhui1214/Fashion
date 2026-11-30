@@ -39,6 +39,8 @@ function upload(string $field,string $existing='',bool $required=false): string 
 function cart_rows(int $uid,bool $lock=false): array { return all('SELECT c.id,c.quantity,c.is_selected,v.id variant_id,v.stock,v.color,v.size,v.image,p.id product_id,p.name,p.price,(p.active AND v.active) active,cat.name category,cat.department FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id JOIN categories cat ON cat.id=p.category_id WHERE c.user_id=? ORDER BY v.id'.($lock?' FOR UPDATE':''),[$uid]); }
 function cart_subtotal(array $rows): int { $sum=0;foreach($rows as $r)$sum+=to_cents((string)$r['price'])*(int)$r['quantity'];return $sum; }
 function cancel_order(int $id,int $uid,bool $admin=false): void {
+ $stripeOrder=one('SELECT * FROM orders WHERE id=?',[$id]);
+ if(($stripeOrder['payment_provider']??'')==='stripe')throw new RuntimeException('Stripe test orders must use the unpaid checkout cancellation flow. Paid test orders require a separate refund process.');
  db()->beginTransaction();try{
  $o=one('SELECT * FROM orders WHERE id=? FOR UPDATE',[$id]);
  if(!$o||(!$admin&&(int)$o['user_id']!==$uid))throw new RuntimeException('Order not found.');
@@ -47,10 +49,17 @@ function cancel_order(int $id,int $uid,bool $admin=false): void {
  query("UPDATE orders SET status='Cancelled',last_status_updated_by_admin_id=CASE WHEN ?=1 THEN ? ELSE last_status_updated_by_admin_id END WHERE id=?",[$admin?1:0,$uid,$id]);record_status($id,$uid,$o['status'],'Cancelled');db()->commit();
  }catch(Throwable $ex){if(db()->inTransaction())db()->rollBack();throw $ex;}
 }
+function wishlist_product_ids(): array {
+ static $byUser=[];$uid=(int)($GLOBALS['currentUser']['id']??0);
+ if(!$uid)return [];
+ if(!isset($byUser[$uid]))$byUser[$uid]=array_fill_keys(array_map('intval',array_column(all('SELECT product_id FROM wishlist WHERE user_id=?',[$uid]),'product_id')),true);
+ return $byUser[$uid];
+}
 function product_card(array $p): void {
+ $saved=(bool)($p['is_saved']??isset(wishlist_product_ids()[(int)$p['id']]));
  $variants=all('SELECT color,hex,MIN(image) image,SUM(stock) stock FROM variants WHERE product_id=? AND active=1 GROUP BY color,hex ORDER BY MIN(id)',[$p['id']]);
  $first=$variants[0]??['image'=>'assets/product-sage.svg']; ?>
- <article class="product-card"><div class="product-photo"><a href="<?=e(url('product',['id'=>$p['id']]))?>"><img loading="lazy" src="<?=e(safe_image($first['image']))?>" alt="<?=e($p['name'])?>"></a><form method="post"><?=token()?><input type="hidden" name="action" value="wishlist"><input type="hidden" name="id" value="<?=e($p['id'])?>"><button class="heart" aria-label="Toggle wishlist for <?=e($p['name'])?>"><?=icon('heart')?></button></form><?php if($p['featured']):?><span class="photo-label">THE HIFIVE EDIT</span><?php endif;?></div>
+ <article class="product-card" data-product-id="<?=e($p['id'])?>"><div class="product-photo"><a href="<?=e(url('product',['id'=>$p['id']]))?>"><img loading="lazy" src="<?=e(safe_image($first['image']))?>" alt="<?=e($p['name'])?>"></a><form method="post"><?=token()?><input type="hidden" name="action" value="wishlist"><input type="hidden" name="id" value="<?=e($p['id'])?>"><button class="heart <?=$saved?'is-saved':''?>" data-wishlist-name="<?=e($p['name'])?>" aria-pressed="<?=$saved?'true':'false'?>" aria-label="<?=e(($saved?'Remove ':'Save ').$p['name'].($saved?' from wishlist':' to wishlist'))?>"><?=icon('heart')?></button></form><?php if($p['featured']):?><span class="photo-label">THE HIFIVE EDIT</span><?php endif;?></div>
  <div class="card-meta"><small><?=e($p['department']??'HIFIVE')?></small><span><?=money($p['price'])?></span></div><a class="product-name" href="<?=e(url('product',['id'=>$p['id']]))?>"><?=e($p['name'])?></a><div class="swatches"><?php foreach($variants as $i=>$v):?><button type="button" class="swatch <?=$i===0?'selected':''?>" style="--swatch:<?=e($v['hex'])?>" data-card-image="<?=e(safe_image($v['image']))?>" aria-label="Show <?=e($v['color'])?>" title="<?=e($v['color'])?>"></button><?php endforeach;?></div></article>
 <?php }
 
@@ -78,3 +87,5 @@ function brand_asset(string $kind='primary'): string {
 }
 
 require_once __DIR__.'/home-content.php';
+
+require_once __DIR__.'/stripe-service.php';

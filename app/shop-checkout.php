@@ -1,6 +1,11 @@
 <?php
+$pendingPayment=stripe_pending_order((int)$currentUser['id']);
+if($pendingPayment):?><section class="container section"><p class="eyebrow">TEST PAYMENT IN PROGRESS</p><h1>Your checkout is waiting.</h1><p>Your selected stock is reserved. Finish or cancel this unpaid checkout before changing your bag.</p><a class="btn" href="<?=e(url('payment',['order'=>$pendingPayment['id']]))?>">Continue payment →</a></section><?php return;endif;
+?>
+<?php
 $uid=(int)$currentUser['id'];$allRows=cart_rows($uid);$rows=array_values(array_filter($allRows,fn($r)=>(bool)$r['is_selected']));
-$quoteError='';
+$quoteError='';$paymentSetupError='';$stripeMode=false;
+try{$stripeMode=stripe_enabled();if($stripeMode&&!stripe_schema_ready())$paymentSetupError='Test checkout is being configured. Please try again later.';}catch(Throwable $e){$paymentSetupError='Test checkout is temporarily unavailable. Contact the maintainer.';}
 try{$quote=checkout_quote($rows,$page==='checkout'?(string)($_SESSION['promo_code']??''):'');}
 catch(RuntimeException $error){$quoteError=$error->getMessage();$quote=checkout_quote($rows);}
 ?>
@@ -25,7 +30,7 @@ $addressId=isset($_GET['address'])?max(0,(int)$_GET['address']):(isset($old['add
 $address=null;foreach($addresses as $a)if((int)$a['id']===$addressId)$address=$a;
 if($addressId&&!$address){$addressId=0;}
 ?>
-<p class="notice info">Simulated payment only. No bank or card information is required.</p>
+<p class="notice info"><?=$stripeMode?'Stripe test checkout only. Use test card details on the Stripe page; no real money is collected.':'Simulated payment only. No bank or card information is required.'?></p><?php if($paymentSetupError):?><p class="notice error"><?=e($paymentSetupError)?></p><?php endif;?>
 <form method="get" class="inline-form"><input type="hidden" name="page" value="checkout"><label>Delivery address<select name="address"><option value="0">Enter a new delivery address</option><?php foreach($addresses as $a):?><option value="<?=$a['id']?>" <?=$addressId===(int)$a['id']?'selected':''?>><?=e($a['label'].($a['is_default']?' · Default':''))?></option><?php endforeach;?></select></label><button class="btn btn-outline">Use address</button></form>
 <?php if($quoteError):?><p class="notice error"><?=e($quoteError)?></p><?php endif;?>
 <form method="post" class="inline-form"><?=token()?><input type="hidden" name="action" value="promotion_apply"><label>Promotion code<input name="promo_code" maxlength="40" value="<?=e($_SESSION['promo_code']??'')?>" required></label><button class="btn btn-outline">Apply code</button></form>
@@ -33,7 +38,7 @@ if($addressId&&!$address){$addressId=0;}
 <form method="post" class="form-grid" id="checkout-form"><?=token()?><input type="hidden" name="action" value="checkout"><input type="hidden" name="checkout_key" value="<?=e($_SESSION['checkout_key'])?>"><input type="hidden" name="quote_signature" value="<?=e(quote_signature($rows,$quote))?>"><input type="hidden" name="address_id" value="<?=$addressId?>"><h2>Delivery details</h2>
 <?php if($address):?><p><?=e($address['recipient'])?><br><?=e($address['phone'])?><br><?=e(address_snapshot($address))?></p><a href="<?=e(url('account',['address'=>$address['id']]))?>">Edit saved address</a><?php if(!$address['state']):?><p class="error-text">Complete the state in this saved address before ordering, or enter a new address.</p><?php endif;?>
 <?php else:$addressFields=['recipient'=>$currentUser['name'],'phone'=>$currentUser['phone']??''];$addressPrefix='checkout-';require __DIR__.'/address-fields.php';endif;?>
-<label>Simulated payment result<select name="payment_result"><option value="success">Approve demo payment</option><option value="failure">Decline demo payment</option></select></label><button class="btn" <?=$quoteError?'disabled':''?>>Place demo order · <?=money($quote['total']/100)?></button></form>
+<?php if(!$stripeMode):?><label>Simulated payment result<select name="payment_result"><option value="success">Approve demo payment</option><option value="failure">Decline demo payment</option></select></label><?php endif;?><button class="btn" <?=($quoteError||$paymentSetupError)?'disabled':''?>><?=$stripeMode?'Continue to Stripe test checkout':'Place demo order'?> · <?=money($quote['total']/100)?></button></form>
 <?php endif;endif;?>
 </div><aside class="order-summary"><p class="eyebrow">SELECTED ITEMS SUMMARY</p><p><?=count($rows)?> selected of <?=count($allRows)?> bag items</p>
 <?php foreach($rows as $r):?><p class="summary-line"><span><?=e($r['name'])?> × <?=$r['quantity']?></span><span><?=money((float)$r['price']*$r['quantity'])?></span></p><?php endforeach;?>

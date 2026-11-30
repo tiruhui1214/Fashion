@@ -8,5 +8,6 @@
 .DS_Store
 
 /ai.local.php
+/payment.local.php
 
 /.vscode/sftp.json

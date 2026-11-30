@@ -1,0 +1,20 @@
+/* The original HIFIVE typography and colour tokens remain unchanged. */
+.editorial-announcement .shipping-viewport { flex:1; min-width:0; overflow:hidden; }
+.editorial-announcement .shipping-track { display:flex; width:max-content; animation:shipping-loop var(--shipping-duration,50s) linear infinite; }
+.shipping-group { display:flex; align-items:center; width:max-content; gap:48px; padding-right:48px; flex-shrink:0; }
+.shipping-group span { white-space:nowrap; }
+.shipping-group span::after { content:'·'; margin-left:48px; opacity:.5; }
+.editorial-announcement > a { flex-shrink:0; }
+.editorial-announcement:hover .shipping-track,.editorial-announcement:focus-within .shipping-track,.shipping-track.is-hidden-tab { animation-play-state:paused; }
+@keyframes shipping-loop { to { transform:translateX(-50%); } }
+.hifive-cursor-ring { position:fixed; left:0; top:0; width:16px; height:16px; border:1px solid #fff; border-radius:50%; pointer-events:none; z-index:2147483000; mix-blend-mode:difference; opacity:0; transition:width .15s ease,height .15s ease,opacity .12s; }
+.hifive-cursor-ring.is-visible { opacity:1; }.hifive-cursor-ring.is-link { width:24px; height:24px; }
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ html.has-hifive-cursor,html.has-hifive-cursor body,html.has-hifive-cursor a,html.has-hifive-cursor button,html.has-hifive-cursor summary { cursor:none; }
+ html.has-hifive-cursor :is(input,textarea,select,[contenteditable],dialog,dialog *) { cursor:auto; }
+}
+.wishlist-empty[hidden],[data-wishlist-grid][hidden] { display:none !important; }
+.wishlist-count { margin-block:18px 28px; font-size:13px; color:var(--muted); }
+.heart.is-saved { color:#8a293e; }.heart.is-saved svg { fill:currentColor; }
+@media(max-width:640px) { .editorial-announcement { gap:12px; padding-left:0; }.shipping-group { gap:32px; padding-right:32px; }.shipping-group span::after { margin-left:32px; } }
+@media(prefers-reduced-motion:reduce) { .editorial-announcement .shipping-track { animation:none; }.hifive-cursor-ring { display:none; } }

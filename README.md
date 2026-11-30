@@ -1,6 +1,6 @@
 # HIFIVE — 安装、部署与使用指南
 
-HIFIVE 是 PHP 8.2+、MariaDB 10.4+、HTML/CSS/JavaScript 编写的服装店课程项目，付款为模拟。普通顾客直接访问网站，无需安装软件；下面的设置步骤供组员和部署负责人使用。
+HIFIVE 是 PHP 8.2+、MariaDB 10.4+、HTML/CSS/JavaScript 编写的服装店课程项目，付款支持本地模拟或 Stripe 测试模式，不收真钱。普通顾客直接访问网站，无需安装软件；下面的设置步骤供组员和部署负责人使用。
 
 | 你要做什么 | 阅读位置 |
 |---|---|
@@ -386,7 +386,145 @@ Account 默认 Overview，提供个人资料、最近订单和默认地址；左
 
 - Hero 每 6 秒淡入淡出切换，图片轻微推近，标题单词依次显现；箭头、圆点及左右方向键可切换。鼠标悬停、键盘焦点在轮播内、离开视口或切换浏览器标签页时暂停。只有一张时不显示控制；没有图片时保留普通浏览入口。
 - 商品网格：桌面一行 4 张、平板（641–1100px）3 张，间隔 24px；手机（640px 以下）2 张，间隔 12px。卡片进入视口时依次显现，每张错开 0.05 秒，普通滚动不重复播放。
-- 前后台保留正常服务器导航。支持的浏览器使用原生跨文档 View Transitions；其他浏览器对普通站内链接使用短暂淡出／淡入。表单仍按原方法提交，锚点、外链、下载和新标签页不拦截；返回页面恢复可见状态。动效不会消除服务器或网络等待时间。
+- 前后台保留正常服务器导航。支持的浏览器使用原生跨文档 View Transitions，新画面叠加在保持可见的旧画面上；其他浏览器保留普通导航，不强制隐藏内容。表单仍按原方法提交，锚点、外链、下载和新标签页不拦截；返回页面恢复可见状态。动效不会消除服务器或网络等待时间。
 - 手机导航及现有 FAQ／详情展开区域使用折叠动效；没有新增 FAQ 内容。确认弹窗采用原文案、Cancel／Confirm 按钮，支持 Escape、键盘焦点约束，确认后仅提交原表单一次。
 - 弹窗与聊天助手从 scale 0.95、opacity 0 进入正常状态；成功／错误浮动通知从上方滑入。减少动态效果设置会停用装饰动画与 Hero 自动播放，手动浏览仍可用。
 - 新增资源 `assets/motion.css`、`assets/motion.js`、`assets/home-hero.js`；部署时须与更新后的 `index.php`、`app/home.php`、`app/admin-homepage.php`、`assets/app.js` 一起上传。无需安装 React、npm 依赖或执行数据库迁移。使用现有自动部署则随代码提交上传。
+
+
+## 购物车 Drawer 与筛选面板（2026-11-30）
+
+- 已登录顾客点击购物袋／Return to bag，会从右侧打开购物车；商品详情和 New In 的 Add to bag 成功后也打开 drawer，不刷新商品页面。结账仍是独立页面。未登录顾客会进入登录页。
+- Drawer 支持勾选／全选、数量 Update、确认移除、选中小计／运费／总额和结账。未勾选商品保留；缺货或停用商品需调整或取消勾选后结账。表单和库存检查仍使用原有服务器逻辑、CSRF 与用户归属验证。
+- Complete your selected outfit 按需加载原有购物车互补推荐，不会每次打开购物袋就请求 AI。请求期间显示状态并阻止重复提交，关闭／Escape 可返回原页面。登录过期会重新进入登录页。
+- 商品列表顶部提供商品数量、Sort 和 Filters；桌面及手机使用侧边筛选面板，Apply filters 执行原 GET 查询，Clear all 清除筛选；已选条件可单独移除。排序保留当前筛选。
+- 无 JavaScript 时保留普通购物车页和内联筛选表单。直接访问旧购物车链接仍可使用；标准界面的购物袋链接优先打开 drawer。
+- 本轮移除了主内容每次加载从透明淡入、以及降级导航先隐藏旧内容的逻辑，避免整页闪白；动效不改变服务器响应速度。
+- 部署新增 `app/cart-drawer.php`、`app/cart-drawer-content.php`、`assets/drawers.js`、`assets/drawers.css`，同时更新 index.php、actions.php、feature-actions.php、catalog.php 和 motion 文件；不需要数据库迁移。光标本轮只查阅 React Bits 参考，未更改。
+
+
+## 细圆环、运费滚动与 Wishlist（2026-11-30）
+
+- 商店桌面端使用 16px 细圆环，悬停链接轻微扩大至 24px，无文字、发光或拖尾；输入区域、弹窗、手机及减少动态效果设置保留原生光标。New In 使用原有局部圆环，避免叠加。后台不启用自定义光标。
+- 首页免运费词条以约 28px／秒无缝循环，重复同一真实运费规则，不新增促销内容；悬停、聚焦及隐藏标签页时暂停，减少动态效果时显示静态词条。桌面保留 Delivery & returns 链接与关闭按钮。
+- Wishlist 保留独立页面。已收藏商品首次渲染即显示酒红实心爱心／aria-pressed=true；保存状态按用户批量读取一次，不逐卡片查询。页面内点击移除后不刷新，卡片、数量、空状态和键盘焦点同步更新；服务器失败时保留卡片。
+- 新增 assets/store-polish.css 和 assets/store-polish.js，随更新后的 index.php、app/bootstrap.php、app/shop.php、assets/app.js 一起部署。没有数据库迁移。登录排版仍仅提供方案；商品详情的后续改版见下节。
+
+
+## 商品详情与导航入口（2026-11-30）
+
+- 顶部 Shop all 进入 The Collection 全部商品列表；Women／Men／Kids／New In 入口继续保留。New In 页移除截图所示大标题介绍区，只保留语义标题，商品队列与下方列表不变。
+- 商品卡片 THE HIFIVE EDIT 标签来自 products.featured；后台 Products → Show in homepage featured edit 勾选后显示。它不是自动新品或销量标记，标签本轮没有删除或改规则。
+- 商品详情使用铺满画框的摄影展示及细分隔线：桌面图片／选购信息约 60%／40%，800px 及以下上下排列。顺序为名称、价格与真实公开评分、颜色、尺码按钮／指南、数量、加入购物车、收藏；描述、材质护理、配送退货在下方折叠。
+- 尺码按钮对应真实 variant_id，颜色变化时更新可用尺码、库存上限、图片和缩略图；售罄尺寸禁用。切换颜色时优先保留可用的同一尺码，否则选首个有货尺码。没有 JavaScript 时使用原生颜色／尺码下拉框，服务器库存检查和购物车提交不变。
+- Toast 位置依据当前可见导航底部加 12px 计算，包含公告关闭、滚动、窗口变化、展开的手机菜单和后台顶部；入场移动 8px，不覆盖导航。
+- 部署时新增 app/product-detail.php、assets/product-detail.css、assets/product-detail.js，并更新 index.php、app/catalog.php、app/new-in.php、app/product-reviews.php、assets/app.js、assets/motion.js/css。无需数据库迁移；登录页面未改动。
+
+
+## 图片细节、通知计时与 New In 精简（2026-11-30）
+
+- 商品详情主图使用 cover 填满展示区，移除内嵌留白／米色展示台；保留缩略图，左右箭头和方向键在当前颜色的照片中循环，只有一张时隐藏箭头。图片源本身已有的背景仍属于原图内容。
+- 桌面鼠标悬停提供约 2.25 倍局部圆形放大，按图片实际缩放与裁切位置计算细节；移出、滚动、换图或离开窗口时收起。手机保留箭头／缩略图，不显示悬停镜。
+- 浮动通知统一成功 4 秒、一般信息 5 秒、错误 8 秒后消失；鼠标悬停、键盘聚焦或标签页隐藏时暂停，离开后按剩余时间继续。页面内的表单验证和普通提示不自动移除。
+- New In 右侧仅保留商品名、价格、颜色、尺码按钮／指南、数量、库存、加入购物车及 Full details；移除介绍、装饰编号和配送重复说明。按钮仍对应真实 variant_id，无 JS 时保留下拉框。
+- 需要同步部署 app/product-detail.php、assets/product-detail.js/css、app/new-in.php、assets/new-in.js/css、assets/motion.js、assets/app.js、assets/drawers.js。没有数据库迁移。Information 与隐私页面本轮只提供建议，未新增页面或承诺未实现的服务。
+
+
+## Information、隐私与通知淡出（2026-12-01）
+
+- Our story、Delivery & returns、Size guide、Contact & FAQ、Order help、Garment care 使用统一页头、桌面侧栏和手机目录。原 about 及 help&topic=delivery/size/contact/privacy 链接继续有效。
+- 新增 help&topic=order-help/care/terms/cookies；页脚提供对应帮助入口，并将 Privacy Policy、Terms of Use、Cookies & storage 分开。
+- 内容按当前学术项目实际实现编写：演示付款及配送／退换、现有订单状态、取消仅恢复库存、评论资格、账户／地址／订单数据、AI 发送内容、会话与聊天窗口存储。没有添加未实现的真实退款、快递追踪、自动资料删除或邮件表单。
+- 联系方式读取后台 contact_email/contact_phone；演示邮箱不生成可点击邮件操作。运营前需由维护者填写可用联系方式、核实实际 AI 服务商及其保存规则，并用真实产品测量替换演示尺码信息。男装／童装未核实尺寸不会编造数值。
+- 浮动通知到期后以180ms淡出再删除；保持成功4秒、信息5秒、错误8秒和悬停／焦点／隐藏标签页暂停；减少动态效果时直接移除。行内表单错误保持显示。
+- 部署新增 app/information.php 和 assets/information.css，同时更新 app/account.php、index.php、assets/motion.js/css。无需数据库迁移，付款及导航模式本轮未改变。
+
+
+## Stripe 测试付款设置（2026-12-01）
+
+本节是新版付款说明。未创建 `payment.local.php` 或 `enabled=false` 时仍使用原本的本地模拟付款。Stripe sandbox **不收真钱**，不支持 live key，也尚未实现退款流程。不要在测试页面输入真实卡资料。
+
+### 1. 上传代码并备份数据库
+
+将本次代码正常提交、部署到服务器。自动部署会上传公开示例、Webhook、应用及迁移脚本，但**不会运行 SQL，也不会上传任何 `.local.php`**。先导出数据库备份；确认当前功能数据库版本已安装。不要再次运行旧 features migration 来处理 Stripe 付款，它会回填历史模拟付款。
+
+### 2. 单独升级付款表
+
+在目标网站所在主机执行一次，可重复执行。执行位置和 `config.local.php` 决定修改哪个数据库；本地配置指向云端时也会修改云端。
+
+本地 PowerShell：
+```powershell
+cd C:\xampp\htdocs\Fashion
+& C:\xampp\php\php.exe database/migrations/20261201_payments.php
+```
+
+alwaysdata SSH / Web terminal：
+```sh
+cd /home/hifive/www/fashion
+php database/migrations/20261201_payments.php
+```
+
+出现 `Payment schema upgrade complete.` 才继续。新增订单付款字段、购物车购买快照、Webhook 事件记录；保留已有订单。新安装使用新版 `database/schema.sql` 已包含这些结构。
+
+### 3. 配置 Stripe Sandbox Webhook
+
+在 [Stripe Dashboard](https://dashboard.stripe.com/) 切换到你创建 key 的同一个 Sandbox / 测试环境，打开 Developers / Workbench 的 Webhooks，创建事件目的地：
+
+```text
+https://hifive.alwaysdata.net/stripe-webhook.php
+```
+
+如果域名或子目录不同，改成实际网址。选择这些事件：
+
+- checkout.session.completed
+- checkout.session.expired
+- checkout.session.async_payment_succeeded
+- checkout.session.async_payment_failed
+
+保存后取得该目的地的 Signing secret（`whsec_...`）。它和 API secret key 不同。网址必须是公开 HTTPS；localhost 需要 [Stripe CLI 转发](https://docs.stripe.com/stripe-cli)，CLI 产生的签名密钥也与云端 Webhook 不同。
+
+### 4. 在每个运行环境创建私有配置
+
+在项目根目录复制 `payment.example.php` 为 `payment.local.php`。本地和服务器各自配置，FileZilla 只在首次配置或私有值变化时手动上传。不要提交密钥到 GitHub，也不要贴在聊天里。
+
+```php
+<?php
+return [
+    'enabled' => true,
+    'api_key' => '填入同一 Sandbox 的 rk_test_ 或 sk_test_ 密钥',
+    'webhook_secret' => '填入该目的地的 whsec_ 签名密钥',
+    'public_url' => 'https://hifive.alwaysdata.net',
+];
+```
+
+用真实测试值替换说明文字。`public_url` 只填站点根地址，不加 `index.php`；本地示例 `http://localhost/Fashion`。推荐限制权限的 `rk_test_`，允许 Checkout Sessions 读取和写入（创建、查询、过期）；已有 `sk_test_` 也可。只有 `pk_test_` 不能完成服务端支付。服务器 PHP 需要 `curl`、`pdo_mysql` 及可用 CA 证书。可以保留 example 的 `getenv('STRIPE_TEST_KEY')` 写法，再在主机配置对应环境变量；括号里是环境变量名称，不是密钥本身。
+
+### 5. 配置库存预留清理任务
+
+alwaysdata Scheduled tasks 每 5 分钟运行一次（PHP CLI，使用网站相同数据库和私有配置）：
+
+```sh
+php /home/hifive/www/fashion/app/tasks/reconcile-payments.php
+```
+
+任务最多处理 50 笔到期或尚未附加 Session 的待付款订单，并防止同目录重复任务重叠。预留约 31 分钟；任务会向 Stripe 查询、必要时关闭未付款 Session，确认无法付款后才释放库存。网络失败时保留预留并在下一轮重试；若持续 unresolved，需要管理员查看该订单和 Stripe 日志，不能直接手改库存。创建结果不明时付款记录显示 Creating / Recovering；即使后续密钥失效也不会释放可能仍可付款的库存。超过恢复时限后停止重新创建 Session，需在 Stripe 按订单 metadata 查找原 Session 并重送其完成或过期事件。没有定时任务时，管理员也可在订单详情刷新或关闭未付款 checkout。
+
+### 6. 验收完整流程
+
+1. 用独立顾客账号选择部分购物车商品，核对优惠、送货和总额，再进入 Stripe 页面。
+2. 使用 [Stripe 官方测试卡](https://docs.stripe.com/testing)：`4242 4242 4242 4242`、未来有效期、任意 3 位 CVC。验证成功后 Webhook 返回 2xx，订单从 PendingPayment → Confirmed / Paid，库存只扣一次，只移除已购买的勾选项目。
+3. 用测试拒付卡 `4000 0000 0000 0002`。拒付时仍允许在当前 Session 重试，不能当成订单付款成功；退出后打开 My orders 继续或取消未付款 checkout。
+4. 测试取消、过期、重复刷新、重复发送同一事件、顾客不能查看他人订单。取消和过期只恢复一次库存，购物车保留。
+5. 付款后即使关闭浏览器，Webhook 仍应完成确认。返回参数不代表已付款；支付页面轮询本地结果，也可点击 Refresh payment status 主动向 Stripe 查询。
+
+Stripe Checkout 采用卡付款，显示合并后的订单总额。此版本不收集真实款项、不发送真实物流、不提供 Stripe 退款。已付款 Stripe 订单保留记录并可进入 Processing / Shipped / Completed；旧模拟订单的直接取消和删除不会用于 Stripe。待付款期间暂锁该顾客的购物车编辑，避免结账商品被改动；地址和订单已保存快照。
+
+### 7. 尚未配置或出现问题
+
+- 配置关闭：仍显示本地模拟付款，这不是 Stripe 已启用。
+- 数据库未升级：Stripe 结账按钮不可用；先完成迁移。
+- 返回后仍 PendingPayment：检查同一 Sandbox、签名密钥、Webhook delivery 和服务器出站网络；先 Refresh payment status，避免重复建单。
+- 服务器结果不明：预留不会直接释放，以免已付款后超卖。修复配置/网络并运行清理任务。
+- 要关闭 Stripe：先处理所有待付款订单，保留私有配置用于核对，不要先删 key 或清空订单/事件表。
+
+本次自动测试使用假 API 和隔离的内存数据库，不连接真实 Stripe 或生产数据库；配置后必须完成上面的 Sandbox 验收才能确认该部署可用。
