@@ -1,4 +1,4 @@
-# HIFIVE — 安装、部署与使用指南
+# (not final) HIFIVE — 安装、部署与使用指南
 
 HIFIVE 是 PHP 8.2+、MariaDB 10.4+、HTML/CSS/JavaScript 编写的服装店课程项目，付款支持本地模拟或 Stripe 测试模式，不收真钱。普通顾客直接访问网站，无需安装软件；下面的设置步骤供组员和部署负责人使用。
 
