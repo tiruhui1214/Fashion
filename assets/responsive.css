@@ -272,6 +272,9 @@ html.drawer-open { overflow:hidden; scrollbar-gutter:stable; }
 .admin-editor-drawer[open] { display:flex; flex-direction:column; animation:admin-editor-in 320ms cubic-bezier(.2,.7,.3,1) both; }
 .admin-editor-drawer[open].is-closing { animation:admin-editor-out 220ms ease both; }
 .admin-editor-drawer::backdrop { background:#14161566; }
+.admin-order-drawer .admin-editor-header { flex-wrap:wrap; }
+.admin-order-drawer [data-order-details-close] { min-width:44px; min-height:44px; padding:0; margin-inline-start:auto; font-size:26px; }
+.admin-order-drawer .admin-editor-body { overflow-wrap:anywhere; }
 @keyframes admin-editor-in { from { transform:translateX(100%); } to { transform:translateX(0); } }
 @keyframes admin-editor-out { to { transform:translateX(100%); } }
 .admin-editor-header { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:20px 24px; border-bottom:1px solid var(--line); flex:none; }

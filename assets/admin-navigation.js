@@ -11,6 +11,24 @@
   const progress = document.createElement('div');
   progress.className = 'admin-navigation-status'; progress.hidden = true; document.body.append(progress);
   heading.tabIndex = -1;
+  const openOrderDetails = () => {
+    const details = content.querySelector('section[data-order-details]');
+    if (!details || typeof HTMLDialogElement === 'undefined' || !window.hifiveMotion) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'shop-drawer admin-editor-drawer admin-order-drawer';
+    dialog.dataset.orderDetails = details.dataset.orderDetails;
+    dialog.setAttribute('aria-labelledby', 'admin-order-details-title');
+    const close = details.querySelector('[data-order-details-close]');
+    details.replaceWith(dialog);
+    dialog.append(...details.childNodes);
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      close.click();
+    });
+    window.hifiveMotion.openDrawer(dialog);
+    close.focus({ preventScroll: true });
+  };
+  openOrderDetails();
   const adminURL = value => {
     const url = new URL(value, location.href);
     return url.origin === location.origin && url.pathname === location.pathname && url.searchParams.get('page') === 'admin' ? url : null;
@@ -30,7 +48,11 @@
     const box = document.createElement('div'); box.className = 'admin-load-error'; box.setAttribute('role', 'alert');
     box.append(document.createTextNode(message + ' '));
     const link = document.createElement('a'); link.href = url; link.textContent = 'Refresh view'; box.append(link);
-    content.before(box);
+    const drawerBody = content.querySelector('.admin-order-drawer[open] .admin-editor-body');
+    if (drawerBody) {
+      drawerBody.prepend(box);
+      drawerBody.scrollTop = 0;
+    } else content.before(box);
   };
   const syncNotices = doc => {
     document.querySelectorAll('.notice.toast').forEach(node => node.remove());
@@ -70,7 +92,7 @@
     if (drawer?.open) await window.hifiveMotion.closeDrawer(drawer);
     main.querySelector('.admin-nav-trigger')?.setAttribute('aria-expanded', 'false');
   };
-  const load = async (url, { method = 'GET', body, mode = 'push', restoreScroll = null, form } = {}) => {
+  const load = async (url, { method = 'GET', body, mode = 'push', restoreScroll = null, form, focusOrder = null } = {}) => {
     if (writing) return;
     controller?.abort(); controller = new AbortController();
     const active = controller, current = ++sequence, write = method !== 'GET';
@@ -127,6 +149,8 @@
       }
       await drawerClosed;
       await window.hifiveAdminEditors?.closeAll();
+      const orderDrawer = content.querySelector('.admin-order-drawer[open]');
+      if (orderDrawer) await window.hifiveMotion.closeDrawer(orderDrawer);
       if (current !== sequence) return;
       await animate([{ opacity: 1 }, { opacity: 0 }]);
       if (current !== sequence) return;
@@ -137,15 +161,20 @@
       if (user && nextUser) user.textContent = nextUser.textContent;
       if (!queuedPop) {
         if (mode === 'push' && finalURL.href !== location.href) {
-          rememberScroll(); history.pushState({ hifiveAdmin: true, scroll: 0 }, '', finalURL);
+          rememberScroll(); history.pushState({ hifiveAdmin: true, scroll: restoreScroll ?? 0 }, '', finalURL);
         } else if (mode === 'replace') history.replaceState({ ...history.state, hifiveAdmin: true }, '', finalURL);
       }
       syncNotices(doc);
       const hasErrors = enhance(doc, finalURL);
       if (!hasErrors) {
-        if (!write) { window.scrollTo(0, restoreScroll ?? 0); if(!content.querySelector('dialog[open]'))heading.focus({ preventScroll: true }); }
+        if (!write) {
+          window.scrollTo(0, restoreScroll ?? 0);
+          const trigger = focusOrder && content.querySelector(`[data-order-details-view="${CSS.escape(focusOrder)}"]`);
+          if (!content.querySelector('dialog[open]')) (trigger || heading).focus({ preventScroll: true });
+        }
         else content.focus({ preventScroll: true });
       }
+      openOrderDetails();
       status.textContent = title.textContent.trim() + ' loaded.';
       await animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }]);
     } catch (_) {
@@ -167,7 +196,11 @@
     if (!link || !link.closest('.admin-sidebar,.admin-main') || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
     const url = adminURL(link.href);
     if (!url || (url.hash && url.pathname + url.search === location.pathname + location.search)) return;
-    event.preventDefault(); if (!writing) load(url);
+    event.preventDefault();
+    if (writing) return;
+    const orderClose = link.closest('dialog[data-order-details]');
+    const preserveScroll = link.matches('[data-order-details-view],[data-order-details-close]');
+    load(url, { restoreScroll: preserveScroll ? scrollY : null, focusOrder: orderClose?.dataset.orderDetails });
   });
   document.addEventListener('submit', event => {
     if (event.defaultPrevented) return;
