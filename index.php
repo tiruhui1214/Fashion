@@ -151,10 +151,12 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <script src="assets/validation.js?v=<?= filemtime(__DIR__ . '/assets/validation.js') ?>" defer></script>
     <link rel="stylesheet" href="assets/responsive.css?v=<?= filemtime(__DIR__ . '/assets/responsive.css') ?>">
     <script src="assets/responsive.js?v=<?= filemtime(__DIR__ . '/assets/responsive.js') ?>" defer></script>
-    <?php if ($page === 'admin'): ?><script src="assets/admin-navigation.js?v=<?= filemtime(__DIR__ . '/assets/admin-navigation.js') ?>" defer></script><?php endif; ?>
+    <?php if ($page === 'admin'): ?><script src="assets/admin-editors.js?v=<?= filemtime(__DIR__ . '/assets/admin-editors.js') ?>" defer></script><script src="assets/admin-navigation.js?v=<?= filemtime(__DIR__ . '/assets/admin-navigation.js') ?>" defer></script><?php endif; ?>
+    <link rel="stylesheet" href="assets/interactions.css?v=<?= filemtime(__DIR__ . '/assets/interactions.css') ?>">
+    <?php if ($page !== 'admin'): ?><link rel="stylesheet" href="assets/contact-layout.css?v=<?= filemtime(__DIR__ . '/assets/contact-layout.css') ?>"><script src="assets/contact-layout.js?v=<?= filemtime(__DIR__ . '/assets/contact-layout.js') ?>" defer></script><?php endif; ?>
 </head>
 
-<body class="page-<?= e($page) ?>">
+<body id="top" class="page-<?= e($page) ?>">
     <a class="skip-link" href="#main">Skip to content</a>
     <?php if ($page !== 'admin'): ?>
         <?php if ($page === 'home'): ?>
@@ -235,7 +237,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <?php if ($page !== 'admin'): ?>
         <section class="service-strip"><span>Thoughtfully selected</span><span>Free Malaysia delivery over RM
                 200</span><span>Made for everyday moments</span></section>
-        <footer class="site-footer">
+        <footer class="site-footer" data-color-reveal>
             <div><a class="wordmark footer-brand" href="index.php"><img class="brand-symbol"
                         src="<?= e(brand_asset('brand')) ?>" width="96" height="96" loading="lazy" alt=""><span
                         class="brand-name"><?= e(setting('brand_name', 'HIFIVE')) ?></span></a>
@@ -258,7 +260,6 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
                     href="<?= e(url('wishlist')) ?>">Wishlist</a><?php if (($currentUser['role'] ?? '') === 'admin'): ?><a
                         href="<?= e(url('admin')) ?>">Manage store →</a><?php endif; ?>
             </div>
-            <div class="footer-signature" aria-hidden="true"><?= e(setting('brand_name', 'HIFIVE')) ?></div>
             <div class="footer-bottom"><span>© <?= date('Y') ?> HIFIVE · Assignment demonstration</span><span
                     class="footer-legal"><a href="<?= e(url('help', ['topic' => 'privacy'])) ?>">Privacy Policy</a><a
                         href="<?= e(url('help', ['topic' => 'terms'])) ?>">Terms of Use</a><a

@@ -46,6 +46,7 @@
     const section = activeLink ? new URL(activeLink.getAttribute('href'), url).searchParams.get('section') : url.searchParams.get('section');
     window.hifiveResponsive.setAdminSection(section || 'dashboard');
     window.hifiveInitBannerPreview?.(content);
+    window.hifiveAdminEditors?.init(content);
     const csrf = doc.querySelector('input[name="csrf"]')?.value;
     if (csrf) document.querySelectorAll('input[name="csrf"]').forEach(input => { input.value = csrf; });
     const source = doc.querySelector('[data-validation-errors]');
@@ -70,7 +71,7 @@
     controller?.abort(); controller = new AbortController();
     const active = controller, current = ++sequence, write = method !== 'GET';
     writing = write;
-    const previous = [...(form?.querySelectorAll('button,input[type=submit]') || [])].map(button => [button, button.disabled, button.innerHTML]);
+    const previous = (form ? [...document.querySelectorAll('button,input[type=submit]')].filter(button => button.form === form) : []).map(button => [button, button.disabled, button.innerHTML]);
     previous.forEach(([button]) => { button.disabled = true; });
     if (form?.getAttribute('id') === 'inventory-restock') form.querySelector('[type=submit]').textContent = 'Adding stock…';
     progress.hidden = false; content.setAttribute('aria-busy', 'true');
@@ -88,15 +89,35 @@
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       const incoming = doc.querySelector('.admin-content'), title = doc.querySelector('.admin-top h1');
       if (!incoming || !title) throw new Error('invalid page');
-      const changedAssets = ['app.js','motion.js','responsive.js','validation.js','admin-navigation.js'].some(name => {
+      // Validation is not a navigation: keep the live controls and FileList intact.
+      const validationSource = doc.querySelector('[data-validation-errors]');
+      if (write && form && (validationSource || doc.querySelector('.notice.error'))) {
+        syncNotices(doc);
+        const csrf = doc.querySelector('input[name="csrf"]')?.value;
+        if (csrf) document.querySelectorAll('input[name="csrf"]').forEach(input => { input.value = csrf; });
+        if (validationSource) {
+          try {
+            const data = JSON.parse(validationSource.textContent);
+            window.hifiveValidation.show(form, data.errors);
+          } catch (_) {}
+        }
+        status.textContent = 'Please correct the marked fields. Your inputs and selected files are kept.';
+        return;
+      }
+      const changedAssets = ['app.js','motion.js','responsive.js','validation.js','admin-editors.js','admin-navigation.js'].some(name => {
         const selector = `script[src^="assets/${name}?"]`;
         return doc.querySelector(selector)?.getAttribute('src') !== document.querySelector(selector)?.getAttribute('src');
       });
-      if (changedAssets) {
+      const changedStyles = ['style.css','motion.css','responsive.css','interactions.css','validation.css'].some(name => {
+        const selector = `link[rel="stylesheet"][href^="assets/${name}?"]`;
+        return doc.querySelector(selector)?.getAttribute('href') !== document.querySelector(selector)?.getAttribute('href');
+      });
+      if (changedAssets || changedStyles) {
         // A new deployment must load its matching assets. This is a GET, never a POST retry.
         location.assign(finalURL.href); return;
       }
       await drawerClosed;
+      await window.hifiveAdminEditors?.closeAll();
       if (current !== sequence) return;
       await animate([{ opacity: 1 }, { opacity: 0 }]);
       if (current !== sequence) return;

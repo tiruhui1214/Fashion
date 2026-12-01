@@ -5,7 +5,7 @@ $id=integer_input('id',0);
 if($action==='admin_promotion_save'){
     $values=promotion_values($_POST);
     if($id&&!one('SELECT id FROM promotions WHERE id=?',[$id]))throw new RuntimeException('Promotion not found.');
-    if(one('SELECT id FROM promotions WHERE promo_code=? AND id<>?',[$values['promo_code'],$id]))throw new RuntimeException('This promotion code already exists.');
+    if(one('SELECT id FROM promotions WHERE promo_code=? AND id<>?',[$values['promo_code'],$id]))throw new FormValidationException('This promotion code already exists.',['promo_code'=>'Choose a unique promotion code.']);
     $params=array_values($values);
     if($id){
         query('UPDATE promotions SET promo_code=?,discount_rate=?,minimum_purchase_amount=?,start_date=?,end_date=?,active=? WHERE id=?',array_merge($params,[$id]));

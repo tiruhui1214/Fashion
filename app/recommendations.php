@@ -52,16 +52,16 @@ function recommendations(array $prefs,string $message='',array $history=[],array
         try{$model=model_recommendation($catalog,$prefs,$message,$history);if($model){$prefs=context_model_preferences(is_array($model['preferences']??null)?$model['preferences']:[],$prefs,$message);$mode='AI-assisted';}}
         catch(Throwable $e){$notice='The AI service is unavailable. Showing catalogue-rule matches instead.';}
     }
-    $selectedIds=array_column($selected,'product_id');$roles=[];$departments=[];
-    foreach($selected as $s){$roles[]=complement_role($s['category']);$departments[]=$s['department'];}
+    $selectedIds=array_column($selected,'product_id');$rolesByDepartment=[];
+    foreach($selected as $s)$rolesByDepartment[$s['department']][]=complement_role($s['category']);
     $matches=[];
     foreach($catalog as $p){
         if(in_array($p['id'],$selectedIds))continue;
         $score=candidate_score($p,$prefs);if($score===null)continue;
         if($selected){
-            $role=complement_role($p['category']);$compatible=false;
+            $role=complement_role($p['category']);$roles=$rolesByDepartment[$p['department']]??[];$compatible=false;
             foreach($roles as $r)if(complementary($r,$role))$compatible=true;
-            if(!$compatible||in_array($role,$roles,true)||!in_array($p['department'],$departments,true))continue;
+            if(!$compatible||in_array($role,$roles,true)||(in_array('set',$roles,true)&&in_array($role,['top','bottom','dress'],true)))continue;
         }
         if(!isset($matches[$p['id']])){$p['score']=$score;$matches[$p['id']]=$p;}
     }
@@ -93,6 +93,7 @@ function refresh_recommendations(array $result): array {
     $result['items']=$items;return $result;
 }
 function cart_recommendation_result(array $selected): array {
+    if(!$selected)return ['items'=>[],'mode'=>'Catalogue rules','notice'=>'Select an item in your bag to see matching pieces.','preferences'=>[]];
     $config=ai_settings();
     if(empty($config['enabled'])||empty($config['cart_ai_enabled'])||empty($config['api_key'])||empty($config['model']))return recommendations([], '', [], $selected);
     $fingerprint=hash('sha256',json_encode([$selected,recommendation_catalog(),$config['model']],JSON_THROW_ON_ERROR));
@@ -105,9 +106,9 @@ function cart_recommendation_result(array $selected): array {
         return hash('sha256',json_encode([$current,recommendation_catalog(),$config['model']],JSON_THROW_ON_ERROR));
     });
 }
-function render_recommendations(array $result): void { ?>
-<p class="eyebrow"><?=e($result['mode'])?></p><?php if($result['notice']):?><p class="notice info"><?=e($result['notice'])?></p><?php endif;?>
-<?php if(!$result['items']):?><p>No active, in-stock products match these preferences. Try changing the colour, size, style or budget.</p><?php else:?><div class="product-grid recommendation-grid"><?php foreach($result['items'] as $p):?><article class="product-card"><a href="<?=e(url('product',['id'=>$p['id']]))?>"><img src="<?=e(safe_image($p['image']))?>" alt="<?=e($p['name'])?>" loading="lazy"><h3><?=e($p['name'])?></h3></a><p><?=money($p['price'])?> · <?=e($p['color'].' / '.$p['size'])?></p><p><?=e($p['reason'])?></p><a class="text-link" href="<?=e(url('product',['id'=>$p['id']]))?>">Choose variant and view product →</a></article><?php endforeach;?></div><?php endif;?>
+function render_recommendations(array $result,bool $cartContext=false): void { ?>
+<?php if(!$cartContext):?><p class="eyebrow"><?=e($result['mode'])?></p><?php endif;?><?php if($result['notice']&&(!$cartContext||$result['items'])):?><p class="notice info"><?=e($result['notice'])?></p><?php endif;?>
+<?php if(!$result['items']):?><p><?=$cartContext?'No complementary pieces are in stock for these selected items. Try selecting a different item.':'No active, in-stock products match these preferences. Try changing the colour, size, style or budget.'?></p><?php else:?><div class="product-grid recommendation-grid"><?php foreach($result['items'] as $p):?><article class="product-card"><a href="<?=e(url('product',['id'=>$p['id']]))?>"><img src="<?=e(safe_image($p['image']))?>" alt="<?=e($p['name'])?>" loading="lazy"><h3><?=e($p['name'])?></h3></a><p><?=money($p['price'])?> · <?=e($p['color'].' / '.$p['size'])?></p><p><?=e($p['reason'])?></p><a class="text-link" href="<?=e(url('product',['id'=>$p['id']]))?>">Choose variant and view product →</a></article><?php endforeach;?></div><?php endif;?>
 <?php }
 
 function context_model_preferences(array $input,array $previous,string $message): array {

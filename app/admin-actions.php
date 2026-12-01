@@ -30,7 +30,7 @@ if(in_array($action,['admin_catalog_banner_save','admin_catalog_banner_reset'],t
  if($id&&!$old)throw new RuntimeException('Banner not found.');
  if(!in_array($placement,['hero','campaign'],true)||!in_array($alignment,['left','center','right'],true))throw new RuntimeException('Invalid banner settings.');
  $title=text_input('title',150);$subtitle=text_input('subtitle',255);$button=text_input('button_text',60);$link=text_input('link',255);
- if(!homepage_valid_link($link))throw new RuntimeException('Use an internal index.php destination.');
+ if(!homepage_valid_link($link))throw new FormValidationException('Use an internal index.php destination.',['link'=>'Use an internal destination, for example index.php?page=catalog.']);
  $values=[$placement,$title,$subtitle,upload('image',$old['image']??'',true),upload('mobile_image',$old['mobile_image']??''),color_input('text_color'),$alignment,$button,$link,integer_input('sort_order',0,999),isset($_POST['active'])?1:0];
  if($id)query('UPDATE banners SET placement=?,title=?,subtitle=?,image=?,mobile_image=?,text_color=?,alignment=?,button_text=?,link=?,sort_order=?,active=? WHERE id=?',array_merge($values,[$id]));
  else query('INSERT INTO banners(placement,title,subtitle,image,mobile_image,text_color,alignment,button_text,link,sort_order,active) VALUES(?,?,?,?,?,?,?,?,?,?,?)',$values);
@@ -51,7 +51,7 @@ elseif($action==='admin_order_delete'){
  if(!$order||$order['status']!=='Cancelled')throw new RuntimeException('Only cancelled demonstration orders can be deleted.');
  query('DELETE FROM orders WHERE id=?',[$id]);db()->commit();$section='orders';
 }elseif($action==='admin_settings_save'){
- $email=text_input('contact_email',190);if(!filter_var($email,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Enter a valid contact email.');
+ $email=text_input('contact_email',190);if(!filter_var($email,FILTER_VALIDATE_EMAIL))throw new FormValidationException('Enter a valid contact email.',['contact_email'=>'Enter a valid email address.']);
  $values=[text_input('brand_name',50),text_input('tagline',100),$email,text_input('contact_phone',40),upload('logo',setting('logo'))];
  foreach(array_combine(['brand_name','tagline','contact_email','contact_phone','logo'],$values) as $key=>$value)query('INSERT INTO settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)',[$key,$value]);$section='settings';
 }elseif($action==='admin_customer_delete'){

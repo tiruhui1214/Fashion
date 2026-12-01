@@ -31,12 +31,13 @@ function parse_preferences(string $message,array $previous): array {
     return $p;
 }
 function complement_role(string $category): string {
+    if(preg_match('/\b(?:sets?|co-ords?)\b/i',$category))return 'set';
     $c=strtolower($category);
-    foreach(['dress'=>['dress','连衣裙'],'bottom'=>['trouser','pant','jean','skirt','short','下装'],'top'=>['shirt','top','blouse','tee','knit','sweater','上衣'],'outer'=>['jacket','coat','blazer','outer'],'shoe'=>['shoe','heel','sneaker','boot'],'accessory'=>['bag','accessor','belt','scarf']] as $role=>$terms)foreach($terms as $term)if(str_contains($c,$term))return $role;
+    foreach(['set'=>['sets','套装'],'dress'=>['dress','连衣裙'],'bottom'=>['trouser','pant','jean','skirt','short','下装'],'top'=>['shirt','top','blouse','tee','knit','sweater','上衣'],'outer'=>['jacket','coat','blazer','outer'],'shoe'=>['shoe','heel','sneaker','boot'],'accessory'=>['bag','accessor','belt','scarf']] as $role=>$terms)foreach($terms as $term)if(str_contains($c,$term))return $role;
     return 'other';
 }
 function complementary(string $a,string $b): bool {
-    return in_array($b,match($a){'top'=>['bottom','outer','shoe','accessory'],'bottom'=>['top','outer','shoe','accessory'],'dress'=>['outer','shoe','accessory'],'outer'=>['top','bottom','dress','shoe','accessory'],'shoe','accessory'=>['top','bottom','dress','outer'],default=>[]},true);
+    return in_array($b,match($a){'set'=>['outer','shoe','accessory'],'top'=>['bottom','outer','shoe','accessory'],'bottom'=>['top','outer','shoe','accessory'],'dress'=>['outer','shoe','accessory'],'outer'=>['top','bottom','dress','shoe','accessory'],'shoe','accessory'=>['top','bottom','dress','outer'],default=>[]},true);
 }
 function candidate_score(array $p,array $prefs): ?int {
     if(($prefs['budget']??null)!==null&&to_cents((string)$p['price'])>$prefs['budget'])return null;

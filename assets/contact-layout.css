@@ -1,0 +1,102 @@
+/* Footer structure and shared purchase feedback; homepage spacing uses editorial.css again. */
+body .site-footer { grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; padding:0; border-top:1px solid var(--line); background:var(--paper); color:var(--ink); }
+body .site-footer>div:not(.footer-signature):not(.footer-bottom):not(.footer-utility) { min-width:0; padding:40px 24px; border-right:1px solid var(--line); }
+body .site-footer>div:nth-child(4) { border-right:0; }
+body .site-footer>div:first-child { grid-column:auto; }
+body .site-footer h3 { margin:0 0 20px; font-size:12px; }
+body .site-footer p { font-size:13px; line-height:1.7; margin-top:20px; }
+body .site-footer>div>a:not(.wordmark) { font-size:13px; line-height:1.6; margin-bottom:8px; }
+body .site-footer .footer-brand { justify-content:flex-start; }
+body .site-footer .footer-bottom { grid-column:1/-1; margin:0; padding:24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 24px; font-size:11px; border-top:1px solid var(--line); }
+body .site-footer .footer-legal { display:flex; flex-wrap:wrap; gap:12px 20px; }
+/* One line for footer hover; the original light footer must retain dark contrast. */
+body .site-footer a[href]:not(.wordmark):not(:has(img,svg)),body .site-footer a[href]:not(.wordmark):not(:has(img,svg)):hover { color:var(--muted); }
+body .site-footer a[href]:not(.wordmark):not(:has(img,svg)):focus-visible { background-size:100% 1px; }
+body .product-info :is(.product-add,.product-save) { display:flex; align-items:center; justify-content:center; gap:12px; min-height:54px; width:100%; padding:16px 20px; font:600 11px/1.4 var(--sans); letter-spacing:.08em; text-transform:uppercase; }
+body .product-add>span[aria-hidden] { position:absolute; right:20px; }
+body .product-add { position:relative; }
+body .product-save { position:relative; }
+body .product-save svg { position:absolute; left:20px; flex:none; }
+body :is(.heart,.product-save) svg { transition:fill 240ms ease,color 240ms ease,stroke 240ms ease; fill:transparent; }
+body :is(.heart,.product-save).is-saved { color:var(--accent); }
+body :is(.heart,.product-save).is-saved svg { fill:currentColor; }
+body :is(.heart,.product-save)[disabled] { cursor:wait; }
+/* JS only marks below-fold fields; content is never hidden without JS. */
+[data-color-reveal].color-reveal-pending { background-color:var(--paper)!important; }
+[data-color-reveal].color-reveal-ready { transition:background-color 900ms cubic-bezier(.22,1,.36,1); }
+@media(max-width:767px) {
+ body .site-footer { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ body .site-footer>div:first-child { grid-column:1/-1; }
+ body .site-footer .footer-brand .brand-symbol { width:56px; height:56px; }
+ body .site-footer>div:not(.footer-signature):not(.footer-bottom):not(.footer-utility) { padding:28px 16px; border-bottom:1px solid var(--line); }
+ body .site-footer>div:nth-child(even) { border-right:0; }
+ body .site-footer .footer-bottom { padding:20px 16px; align-items:start; flex-direction:column; }
+ body .site-footer .footer-bottom>span { flex-basis:auto; max-width:100%; }
+ body .site-footer .footer-legal { justify-content:flex-start; }
+}
+@media(prefers-reduced-motion:reduce) {
+ [data-color-reveal].color-reveal-ready,body :is(.heart,.product-save) svg { transition:none; }
+}
+
+body .site-footer>.footer-utility { grid-column:1/-1; display:flex; justify-content:flex-end; padding:12px 24px; border:0; border-top:1px solid var(--line); }
+body .site-footer .footer-utility>a { display:inline-flex; align-items:center; min-height:44px; margin:0; }
+.back-top-floating { position:fixed; z-index:29; left:20px; bottom:24px; min-width:44px; min-height:44px; padding:10px 14px; display:grid; place-items:center; background:var(--paper); border:1px solid var(--line); color:var(--ink); box-shadow:0 3px 16px #0000000a; opacity:0; visibility:hidden; pointer-events:none; translate:0 8px; transition:opacity 180ms ease,translate 180ms ease,visibility 180ms; }
+.back-top-floating.is-visible { opacity:1; visibility:visible; pointer-events:auto; translate:0 0; }
+.back-top-floating:hover { border-color:var(--ink); }
+/* Quiet, consistent rhythm for the account and payment views. */
+.account-content { min-width:0; }
+.account-content :is(.account-section-heading,.account-review-actions) { display:flex; align-items:center; flex-wrap:wrap; gap:12px 20px; }
+.account-content .account-section-heading { justify-content:space-between; }
+.account-content :is(.account-summary,.account-review,.account-list-row,.address-card) { min-width:0; overflow-wrap:anywhere; }
+.account-content :is(.account-list-row,.account-review-actions) a,.account-content .account-review-actions button { display:inline-flex; align-items:center; min-height:44px; }
+.account-content .account-address-grid { gap:24px; }
+.account-content .account-review { padding-block:28px; }
+.account-content .account-review h3 { margin:0; }
+.account-content .account-review p { line-height:1.8; }
+.payment-page { max-width:760px; padding-block:64px 80px; }
+.payment-page h1 { font:400 clamp(38px,5vw,64px)/1.06 var(--serif); margin:16px 0 28px; text-wrap:balance; }
+.payment-page>p { line-height:1.85; margin-block:20px; overflow-wrap:anywhere; }
+.payment-page .payment-summary { border-block:1px solid var(--line); padding-block:24px; margin:28px 0; }
+.payment-summary,.payment-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 32px; }
+.payment-summary>div,.payment-facts>div { min-width:0; }
+.payment-summary dt,.payment-facts dt { font:500 11px/1.6 var(--sans); color:var(--muted); margin-bottom:8px; }
+.payment-summary dd,.payment-facts dd { margin:0; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+.payment-summary .payment-total { font-size:24px; }
+.payment-page .payment-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; margin-top:28px; }
+.payment-page .payment-actions>form:first-child { flex-basis:100%; }
+.payment-page .payment-actions .section-small { margin:0; }
+.payment-actions :is(.text-button,a) { min-height:44px; display:inline-flex; align-items:center; }
+.payment-page [data-payment-status] { display:flex; align-items:center; gap:12px; padding:16px; background:var(--surface); font-size:12px; }
+.payment-page[data-pending="1"] [data-payment-status]:before { content:''; flex:none; width:7px; height:7px; border-radius:50%; background:var(--accent); animation:payment-wait 1.5s ease-in-out infinite; }
+@keyframes payment-wait { 50% { opacity:.35; transform:scale(.75); } }
+.order-payment-record>summary { cursor:pointer; min-height:44px; padding-block:12px; }
+.order-payment-record .payment-facts { padding-block:16px; gap:16px; }
+.order-payment-record .payment-facts .payment-reference-row { grid-column:1/-1; }
+.account-orders-table td:nth-child(3) { white-space:nowrap; }
+.account-orders-table td:last-child a { min-height:44px; display:inline-flex; align-items:center; }
+@media(max-width:700px) {
+ .payment-page { padding:36px 20px 56px; }
+ .payment-summary,.payment-facts { gap:20px 16px; }
+ .account-content .account-section-heading { align-items:flex-start; }
+ .account-content .account-address-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
+ .account-orders-table,.account-orders-table :is(tbody,tr,td) { display:block; width:100%; }
+ .account-orders-table thead { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); }
+ .account-orders-table tr { border-bottom:1px solid var(--line); padding-block:20px; }
+ .account-orders-table td { padding:8px 0; border:0; display:flex; justify-content:space-between; align-items:start; gap:16px; font-size:13px; overflow-wrap:anywhere; }
+ .account-orders-table td:before { content:attr(data-label); font-size:11px; color:var(--muted); flex:none; }
+ .account-orders-table td:last-child { justify-content:flex-end; }
+ .account-orders-table td:last-child:before { display:none; }
+ .account-shop-content .table-wrap { overflow:visible; }
+ .back-top-floating { left:12px; bottom:20px; }
+}
+@media(prefers-reduced-motion:reduce) { .back-top-floating { transition:none; }.payment-page [data-payment-status]:before { animation:none!important; } }
+
+@media(max-width:700px) {
+ .account-sidebar nav { scrollbar-width:none; scroll-padding-inline:12px; }
+ .account-sidebar nav::-webkit-scrollbar { display:none; }
+ body .site-footer>div:nth-child(4) { grid-column:1/-1; }
+}
+
+/* Floating action stays on the right and is positioned around the live assistant bounds. */
+.back-top-floating { left:auto; right:24px; bottom:24px; border-radius:50%; width:44px; height:44px; padding:0; }
+@media(max-width:700px) { .back-top-floating { left:auto; right:16px; bottom:16px; } }

@@ -16,7 +16,18 @@
   if(first){for(let parent=first.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;requestAnimationFrame(()=>first.focus({preventScroll:false}));}
  };
  window.hifiveValidation={show,clear};
- document.addEventListener('submit',event=>clear(event.target),true);
+ document.addEventListener('submit',event=>{
+  const form=event.target;if(!(form instanceof HTMLFormElement))return;clear(form);
+  if(!document.body.classList.contains('page-admin'))return;
+  const errors={};
+  form.querySelectorAll('input[type="file"]').forEach(input=>{
+   for(const file of input.files||[]){
+    if(file.size>5*1024*1024)errors[input.name]='Choose an image of 5 MB or smaller.';
+    else if(!/\.(jpe?g|png|webp)$/i.test(file.name)||(file.type&&!['image/jpeg','image/png','image/webp'].includes(file.type)))errors[input.name]='Choose a JPG, PNG or WebP image.';
+   }
+  });
+  if(Object.keys(errors).length){event.preventDefault();show(form,errors);}
+ },true);
  const source=document.querySelector('[data-validation-errors]');
  if(source){try{const data=JSON.parse(source.textContent);const form=[...document.forms].find(f=>f.elements.namedItem('action')?.value===data.action&&(!data.item_id||Number(f.elements.namedItem('id')?.value)===Number(data.item_id))&&(data.record_id==null||String(f.elements.namedItem('id')?.value)===String(data.record_id)));show(form,data.errors);}catch(_){} }
 })();

@@ -18,7 +18,7 @@ if(header){
 const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('.main-nav');
 menu?.addEventListener('click',()=>{if(menu.dataset.drawerReady)return;const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
 document.querySelector('[data-dismiss]')?.addEventListener('click',e=>e.target.closest('.notice').remove());
-document.addEventListener('submit',event=>{const form=event.target.closest('form[data-confirm]');if(!event.defaultPrevented&&form&&!window.hifiveConfirmReady&&!window.confirm(form.dataset.confirm))event.preventDefault();});
+document.addEventListener('submit',event=>{const form=event.target.closest('form');if(event.defaultPrevented||!form||window.hifiveConfirmReady)return;const message=form.dataset.confirm||(form.hasAttribute('data-confirm-if-disabled')&&!form.elements.namedItem('active')?.checked?form.dataset.confirmIfDisabled:'');if(message&&!window.confirm(message))event.preventDefault();});
 document.querySelectorAll('[data-card-image]').forEach(button=>button.addEventListener('click',()=>{const card=button.closest('.product-card');softImageSwap(card.querySelector('.product-photo img'),button.dataset.cardImage);card.querySelectorAll('.swatch').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false');});button.classList.add('selected');button.setAttribute('aria-pressed','true');}));
 // Manual browsing keeps one shopping CTA and avoids an extra autoplay/pause control.
 const slides = [...document.querySelectorAll('.hero-slide')];
@@ -212,6 +212,11 @@ if (selectionForm) {
         if (other.elements.namedItem('action')?.value !== 'wishlist' || other.elements.namedItem('id')?.value !== id) return;
         const control = other.querySelector('button');
         control?.classList.toggle('is-saved', data.saved);
+        if (control && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && control.animate) {
+          const heart = control.querySelector('svg') || control;
+          heart.getAnimations().forEach(animation => animation.cancel());
+          heart.animate(data.saved ? [{ transform: 'scale(1)' }, { transform: 'scale(1.19)', offset: .45 }, { transform: 'scale(1)' }] : [{ transform: 'scale(1)' }, { transform: 'scale(.84)', offset: .4 }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
         control?.setAttribute('aria-pressed', String(data.saved));
         if (control?.dataset.wishlistName) control.setAttribute('aria-label', `${data.saved ? 'Remove' : 'Save'} ${control.dataset.wishlistName} ${data.saved ? 'from' : 'to'} wishlist`);
         const label = control?.querySelector('[data-wishlist-label]'); if (label) label.textContent = data.saved ? 'Saved to wishlist' : 'Save to wishlist';

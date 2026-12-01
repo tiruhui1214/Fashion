@@ -36,6 +36,16 @@
     if (remaining > 0) cooldownTimer = setTimeout(updateControls, remaining + 10);
   };
   const storageKey = `hifive_chat_${root.dataset.user}_open`;
+  const layoutKey = `hifive_chat_${root.dataset.user}_layout`;
+  const epochKey = `hifive_chat_${root.dataset.user}_ui_session`;
+  try {
+    const epoch = root.dataset.uiSession;
+    if (epoch && sessionStorage.getItem(epochKey) !== epoch) {
+      sessionStorage.removeItem(storageKey);sessionStorage.removeItem(layoutKey);
+      sessionStorage.setItem(epochKey, epoch);
+    }
+  } catch (_) {}
+
   const store = value => { try { sessionStorage.setItem(storageKey, value ? '1' : '0'); } catch (_) {} };
   const feedbackText = (text = '', error = false) => {
     status.textContent = text;
@@ -110,7 +120,6 @@
   let panelAnimation, closing = false, motionVersion = 0, resumeTimer;
   let launcherDragging = false, resumeAfterDrag = false, suppressLauncherClickUntil = 0;
   let ball = false, launcherPosition = null, windowPosition = null;
-  const layoutKey = `hifive_chat_${root.dataset.user}_layout`;
   const animate = (element, frames, options) => reduceMotion.matches || !element.animate ? null : element.animate(frames, options);
   const saveLayout = () => { try { sessionStorage.setItem(layoutKey, JSON.stringify({ ball, launcherPosition, windowPosition })); } catch (_) {} };
   const bounds = () => {

@@ -36,7 +36,7 @@ foreach(($variants??[]) as $reviewVariant){
 
 ?>
 
-<form method="get" action="index.php#reviews" class="review-controls" aria-label="Filter and sort reviews">
+<form method="get" action="index.php#reviews" class="review-controls" data-auto-filter aria-label="Filter and sort reviews">
 
 <input type="hidden" name="page" value="product"><input type="hidden" name="id" value="<?=$pid?>">
 

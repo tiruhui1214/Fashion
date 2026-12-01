@@ -15,7 +15,7 @@
                 <?php if ($currentUser['role'] === 'admin'): ?><a href="<?= e(url('admin')) ?>">Manage store
                         →</a><?php endif; ?>
             </nav>
-            <form method="post"><?= token() ?><input type="hidden" name="action" value="logout"><button
+            <form method="post" data-confirm="You will need to sign in again to access your account." data-confirm-title="Log out?" data-confirm-label="Log out" data-confirm-cancel-label="Stay signed in"><?= token() ?><input type="hidden" name="action" value="logout"><button
                     class="text-button">Log out</button></form>
         </aside>
         <div class="account-content" tabindex="-1">

@@ -23,18 +23,18 @@ function admin_required(): array { $u=user(); if(!$u) {flash('Please sign in as 
 function money($value): string { return 'RM '.number_format((float)$value,2); }
 function text_input(string $name,int $max=255): string { $raw=$_POST[$name]??'';$v=is_scalar($raw)?trim((string)$raw):'';if($v===''||mb_strlen($v)>$max){$message=ucwords(str_replace('_',' ',$name))." is required (maximum $max characters).";throw new FormValidationException($message,[$name=>$message]);}return $v; }
 function integer_input(string $name,int $min=0,int $max=100000): int { $v=filter_var($_POST[$name]??null,FILTER_VALIDATE_INT);if($v===false||$v===null||$v<$min||$v>$max){$message="Enter a valid $name between $min and $max.";throw new FormValidationException($message,[$name=>$message]);}return $v; }
-function color_input(string $name): string { $v=(string)($_POST[$name]??'');if(!preg_match('/^#[0-9a-fA-F]{6}$/',$v))throw new RuntimeException('Choose a valid colour.');return $v; }
+function color_input(string $name): string { $v=(string)($_POST[$name]??'');if(!preg_match('/^#[0-9a-fA-F]{6}$/',$v))throw new FormValidationException('Choose a valid colour.',[$name=>'Choose a valid colour.']);return $v; }
 function safe_image(?string $path): string { if(in_array($path,['assets/branding/HIFIVE_PrimaryLogo.svg','assets/branding/HIFIVE_BrandLogo.svg','assets/branding/HIFIVE_Favicon.svg','assets/branding/HIFIVE_PrimaryLogoWhite.svg'],true))return $path; if($path&&preg_match('~^(assets/[a-zA-Z0-9_.-]+\.(svg|jpg|jpeg|png|webp)|uploads/[a-f0-9]+\.(jpg|png|webp))$~D',$path)) return $path; return 'assets/product-sage.svg'; }
 function upload(string $field,string $existing='',bool $required=false): string {
  $f=$_FILES[$field]??null;
- if(!$f||$f['error']===UPLOAD_ERR_NO_FILE){if($required&&!$existing)throw new RuntimeException('Please upload an image.');return $existing;}
- if($f['error']!==UPLOAD_ERR_OK)throw new RuntimeException('Image upload failed. Check PHP upload limits.');
- if($f['size']>5*1024*1024)throw new RuntimeException('Images must be 5 MB or smaller.');
+ if(!$f||$f['error']===UPLOAD_ERR_NO_FILE){if($required&&!$existing)throw new FormValidationException('Please upload an image.',[$field=>'Please upload an image.']);return $existing;}
+ if($f['error']!==UPLOAD_ERR_OK)throw new FormValidationException('Image upload failed. Check PHP upload limits.',[$field=>'Image upload failed. Check PHP upload limits.']);
+ if($f['size']>5*1024*1024)throw new FormValidationException('Images must be 5 MB or smaller.',[$field=>'Images must be 5 MB or smaller.']);
  $mime=(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);$types=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
  $dimensions=@getimagesize($f['tmp_name']);
- if(!isset($types[$mime])||!$dimensions||$dimensions[0]>10000||$dimensions[1]>10000)throw new RuntimeException('Upload a valid JPG, PNG or WebP image up to 10000 pixels per side.');
+ if(!isset($types[$mime])||!$dimensions||$dimensions[0]>10000||$dimensions[1]>10000)throw new FormValidationException('Upload a valid JPG, PNG or WebP image up to 10000 pixels per side.',[$field=>'Upload a valid JPG, PNG or WebP image up to 10000 pixels per side.']);
  $path='uploads/'.bin2hex(random_bytes(16)).'.'.$types[$mime];
- if(!move_uploaded_file($f['tmp_name'],ROOT.'/'.$path))throw new RuntimeException('Cannot save image. Check uploads folder permissions.');return $path;
+ if(!move_uploaded_file($f['tmp_name'],ROOT.'/'.$path))throw new FormValidationException('Cannot save image. Check uploads folder permissions.',[$field=>'Cannot save image. Check uploads folder permissions.']);return $path;
 }
 function cart_rows(int $uid,bool $lock=false): array { return all('SELECT c.id,c.quantity,c.is_selected,v.id variant_id,v.stock,v.color,v.size,v.image,p.id product_id,p.name,p.price,(p.active AND v.active) active,cat.name category,cat.department FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id JOIN categories cat ON cat.id=p.category_id WHERE c.user_id=? ORDER BY v.id'.($lock?' FOR UPDATE':''),[$uid]); }
 function cart_subtotal(array $rows): int { $sum=0;foreach($rows as $r)$sum+=to_cents((string)$r['price'])*(int)$r['quantity'];return $sum; }

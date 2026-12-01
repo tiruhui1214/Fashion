@@ -2,6 +2,10 @@
 (() => {
   const root = document.querySelector('[data-new-in-queue]');
   if (!root) return;
+  const header=document.querySelector('.site-header');
+  const fitShowcase=()=>root.style.setProperty('--queue-header-height',`${Math.ceil(header?.getBoundingClientRect().height||0)}px`);
+  fitShowcase();window.addEventListener('resize',fitShowcase,{passive:true});
+  if(header&&'ResizeObserver' in window)new ResizeObserver(fitShowcase).observe(header);
   const stage = root.querySelector('[data-queue-stage]');
   const figures = [...root.querySelectorAll('[data-queue-item]')];
   const panels = [...root.querySelectorAll('[data-queue-panel]')];

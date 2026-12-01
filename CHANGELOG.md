@@ -735,3 +735,140 @@
 - 发现本地 main 中 workflow 仍监听 testing；将 push 分支及 job 条件同时改为 main，显示名改为 Deploy main to alwaysdata，共享部署组名改为 alwaysdata-hifive。
 - 保留现有测试、上传名单、Secrets、线上文件保护和数据库策略。
 - 静态检查确认触发和任务条件一致；本批次未 commit/push，未执行 GitHub Actions 或线上部署。需要将此配置提交并 push 到 main 后生效。
+
+
+## 2026-12-01｜退出确认、筛选交互及 New In 全屏展示
+
+- Account 和后台顶栏／菜单的 Logout 加入确认，使用原共享弹窗的进入、160ms 退出及减少动态效果设置。显示 Log out／Stay signed in，取消不提交，确认等待退出后只提交一次；其他确认框保留原文案。
+- 首页 Women／Men／Kids 恢复横向：宽屏三列，1100px 及以下使用可横滑卡片，保留后续卡片预览和全部分类，不造成整页横向溢出。
+- New In 桌面展示区至少占满导航下方可用的一屏；手机模特展示区占满该高度，选购信息接在下方，长内容不会被裁掉。导航高度改变时自动重新计算。PREV／NEXT 使用浅色羽化径向渐变，无独立底条或硬边框；手机已避开聊天入口。
+- 筛选字段保持至少 44px 操作高度；手机输入使用 16px 字号，Apply 留在可访问位置，320px 宽及短屏可滚动使用。
+
+### 筛选触发规则
+
+| 控件 | 处理方式 | 原因 |
+|---|---|---|
+| 商品分类／颜色／尺码／价格／关键词组合 | Apply filters | 可一次组合多个条件，避免频繁刷新 |
+| 商品列表排序 | 选择后立即更新 | 单一排序操作；仅保留 URL 中已应用的条件，不提交抽屉草稿 |
+| 商品评论星级／排序 | 选择后立即更新 | 独立、可撤销的浏览操作 |
+| 后台库存 Show product | 选择后局部更新 | 选择查看对象，无需再按 Show variants |
+| 后台 Category page banners 的页面选择 | 选择后局部更新 | 选择编辑对象，无需再按 Load banner |
+| 手机 Information 页面选择 | 选择后导航 | 单一页面入口，无需再按 Go |
+| 后台订单／优惠／评论的文字＋状态筛选 | Search／Enter | 保留填写完整查询的机会，不因改状态意外提交文字草稿 |
+| 后台产品／顾客文字搜索 | Search／Enter | 不在每次输入时请求 |
+| 商品款式选择 | 立即更新本地款式 UI | 加入购物袋仍需主动点击；购物袋改款式仍需 Update |
+
+独立选择表单只有在 JavaScript 增强成功时才隐藏多余提交按钮；无 JavaScript 仍可按原按钮提交。后台局部更新后的表单也会重新增强。
+
+### Alert／confirmation 审查
+
+- 已加入：退出登录。
+- 保留现有确认：删除商品／优惠／顾客／地址／评论、购物袋移除、取消订单、关闭未付款 Checkout、重置 Banner、New chat。
+- 建议后续补充（本轮未改变行为）：停用已有顾客账号；将订单标记为 Shipped／Completed。这些操作会影响账户访问或履约状态。
+- 不增加打断式确认：筛选、排序、普通保存、收藏、隐藏／恢复评论。继续使用成功通知、字段错误、缺货／库存限制和付款失败提示；低库存留在后台提醒区域。
+
+修改涉及 app/admin.php、account-shell-start.php、admin-inventory.php、admin-catalog-banners.php、information.php、product-reviews.php，以及 assets/motion.js、responsive.js/css、drawers.js、new-in.js。本轮 index.php、数据库及私有配置未改动；部署须同步整批文件。
+
+验证：97 项隔离浏览器检查覆盖退出取消／一次提交／退出动画、320–1280px 排列与筛选尺寸、New In 一屏高度、短屏 Apply、未应用筛选草稿隔离、动态后台选择、无 JS 按钮及 NEXT 不被聊天遮挡。20 个现有 PHP 测试套件、PHP 和修改脚本语法检查通过。未操作生产资料、真实 AI 或付款。尚未提交、push 或部署。
+
+
+## 2026-12-01｜重新登录后的聊天布局、勾选推荐及后台 UI 审查
+
+### 已修改
+
+- 成功登录／注册登录后生成非敏感 chat_ui_epoch。聊天组件将这个标记交给浏览器；标记变化时清除该账号当前标签页的聊天布局／展开缓存，恢复右下角默认入口及收起状态。同一次登录内普通刷新仍保留布局。没有使用或暴露 PHP session ID，也不删除数据库聊天历史。
+- 新增购物袋记录明确写入 is_selected=0，避免数据库默认值造成加入后即自动推荐。现有购物袋的已保存选择保留；再次添加已有商品时也保留其选择状态。无需迁移数据库。
+- 没有勾选时，购物袋仅显示选择提示，不生成通用商品推荐，也不请求 AI 精选；购物袋推荐服务本身对空选择直接返回空结果。
+- 预设沿用同部门、真实在售有库存的互补搭配：上衣→下装／外套／鞋配饰；下装→上衣等；连衣裙→外套／鞋配饰。补充 Set／Sets／Co-ord 套装→外套／鞋配饰，避免推荐替代其上衣下装。混合 Women／Men／Kids 购物袋按部门分别判断已占用角色。
+- Cart 推荐不再显示 Catalogue rules 技术小标题；无互补商品时显示与勾选场景相关的空状态，而非要求修改未填写的预算。
+
+涉及 app/actions.php、assistant-widget.php、cart-drawer.php、cart-drawer-content.php、cart-page.php、recommendations.php、recommendation-rules.php、assets/chatbot.js，新增 tests/cart-recommendation-selection.php。README／CHANGELOG 已更新；没有改动私有配置、数据库或后台排版。
+
+### Back to top 建议（未新增控件）
+
+当前没有返回顶部入口。建议放在页脚右侧，使用 Back to top ↑ 文字链接。商品长列表如需悬浮版本，使用左下角的小圆形箭头，避免与右下角 Style assistant 冲突；滚动超过一屏才显示，减少动态效果时直接返回。
+
+### 后台排版审查（未实施大改）
+
+检查 12 个入口在 390／900／1440px 的 36 种视图，使用实际 PHP 模板和隔离资料。未发现整页横向溢出或渲染错误；宽屏 Products／Inventory 左右卡片顶部已对齐。空订单／优惠资料无法代表所有长文字／真实记录场景。
+
+优先改进：
+
+1. 表格 Edit／Add Stock 文字入口实测约 25px 高，Delete 约 39px，触屏操作范围不一致。建议统一操作列间距，手机至少 44px，危险操作降为次级层级。
+2. 宽屏产品列表与新增表单并列后，操作列和价格列偏窄，Images & stock 及 RM 金额容易换行。建议扩大列表，新增／编辑改为独立面板或抽屉；金额保持同一行。
+3. 手机新增 Product／Variant 表单位于长列表之后，记录多时需滚动很久。建议标题栏提供明确 Add product／Add variant 入口，再打开表单。
+4. 库存 Show product 独立选择框在 1440px 视图可拉到约 1113px，建议桌面限制在约 320–400px，手机保留全宽。
+5. 主要按钮约 56px、Logout／筛选输入约 54px。差异较小，下一轮可统一后台主要控件为 48px，保留文字和图标按钮各自层级。
+
+实际网站参考（保留 HIFIVE 字体和色系，参考结构而非整套替换）：
+
+- Medusa Admin：https://medusajs.com/admin 及 https://docs.medusajs.com/user-guide/products —— 商品、库存、订单列表结构，建议作为主要参考。
+- Squarespace Commerce：https://www.squarespace.com/ecommerce/sell-products —— 产品／库存管理展示，可参考品牌感与留白。
+- Shopify Home：https://help.shopify.com/en/manual/shopify-admin/shopify-home —— 首页指标、订单任务和待办优先级。
+
+验证：8 项浏览器状态检查覆盖同登录刷新／新登录标记重置、默认入口、历史可用、未勾选提示及不请求推荐；新增 8 项购物袋预设服务检查通过，加上原 20 个测试套件共 21 个套件通过，PHP／JavaScript 语法检查通过。浏览器登录标记及后台资料使用隔离 fixture，未操作生产数据或调用真实 AI／支付。尚未提交、push 或部署。
+
+
+## 2026-12-01｜后台操作规范、重要状态确认与完整交互反馈
+
+- 核对筛选规则：商品排序、评论星级／排序、后台商品／Banner 对象和手机 Information 选择后更新；商品组合条件保留 Apply，后台文字＋状态和产品／顾客文字查询保留 Search／Enter。独立选择仍有无 JS 提交备用按钮。
+- 编辑已启用顾客时，仅取消 Account active 后保存才出现 Deactivate 确认；正常资料保存、已停用顾客编辑不重复确认。订单 Mark Shipped／Mark Completed 加入对应确认。沿用共享弹窗退出后才提交及重复确认保护；服务器权限、CSRF、状态校验未改变。
+- Product／Variant 使用列表上方的原生可展开编辑区，初始新增状态收起，编辑或字段错误时展开；DOM 与显示顺序一致，键盘及无 JS 也能进入表单。列表改为完整宽度，产品金额保持同一行。
+- 后台表格 Edit／Stock／Delete 等点击区至少 44px；主要按钮和输入、下拉、文件／颜色输入规范为 48px。独立对象选择框桌面最大 400px，手机全宽。
+- 修复 index.php 未加载 assets/interactions.css 的问题，并统一该文件。Profile View、Information 链接、聊天推荐 View 使用单条原生下划线，移除叠加底边框和背景线；悬停时有轻微颜色和线条偏移。Footer 采用单条渐显线，Profile／Information 导航保留简约标记并有轻微移动。
+- 聊天工具、发送、示例、确认按钮，商品／New In 颜色、尺码及相应操作补齐 hover／按压反馈；保留选中、缺货和键盘焦点状态。系统减少动态效果时关闭位移／缩放及过渡。深色后台侧栏和浅色轮廓按钮保持可读对比。
+- 后台局部导航同时检查脚本和样式版本；新部署资源变化时通过 GET 加载匹配版本，不重新发送 POST。
+
+修改 index.php、app/admin.php、admin-inventory.php、admin-customers.php、admin-orders.php，以及 assets/app.js、motion.js、admin-navigation.js、responsive.css、interactions.css。无需数据库迁移或修改私有配置，部署时同步整批文件。
+
+验证：162 项隔离浏览器检查（64 后台布局、15 重要操作确认、65 筛选／响应式、13 链接与选项反馈、5 编辑区生命周期）通过；21 个现有 PHP 测试套件及 PHP／JavaScript 语法检查通过。覆盖 320–1440px、短手机、局部更新、无 JS 编辑入口、取消／一次提交、表单错误重新展开、单条下划线及减少动态效果。测试使用隔离记录和模拟写入传输，未修改生产资料或调用真实 AI／付款。README／CHANGELOG 已更新，尚未提交、push 或部署。
+
+
+### Contact-sheet layout and wishlist feedback
+- Homepage uses shared text insets, close image gutters, and compact product captions; existing HIFIVE fonts, colours and copy remain.
+- Footer groups service links above a full-width brand field. Coloured sections ease into their background once on entry; reduced-motion users see the final colour immediately.
+- Purchase and wishlist actions share alignment. Successful save/remove requests animate hearts, with no animation or state change on failure.
+- Deploy the new assets/contact-layout.css and assets/contact-layout.js together with index.php and updated templates.
+
+
+### 后台表单与功能检查（2026-12-01）
+- 新增/编辑产品、variant、分类、banner、顾客、优惠和补充图片区域使用原生 details + 260ms collapse；键盘可操作，减少动态效果时直接展开。
+- 产品新增分两步：保存产品后自动打开该产品的 variant 表单，填写颜色、尺码、SKU、图片和库存。图片按 variant 保存，不另存重复的产品封面；现有产品通过 Images & stock 管理。
+- 适合的字段内显示 placeholder 示例，标题保留字段名称。示例不作为实际保存值。
+- 后台验证失败时保留当前表单 DOM（文字、选择、复选框及 FileList），显示字段旁错误并聚焦。前端检查图片格式和 5 MB 上限；服务端仍校验真实 MIME、尺寸和文件大小。重复 SKU、颜色/尺码、优惠码及价格错误指向具体字段。
+- 浏览器完整刷新、关闭页面、禁用 JavaScript 或登录过期后，安全限制使文件选择无法恢复，需重新选图；普通后台验证失败无需重新选图。非文件资料在无 JS 的错误跳转后仍恢复，密码不会保存在 session。
+
+#### 后台各页面功能核对
+| 页面 | 核对结果 / 本次调整 |
+| --- | --- |
+| Overview | 活跃订单只统计 Confirmed/Processing/Shipped；销售额只统计已付款且未取消/过期/失败订单，标注 test。低库存行增加 Add Stock 入口。 |
+| Homepage content | banner 与内容分区可编辑，桌面/手机图片独立；新增 banner 改为 collapse。 |
+| Departments & categories | 分类图与页面 banner 分开；删除含产品的分类由外键保护。新增/编辑使用 collapse。 |
+| Category page banners | 选择页面立即载入，编辑保存与恢复默认独立。 |
+| Products | 新增、编辑、搜索、下架和历史订单删除保护存在；新增后直接进入图片/款式设置。 |
+| Colours, images & stock | 每个颜色/尺码对应 SKU 与库存；补货有请求去重；重复错误准确指向字段；额外照片用 collapse。 |
+| Promotions | 搜索/状态/增删改与订单折扣快照存在；移除过时的“checkout 下一阶段”说明。 |
+| Orders | 按确认→处理→发货→完成推进；付款核对、历史和测试付款保留规则存在。Stripe 退款尚未实现。 |
+| Reviews & ratings | 搜索/隐藏/恢复与审核记录存在；后台不代写顾客评论。 |
+| Customers | 资料、地址、订单历史、停用和有订单删除保护存在；账号密码不回填 session。 |
+| Brand settings | 品牌资料和 logo 可配置；邮箱错误定位字段。 |
+| Setup & help | 操作帮助仍可访问；线上配置以 README 为准。 |
+
+以上为源码、自动化和隔离预览检查；未在真实线上数据库执行破坏性 CRUD，也未触发真实 Stripe/API 请求。
+后续建议：长列表增加分页；订单退款需独立设计；新增产品在完成图片和库存前可先取消 Publish product。
+
+
+### 主页恢复、Footer 与付款/账户排版（2026-12-01）
+- 主页恢复 contact-sheet 参考前的 section、文字和商品图片间距；保留既有字体、标题、Hero 与交互。底部巨大 HIFIVE 装饰区移除，分栏 footer 保留。
+- Footer 链接 hover/focus 只显示单条下划线，保持原文字颜色。右侧 Back to top 可回页首；长页面滚动超过一屏后左下角显示轻量回顶按钮，footer 可见时收起，避开右下聊天入口。
+- 付款状态页重新分组订单号、金额、订单状态和付款状态；主/次操作排列；等待状态有轻量呼吸反馈。订单详情付款记录按方式、金额、状态、时间、reference 对齐，长 reference 自动折行。
+- 检查账户 Overview/My details/地址/评论/收藏、订单列表/详情、付款状态各状态及空状态；账户内容统一间距和按钮触屏面积，手机订单表格改为有标签的纵向记录。账户内容滚入只用短淡入位移，减少动态效果设置关闭动画。
+- 当前没有独立 Payment history 路由，付款记录沿用每笔订单详情；未新增付款业务或改动 Stripe 流程。验证使用隔离数据，未发送真实付款。
+
+
+### 后台 Drawer、分页与回顶避让（2026-12-01）
+- Products、Variants 每页 20 条，由数据库 COUNT + LIMIT/OFFSET 查询；搜索仍查询完整产品目录，分页保留筛选。页码越界自动修正。
+- 新增/编辑产品、Variant、分类、Banner、顾客、优惠及额外图片使用右侧 drawer（无 JS 保留原 details）。打开 320ms、关闭 220ms；Escape、取消、遮罩均有退出动效。内容单独滚动，Save/Cancel 固定，桌面两列表单、手机单列。
+- 部分导航与保存成功后先完成 drawer 退出动画再更新视图；验证失败保留原表单和选图，drawer 保持打开。此轮分页先覆盖 Products 和 Variants，其余模块列表仍沿用现有查询。
+- 回顶改为一个真正的圆形悬浮按钮，不再在 footer 放文字入口；滚动约 600px（小屏按高度调整）后在右下出现，回顶后收起。默认避开 Style assistant，上移到入口上方；桌面聊天展开时可移到面板旁，手机聊天展开时暂隐藏。聊天拖动/缩放后重新计算位置。
+- 回顶显示/隐藏用淡入淡出与小幅位移，滚动平滑；减少动态效果设置关闭相关动画。不改付款、聊天历史或数据库结构。

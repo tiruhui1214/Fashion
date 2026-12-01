@@ -27,7 +27,7 @@ $value=static function(string $key,string $default='') use ($editing,$failed,$ol
 $dateValue=static function(string $key) use ($value): string {return substr(str_replace(' ','T',$value($key)),0,16);};
 $enabled=$failed?isset($old['active']):(bool)($editing['active']??true);
 ?>
-<p class="admin-description">Percentage discounts apply to the merchandise subtotal, excluding shipping. One code per order. All times are Malaysia time (UTC+8). Checkout integration is the next stage.</p>
+<p class="admin-description">Percentage discounts apply to the merchandise subtotal, excluding shipping. One code per order. All times are Malaysia time (UTC+8). Discounts are applied during checkout and saved with the order.</p>
 <form method="get" class="inline-form">
  <input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="promotions">
  <label>Promotion code<input name="search" value="<?=e($search)?>" maxlength="40" placeholder="Search codes"></label>
@@ -44,9 +44,9 @@ $enabled=$failed?isset($old['active']):(bool)($editing['active']??true);
 </tr><?php endforeach;?>
 <?php if(!$promotions):?><tr><td colspan="6">No promotions found.</td></tr><?php endif;?>
 </tbody></table></div></section>
-<section class="admin-card"><h2><?=$editing?'Edit promotion':'Add promotion'?></h2>
+<details class="admin-card admin-editor" <?=($editing||$failed)?'open':''?>><summary><?=$editing?'Edit promotion':'Add promotion'?></summary>
 <form method="post" class="form-grid"><?php admin_hidden('admin_promotion_save','promotions',$editId);?>
-<label>Promotion code<input name="promo_code" value="<?=e($value('promo_code'))?>" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" required></label>
+<label>Promotion code<input name="promo_code" placeholder="e.g. HIFIVE10" value="<?=e($value('promo_code'))?>" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" required></label>
 <small>Codes are saved in uppercase. Use letters, numbers, hyphens or underscores.</small>
 <label>Discount percentage<input type="number" name="discount_rate" value="<?=e($value('discount_rate'))?>" min="0.01" max="100" step="0.01" required></label>
 <label>Minimum purchase amount · RM<input type="number" name="minimum_purchase_amount" value="<?=e($value('minimum_purchase_amount','0.00'))?>" min="0" max="999999.99" step="0.01" required></label>
@@ -56,4 +56,4 @@ $enabled=$failed?isset($old['active']):(bool)($editing['active']??true);
 <small>The promotion is valid through the exact end time entered above.</small>
 <button class="btn">Save promotion</button>
 <?php if($editing):?><a href="<?=e(url('admin',['section'=>'promotions']))?>">Add another promotion</a><?php endif;?>
-</form></section></div>
+</form></details></div>

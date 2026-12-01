@@ -7,23 +7,24 @@ if($action==='admin_customer_save'){
     if($id&&!one("SELECT id FROM users WHERE id=? AND role='customer'",[$id]))throw new RuntimeException('Customer not found.');
     if(one('SELECT id FROM users WHERE email=? AND id<>?',[$email,$id]))throw new FormValidationException('Email is already registered.',['email'=>'This email is already registered.']);
     if($id)query("UPDATE users SET name=?,email=?,phone=?,active=? WHERE id=? AND role='customer'",[$name,$email,$phone,$enabled,$id]);
-    else{$password=scalar_value($_POST,'password');if(strlen($password)<8||strlen($password)>72)throw new RuntimeException('Use a password between 8 and 72 characters.');query('INSERT INTO users(name,email,phone,active,password_hash) VALUES(?,?,?,?,?)',[$name,$email,$phone,$enabled,password_hash($password,PASSWORD_DEFAULT)]);}
+    else{$password=scalar_value($_POST,'password');if(strlen($password)<8||strlen($password)>72)throw new FormValidationException('Use a password between 8 and 72 characters.',['password'=>'Use 8–72 characters.']);query('INSERT INTO users(name,email,phone,active,password_hash) VALUES(?,?,?,?,?)',[$name,$email,$phone,$enabled,password_hash($password,PASSWORD_DEFAULT)]);}
     flash('Customer saved.');go('admin',['section'=>'customers']);
 }
 if($action==='admin_product_save'){
-    $category=integer_input('category_id',1);if(!one('SELECT id FROM categories WHERE id=?',[$category]))throw new RuntimeException('Choose a category.');
-    $price=scalar_value($_POST,'price');try{$cents=to_cents($price);}catch(InvalidArgumentException $e){throw new FormValidationException('Enter a valid price with up to two decimal places.',['price'=>'Enter a valid price with up to two decimal places.']);}if($cents<1||$cents>99999999)throw new RuntimeException('Price must be RM 0.01–999999.99.');
+    $category=integer_input('category_id',1);if(!one('SELECT id FROM categories WHERE id=?',[$category]))throw new FormValidationException('Choose a category.',['category_id'=>'Choose an existing category.']);
+    $price=scalar_value($_POST,'price');try{$cents=to_cents($price);}catch(InvalidArgumentException $e){throw new FormValidationException('Enter a valid price with up to two decimal places.',['price'=>'Enter a valid price with up to two decimal places.']);}if($cents<1||$cents>99999999)throw new FormValidationException('Price must be RM 0.01–999999.99.',['price'=>'Enter a price between RM 0.01 and RM 999999.99.']);
     $values=[$category,text_input('name',150),from_cents($cents),text_input('description',10000),text_input('material',255),isset($_POST['featured'])?1:0,isset($_POST['active'])?1:0];
     $style=scalar_value($_POST,'style');$occasion=scalar_value($_POST,'occasion');
-    if(mb_strlen($style)>255||mb_strlen($occasion)>255)throw new RuntimeException('Style and occasion tags must be at most 255 characters.');
+    foreach(['style'=>$style,'occasion'=>$occasion] as $field=>$value)if(mb_strlen($value)>255)throw new FormValidationException('Tags must be at most 255 characters.',[$field=>'Use at most 255 characters.']);
     if($id){if(!one('SELECT id FROM products WHERE id=?',[$id]))throw new RuntimeException('Product not found.');query('UPDATE products SET category_id=?,name=?,price=?,description=?,material=?,featured=?,active=?,style=?,occasion=? WHERE id=?',array_merge($values,[$style,$occasion,$id]));}
     else query('INSERT INTO products(category_id,name,price,description,material,featured,active,style,occasion,created_by_admin_id) VALUES(?,?,?,?,?,?,?,?,?,?)',array_merge($values,[$style,$occasion,(int)$u['id']]));
-    flash('Product saved.');go('admin',['section'=>'products']);
+    if(!$id){$createdProductId=(int)db()->lastInsertId();flash('Product saved. Add its first colour, size, image and stock.');go('admin',['section'=>'inventory','product_id'=>$createdProductId,'add'=>'1']);}
+    flash('Product saved.');go('admin',['section'=>'products','list_page'=>max(1,(int)scalar_value($_POST,'list_page','1')),'search'=>mb_substr(scalar_value($_POST,'list_search'),0,100)]);
 }
 if($action==='admin_product_delete'){
     db()->beginTransaction();one('SELECT id FROM products WHERE id=? FOR UPDATE',[$id]);
     if(one('SELECT id FROM order_items WHERE product_id=? LIMIT 1',[$id]))throw new RuntimeException('This product has order history. Unpublish it instead of deleting it.');
-    query('DELETE FROM products WHERE id=?',[$id]);db()->commit();flash('Product deleted.');go('admin',['section'=>'products']);
+    query('DELETE FROM products WHERE id=?',[$id]);db()->commit();flash('Product deleted.');go('admin',['section'=>'products','list_page'=>max(1,(int)scalar_value($_POST,'list_page','1')),'search'=>mb_substr(scalar_value($_POST,'list_search'),0,100)]);
 }
 if ($action === 'admin_variant_restock') {
     require_once __DIR__ . '/inventory-restock.php';
@@ -32,7 +33,7 @@ if ($action === 'admin_variant_restock') {
     $restock = restock_variant($variantId, $quantity, scalar_value($_POST, 'restock_request_id'));
     $message = $restock['already_recorded'] ? 'Restock already recorded.' : 'Restock saved.';
     flash($message . ' Current stock: ' . $restock['stock'] . '.');
-    go('admin', ['section' => 'inventory', 'product_id' => $restock['product_id']]);
+    go('admin', ['section' => 'inventory', 'product_id' => $restock['product_id'], 'list_page'=>max(1,(int)scalar_value($_POST,'list_page','1'))]);
 }
 if ($action === 'admin_variant_save') {
     require_once __DIR__ . '/inventory-restock.php';
@@ -49,14 +50,17 @@ if ($action === 'admin_variant_save') {
     }
     $size = text_input('size', 10);
     if (!in_array($size, size_options(), true)) {
-        throw new RuntimeException('Choose a valid size.');
+        throw new FormValidationException('Choose a valid size.',['size'=>'Choose a size from the list.']);
     }
     $color = text_input('color', 60);
     $sku = text_input('sku', 80);
-    if (one('SELECT id FROM variants WHERE sku=? AND id<>?', [$sku, $id])
-        || one('SELECT id FROM variants WHERE product_id=? AND color=? AND size=? AND id<>?', [$productId, $color, $size, $id])) {
-        throw new RuntimeException('SKU or product colour/size already exists.');
+    $duplicateErrors=[];
+    if(one('SELECT id FROM variants WHERE sku=? AND id<>?',[$sku,$id]))$duplicateErrors['sku']='This SKU is already in use. Choose a unique SKU.';
+    if(one('SELECT id FROM variants WHERE product_id=? AND color=? AND size=? AND id<>?',[$productId,$color,$size,$id])){
+        $duplicateErrors['color']='This product already has this colour and size combination.';
+        $duplicateErrors['size']='Choose another size or edit the existing variant.';
     }
+    if($duplicateErrors)throw new FormValidationException('Check the marked variant fields.',$duplicateErrors);
 
     $initialStock = $id ? null : integer_input('stock', 0, INVENTORY_STOCK_LIMIT);
     $hex = color_input('hex');
@@ -75,10 +79,10 @@ if ($action === 'admin_variant_save') {
         );
     }
     flash('Variant saved.');
-    go('admin', ['section' => 'inventory', 'product_id' => $productId]);
+    go('admin', ['section' => 'inventory', 'product_id' => $productId, 'list_page'=>max(1,(int)scalar_value($_POST,'list_page','1'))]);
 }
 if($action==='admin_variant_delete'){
-    db()->beginTransaction();one('SELECT id FROM variants WHERE id=? FOR UPDATE',[$id]);ensure_deletable_variant($id);query('DELETE FROM variants WHERE id=?',[$id]);db()->commit();flash('Variant deleted.');go('admin',['section'=>'inventory']);
+    db()->beginTransaction();one('SELECT id FROM variants WHERE id=? FOR UPDATE',[$id]);ensure_deletable_variant($id);query('DELETE FROM variants WHERE id=?',[$id]);db()->commit();flash('Variant deleted.');go('admin',['section'=>'inventory','product_id'=>max(0,(int)scalar_value($_POST,'list_product_id')),'list_page'=>max(1,(int)scalar_value($_POST,'list_page','1'))]);
 }
 if($action==='admin_review_moderate'){
     $hidden=integer_input('hidden',0,1);if(!one('SELECT id FROM reviews WHERE id=?',[$id]))throw new RuntimeException('Review not found.');

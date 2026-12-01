@@ -155,11 +155,16 @@
   });
   document.addEventListener('submit', event => {
     const form = event.target;
-    if (event.defaultPrevented || !form.matches('form[data-confirm]') || form === approved) return;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement) || form === approved) return;
+    const message = form.dataset.confirm || (form.hasAttribute('data-confirm-if-disabled') && !form.elements.namedItem('active')?.checked ? form.dataset.confirmIfDisabled : '');
+    if (!message) return;
     event.preventDefault();
     if (dialog.open) return;
     pending = { form, submitter: event.submitter };
-    dialog.querySelector('#confirm-message').textContent = form.dataset.confirm;
+    dialog.querySelector('#confirm-title').textContent = form.dataset.confirmTitle || 'Please confirm';
+    dialog.querySelector('[data-confirm-accept]').textContent = form.dataset.confirmLabel || 'Confirm';
+    dialog.querySelector('[data-confirm-cancel]').textContent = form.dataset.confirmCancelLabel || 'Cancel';
+    dialog.querySelector('#confirm-message').textContent = message;
     dialog.showModal();
   });
   window.hifiveConfirmReady = true;

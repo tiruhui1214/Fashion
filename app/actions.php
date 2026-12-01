@@ -48,6 +48,7 @@ try {
         }
         session_regenerate_id(true);
         $_SESSION['uid'] = (int) $u['id'];
+        $_SESSION['chat_ui_epoch'] = bin2hex(random_bytes(12));
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
         unset($_SESSION['checkout_key'], $_SESSION['quote_secret'], $_SESSION['promo_code'], $_SESSION['assistant'], $_SESSION['cart_recommendations']);
         flash('Welcome to HIFIVE.');
@@ -90,7 +91,7 @@ try {
         $total = $quantity + (int) ($existing['quantity'] ?? 0);
         if (!$v || !$v['active'] || $total > (int) $v['stock'] || $total > 99)
             throw new RuntimeException('The requested quantity is unavailable.');
-        query('INSERT INTO cart_items(user_id,variant_id,quantity) VALUES(?,?,?) ON DUPLICATE KEY UPDATE quantity=VALUES(quantity)', [$uid, $id, $total]);
+        query('INSERT INTO cart_items(user_id,variant_id,quantity,is_selected) VALUES(?,?,?,0) ON DUPLICATE KEY UPDATE quantity=VALUES(quantity)', [$uid, $id, $total]);
         db()->commit();
         if ($cartJson)
             $asyncReply(cart_drawer_payload($uid) + ['message' => 'Added to your bag.']);
@@ -126,8 +127,8 @@ try {
         $message = $ex->getMessage();
     if ($asyncJson)
         $asyncReply(['ok' => false, 'message' => $message, 'errors' => $ex instanceof FormValidationException ? $ex->errors : [], 'item_id' => $ex instanceof FormValidationException ? $ex->itemId : null], $ex instanceof PDOException ? 500 : 400);
-    if ($ex instanceof FormValidationException)
-        $_SESSION['field_errors'] = ['action' => $action, 'errors' => $ex->errors, 'item_id' => $ex->itemId, 'record_id' => is_scalar($_POST['id'] ?? null) ? (string) $_POST['id'] : null];
+    if ($ex instanceof FormValidationException || str_starts_with((string)($_POST['action'] ?? ''), 'admin_'))
+        $_SESSION['field_errors'] = ['action' => (string)($_POST['action'] ?? ''), 'errors' => $ex instanceof FormValidationException ? $ex->errors : [], 'item_id' => $ex instanceof FormValidationException ? $ex->itemId : null, 'record_id' => is_scalar($_POST['id'] ?? null) ? (string) $_POST['id'] : null];
     flash($message, 'error');
     // Keep normal field values across the redirect; never retain passwords, tokens or uploaded files.
     $_SESSION['old'] = array_filter($_POST, fn($value, $key) => is_scalar($value) && !in_array($key, ['password', 'confirm_password', 'csrf', 'checkout_key'], true), ARRAY_FILTER_USE_BOTH);

@@ -37,7 +37,12 @@
     dialog.setAttribute('aria-labelledby', 'filter-drawer-title'); filterSurface.before(dialog); dialog.append(filterSurface);
     setup(dialog); filterSurface.querySelector('[data-drawer-close]').hidden = false; filterButton.hidden = false;
     filterButton.addEventListener('click', () => open(dialog));
-    document.querySelector('[data-sort-auto]')?.addEventListener('change', event => event.target.form.requestSubmit());
+    document.querySelector('[data-sort-auto]')?.addEventListener('change',event=>{
+      const url=new URL(location.href);url.searchParams.set('sort',event.target.value);
+      // Keep the catalogue route when selecting Newest, including its legacy two-parameter redirect.
+      if(!url.searchParams.has('department'))url.searchParams.set('department','');
+      location.assign(url.href);
+    });
   }
   const cart = document.querySelector('[data-cart-drawer]');
   if (!cart) return;

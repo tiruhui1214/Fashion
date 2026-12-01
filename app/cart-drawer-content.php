@@ -3,5 +3,5 @@
 <?php else:$isDrawer=true;$cartSelectionId='drawer-cart-selection';?>
 <div class="drawer-cart-body"><form method="post" action="<?=e(url('cart'))?>" id="<?=$cartSelectionId?>" class="drawer-selection"><?=token()?><input type="hidden" name="action" value="cart_select"><label class="checkbox"><input type="checkbox" data-drawer-select-all <?=count($rows)===count($allRows)?'checked':''?>>Select all</label><span><?=count($rows)?> of <?=count($allRows)?> selected</span></form>
 <div class="drawer-items"><?php require __DIR__.'/cart-items.php';?></div>
-<?php if($rows):?><section class="drawer-recommendations"><h3>Complete your selection.</h3><p data-recommendation-status role="status"></p><div data-cart-recommendations data-selection-key="<?=e($selectionKey)?>"></div></section><?php endif;?></div>
+<section class="drawer-recommendations"><h3>Complete your selection.</h3><?php if($rows):?><p data-recommendation-status role="status"></p><div data-cart-recommendations data-selection-key="<?=e($selectionKey)?>"></div><?php else:?><p data-cart-recommendation-prompt>Select an item above to see matching pieces.</p><?php endif;?></section></div>
 <?php require __DIR__.'/cart-summary.php';endif;?>
