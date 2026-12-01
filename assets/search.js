@@ -24,11 +24,13 @@
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     event.preventDefault(); opener = link; if(!dialog.open)dialog.showModal(); input.focus();
   }));
-  dialog.querySelector('[data-search-close]').addEventListener('click', () => dialog.close());
+  const closeSearch=()=>{clearTimeout(timer);controller?.abort();sequence++;return window.hifiveMotion.closeDialog(dialog);};
+  dialog.addEventListener('cancel',event=>{event.preventDefault();closeSearch();});
+  dialog.querySelector('[data-search-close]').addEventListener('click', closeSearch);
   dialog.addEventListener('close', () => { reset(); input.value='';status.textContent='Type at least 2 characters to discover available pieces.';all.href=new URL('index.php?page=catalog',location.href).href;all.textContent='Explore the collection ↗';opener?.focus(); });
-  dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
+  dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeSearch(); } });
   input.addEventListener('keydown', event => {
-    if(event.key==='Escape'){event.preventDefault();dialog.close();return;}
+    if(event.key==='Escape'){event.preventDefault();closeSearch();return;}
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault(); choose(active + (event.key === 'ArrowDown' ? 1 : -1));
     } else if (event.key === 'Enter' && active >= 0) {

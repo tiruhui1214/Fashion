@@ -1,4 +1,35 @@
 'use strict';
+// Shared exit lifecycles. Native dialogs stay modal until their visual exit completes.
+(() => {
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)'),closing=new WeakMap(),drawerExits=new WeakMap();
+ const lock=()=>document.documentElement.classList.toggle('drawer-open',!!document.querySelector('.shop-drawer[open]'));
+ const closeDialog=(dialog)=>{
+  if(!dialog.open)return Promise.resolve();if(closing.has(dialog))return closing.get(dialog);
+  const promise=new Promise(resolve=>{
+   const finish=()=>{dialog.close();dialog.classList.remove('is-exiting');closing.delete(dialog);resolve();};
+   if(reduced.matches||!dialog.animate){finish();return;}
+   dialog.classList.add('is-exiting');const style=getComputedStyle(dialog);
+   const animation=dialog.animate([{opacity:style.opacity,transform:style.transform==='none'?'scale(1)':style.transform},{opacity:0,transform:'scale(.97)'}],{duration:160,easing:'ease-in',fill:'forwards'});
+   animation.finished.then(()=>{finish();animation.cancel();},finish);
+  });closing.set(dialog,promise);promise.finally(()=>closing.delete(dialog));return promise;
+ };
+ const openDrawer=dialog=>{const exit=drawerExits.get(dialog);if(exit){clearTimeout(exit.timer);drawerExits.delete(dialog);exit.resolve(false);}dialog.classList.remove('is-closing');if(!dialog.open)dialog.showModal();lock();};
+ const closeDrawer=dialog=>{
+  if(!dialog.open)return Promise.resolve(true);if(drawerExits.has(dialog))return drawerExits.get(dialog).promise;
+  let resolve;const promise=new Promise(done=>{resolve=done;});const state={promise,resolve,timer:null};drawerExits.set(dialog,state);dialog.classList.add('is-closing');state.timer=setTimeout(()=>{dialog.close();dialog.classList.remove('is-closing');drawerExits.delete(dialog);lock();resolve(true);},reduced.matches?0:220);return promise;
+ };
+ const forceCloseDrawer=dialog=>{const exit=drawerExits.get(dialog);if(exit){clearTimeout(exit.timer);drawerExits.delete(dialog);exit.resolve(true);}if(dialog.open)dialog.close();dialog.classList.remove('is-closing');lock();};
+ const removeElement=async element=>{if(!element)return;if(!reduced.matches&&element.animate){try{await element.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-5px)'}],{duration:160,easing:'ease-in',fill:'forwards'}).finished;}catch(_){}}element.remove();};
+ const typeText=element=>{
+  if(!element||reduced.matches)return;const text=element.textContent;if(text.length>180)return;
+  const height=element.getBoundingClientRect().height;element.style.minHeight=height+'px';
+  const accessible=document.createElement('span');accessible.className='motion-sr-only';accessible.textContent=text;
+  const visible=document.createElement('span');visible.setAttribute('aria-hidden','true');element.replaceChildren(accessible,visible);let index=0;
+  const tick=()=>{if(!element.isConnected)return;if(reduced.matches){visible.textContent=text;index=text.length;}else{index+=3;visible.textContent=[...text].slice(0,index).join('');}if(index<[...text].length)setTimeout(tick,18);else element.style.minHeight='';};tick();
+ };
+ window.hifiveMotion={closeDialog,openDrawer,closeDrawer,forceCloseDrawer,removeElement,typeText};
+})();
+
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   // Position every flash/AJAX toast below the currently visible navigation.
@@ -107,19 +138,20 @@
   dialog.setAttribute('aria-describedby', 'confirm-message');
   dialog.innerHTML = '<h2 id="confirm-title">Please confirm</h2><p id="confirm-message"></p><div class="motion-confirm-actions"><button type="button" class="btn btn-outline" data-confirm-cancel autofocus>Cancel</button><button type="button" class="btn" data-confirm-accept>Confirm</button></div>';
   document.body.append(dialog);
-  let pending = null, approved = null;
-  const close = () => { dialog.close(); pending = null; };
+  let pending = null, approved = null, confirming = false;
+  const close = async () => { await window.hifiveMotion.closeDialog(dialog); pending = null; };
   dialog.querySelector('[data-confirm-cancel]').addEventListener('click', close);
-  dialog.addEventListener('cancel', () => { pending = null; });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}});
   dialog.addEventListener('click', event => { if (event.target === dialog) { const box = dialog.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close(); } });
-  dialog.querySelector('[data-confirm-accept]').addEventListener('click', () => {
+  dialog.querySelector('[data-confirm-accept]').addEventListener('click', async () => {
     const current = pending;
-    if (!current) return;
-    close();
-    if (!current.form.isConnected) return;
+    if (!current||confirming||dialog.classList.contains('is-exiting')) return;
+    confirming=true;await close();
+    if (!current.form.isConnected) { confirming=false;return; }
     approved = current.form;
     try { current.form.requestSubmit(current.submitter || undefined); }
-    finally { approved = null; }
+    finally { approved = null;confirming=false; }
   });
   document.addEventListener('submit', event => {
     const form = event.target;

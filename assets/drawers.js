@@ -18,13 +18,9 @@
     if (event.target.matches('[data-bag-colour]')) syncBagSizes(event.target.closest('.bag-edit'));
   });
   if (typeof HTMLDialogElement === 'undefined') return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const lock = () => document.documentElement.classList.toggle('drawer-open', !!document.querySelector('.shop-drawer[open]'));
-  const open = dialog => { clearTimeout(dialog.closeTimer); dialog.classList.remove('is-closing'); if (!dialog.open) dialog.showModal(); lock(); };
-  const close = dialog => {
-    clearTimeout(dialog.closeTimer); dialog.classList.add('is-closing');
-    dialog.closeTimer = setTimeout(() => { dialog.close(); dialog.classList.remove('is-closing'); lock(); }, reduced.matches ? 0 : 220);
-  };
+  const open = dialog => window.hifiveMotion.openDrawer(dialog);
+  const close = dialog => window.hifiveMotion.closeDrawer(dialog);
   const setup = dialog => {
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(dialog); });
     dialog.addEventListener('close', lock);

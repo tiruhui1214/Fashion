@@ -1,8 +1,10 @@
 <?php
 // Keep progressive-enhancement fallback controls out of the first paint only.
-if(!in_array($page,['catalog','product','newin','checkout'],true))return;
+if(!in_array($page,['catalog','product','newin','checkout','admin'],true))return;
 ?>
 <style>
+html[data-ui-boot] .page-admin { background:#f1f2ef; }
+html[data-ui-boot] .admin-layout { visibility:hidden; }
 html[data-ui-boot] [data-product],html[data-ui-boot] [data-new-in-queue] { visibility:hidden; }
 html[data-ui-boot] [data-filter-surface] { display:none; }
 html[data-ui-boot] [data-address-initial="saved"] [data-new-address-details] { display:none; }

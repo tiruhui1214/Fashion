@@ -20,9 +20,9 @@ html:active-view-transition #main { animation:none; }
  transition:opacity .9s ease,visibility 0s .9s;
 }
 .editorial-hero[data-home-hero] .editorial-hero-panel.is-active { opacity:1; visibility:visible; pointer-events:auto; z-index:1; transition:opacity .9s ease,visibility 0s; }
-.editorial-hero[data-home-hero] .editorial-hero-image img { transform:scale(1.045); }
+.editorial-hero[data-home-hero] .editorial-hero-image img { transform:scale(1.02); }
 .editorial-hero[data-home-hero] .is-active .editorial-hero-image img { animation:hero-zoom 7s linear both; }
-@keyframes hero-zoom { from { transform:scale(1); } to { transform:scale(1.045); } }
+@keyframes hero-zoom { from { transform:scale(1.02); } to { transform:scale(1.045); } }
 .editorial-hero[data-home-hero] .editorial-hero-copy { left:clamp(48px,7vw,110px); right:clamp(48px,7vw,110px); bottom:100px; max-width:760px; }
 .hero-word { display:inline-block; }
 .is-active .hero-word { animation:hero-word-in .75s cubic-bezier(.2,.7,.3,1) both; animation-delay:calc(.15s + var(--word-index) * .065s); }
@@ -79,3 +79,34 @@ html:active-view-transition #main { animation:none; }
 }
 
 .footer-legal { display:flex; flex-wrap:wrap; justify-content:center; gap:12px 20px; }
+
+.is-exiting::backdrop { animation:page-out 160ms ease both!important; }
+.shop-drawer[data-drawer-side="left"] { inset:0 auto 0 0; border-left:0; border-right:1px solid var(--line); }
+.shop-drawer[data-drawer-side="left"][open] { animation:left-drawer-in .32s cubic-bezier(.2,.7,.3,1) both; }
+.shop-drawer[data-drawer-side="left"][open].is-closing { animation:left-drawer-out .22s ease both; }
+.shop-drawer.is-closing::backdrop { animation:page-out .22s ease both; }
+@keyframes left-drawer-in { from { transform:translateX(-100%); } to { transform:translateX(0); } }
+@keyframes left-drawer-out { to { transform:translateX(-100%); } }
+@media(prefers-reduced-motion:reduce) { .is-exiting::backdrop,.shop-drawer[data-drawer-side="left"][open],.shop-drawer[data-drawer-side="left"][open].is-closing,.shop-drawer.is-closing::backdrop { animation:none!important; } }
+
+/* Server navigation keeps a stable shell; only the named content changes. */
+body.page-admin .admin-content { view-transition-name:admin-content; }
+body.page-admin .admin-top { view-transition-name:admin-top; }
+body.page-admin .admin-layout>.admin-sidebar { view-transition-name:admin-sidebar; }
+body:has(.account-layout) .account-content { view-transition-name:account-content; }
+body:has(.account-layout) .account-sidebar { view-transition-name:account-sidebar; }
+body:has(.account-layout) .account-heading { view-transition-name:account-heading; }
+body:has(.account-layout) .site-header { view-transition-name:account-header; }
+html:has(.page-admin)::view-transition-old(root),html:has(.page-admin)::view-transition-new(root),
+html:has(.account-layout)::view-transition-old(root),html:has(.account-layout)::view-transition-new(root) { animation:none; }
+::view-transition-group(admin-sidebar),::view-transition-group(admin-top),::view-transition-group(account-sidebar),::view-transition-group(account-heading),::view-transition-group(account-header) { animation-duration:0s; }
+::view-transition-old(admin-sidebar),::view-transition-old(admin-top),::view-transition-old(account-sidebar),::view-transition-old(account-heading),::view-transition-old(account-header) { animation:none; opacity:0; }
+::view-transition-new(admin-sidebar),::view-transition-new(admin-top),::view-transition-new(account-sidebar),::view-transition-new(account-heading),::view-transition-new(account-header) { animation:none; }
+::view-transition-old(admin-content),::view-transition-old(account-content) { animation:page-out 100ms ease both; }
+::view-transition-new(admin-content),::view-transition-new(account-content) { animation:content-enter 180ms ease-out 80ms both; }
+@keyframes content-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@supports not (view-transition-name:none) { .admin-content,.account-content { animation:content-enter 180ms ease-out; } }
+@media(prefers-reduced-motion:reduce) {
+ .admin-content,.account-content { animation:none!important; }
+ ::view-transition-old(admin-content),::view-transition-new(admin-content),::view-transition-old(account-content),::view-transition-new(account-content) { animation:none; }
+}

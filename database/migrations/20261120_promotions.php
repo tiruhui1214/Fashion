@@ -8,10 +8,10 @@ if (PHP_SAPI !== 'cli') {
 try {
     // Migration needs database configuration, not storefront sessions or rendering.
     $root = dirname(__DIR__, 2);
-    $c = require is_file($root.'/config.local.php') ? $root.'/config.local.php' : $root.'/config.example.php';
-    $pdo = new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['database']};charset=utf8mb4", $c['username'], $c['password'], [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES=>false]);
-    $one = static function(string $sql, array $params=[]) use ($pdo): ?array {
-        $statement=$pdo->prepare($sql);
+    $c = require is_file($root . '/config.local.php') ? $root . '/config.local.php' : $root . '/config.example.php';
+    $pdo = new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['database']};charset=utf8mb4", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]);
+    $one = static function (string $sql, array $params = []) use ($pdo): ?array {
+        $statement = $pdo->prepare($sql);
         $statement->execute($params);
         return $statement->fetch() ?: null;
     };
@@ -42,7 +42,7 @@ SQL);
     foreach ($columns as $name => $definition) {
         $exists = $one('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?', ['orders', $name]);
         if (!$exists) {
-            $pdo->exec('ALTER TABLE orders ADD COLUMN `'.$name.'` '.$definition);
+            $pdo->exec('ALTER TABLE orders ADD COLUMN `' . $name . '` ' . $definition);
         }
     }
     $foreignKey = $one("SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='orders' AND COLUMN_NAME='promotion_id' AND REFERENCED_TABLE_NAME='promotions' AND REFERENCED_COLUMN_NAME='id'");

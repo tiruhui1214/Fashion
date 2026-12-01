@@ -742,3 +742,42 @@ Your conversation changed表示窗口的对话版本与数据库不同，可能�
 首页侧边Discover已移除。聊天标题栏保留Style assistant，移除重复的Personal styling／Your personal edit等副标题；四个SVG工具统一尺寸与间距，−表示收起，保留历史、恢复位置和确认重启功能。
 
 同类主按钮沿用后台Add variant的悬停变色／轻微上移反馈；文字链接、下划线操作、Information／Account侧栏及后台文字入口统一加入悬停、按下和键盘反馈。选中／禁用及危险操作颜色仍可区分，减少动态效果时取消位移。部署须包含本批app/home与assistant模板、chatbot.css/js、interactions.css及index.php，无数据库迁移。
+
+
+## 2026-12-01｜简约侧栏与统一动效
+
+- 后台、Profile、Information 侧栏改为透明背景、文字变色及当前项细线，取消圆角底块、下划线和位移。后台按 Catalogue、Commerce、Customers、Website 折叠分组，Overview 独立保留；原有链接及操作保留。
+- 顾客菜单在 1100px 及以下、后台菜单在 899px 及以下使用与购物袋一致的左侧抽屉，打开 320ms、关闭 220ms。重复关闭及关闭中重新打开均保留正确焦点和滚动锁。
+- 后台加入首次显示保护，等待增强布局就绪；保留 2.5 秒失败放行及无 JavaScript 备用方式，减少刷新旧 UI 闪现。
+- 搜索、确认框关闭使用 160ms 淡出，确认操作等待退出后提交，并防止重复确认；收藏卡片移除使用轻微淡出。
+- 聊天重启确认位于聊天窗口内，取消保留草稿；等待回复显示圆点，短欢迎语／短回复使用打字机呈现（不是实时流式回复）。账号历史及 API 逻辑保留。
+- Hero 淡出的照片冻结当前缩放值，避免动画取消时突然跳变。首页 Women／Men／Kids 在宽度 767px 及以下改为上下排列。
+- 新动效尊重系统减少动态效果设置；不改字体、色系、数据库或私有配置。
+
+涉及 app/ui-boot.php、app/assistant-widget.php、assets 中 motion、responsive、chatbot 的 CSS/JS，以及 app.js、drawers.js、search.js、home-hero.js。部署时一并上传这些文件。
+
+验证：35 项动效生命周期及 23 项首次显示／缩放／中断浏览器检查通过；20 个现有 PHP 测试套件及 PHP／JavaScript 语法检查通过。浏览器使用隔离测试资料，未调用真实 AI 或写入生产资料。尚未上传、提交或部署。
+
+
+## 2026-12-01｜账户导航、后台内容转场与聊天小球
+
+- 后台转场改为内容区 100ms 淡出、180ms 轻微上移淡入；侧栏与顶栏不再整页淡入。沿用真实 PHP 链接，支持直接打开、刷新、前进／后退；没有引入 AJAX 路由或新框架。支持跨文档 View Transitions 的浏览器使用此效果，其他浏览器正常导航，减少动态效果设置下取消动画。
+- 后台固定 Logo、View store 与 Logout；只有中间菜单在必要时滚动。滚动条平时隐藏、悬停或键盘操作时显示细条，上下边缘提供溢出提示；所有菜单仍可访问。
+- Profile、订单列表、订单详情、Wishlist 共用账户外框和当前入口标识，解决跳到无侧栏页面的不一致。窄屏自动将当前账户入口移到可见范围，保留原表单、订单权限和收藏操作。
+- 拖动聊天入口超过 6px 后，展开窗口用 180ms 缩回小球；拖动期间只显示小球，松手稳定约 200ms 后从小球展开 220ms。收起状态拖动不会自动展开；快速连续拖动、取消和草稿均保留。阻止图标的原生浏览器拖拽干扰。
+- 聊天定位使用未缩放尺寸，窗口依据小球上下空间展开并限制在可视范围；Reset position 清除自定义窗口／小球位置，恢复右下角默认入口。拖拽自动展开不重新发送消息或重新请求对话。
+- 工具栏为时钟 History、方框笔 New chat、更多选项、最小化；Reset position 位于更多选项内。New chat 仍须确认，账号历史保存方式未变。
+- 本轮没有数据库迁移或私有配置改动。部署需同步 app/account-profile.php、app/account-shell-start.php、app/account-shell-end.php、app/shop.php、app/admin.php、app/assistant-widget.php，以及 assets/chatbot.js/css、assets/responsive.js/css、assets/motion.css。
+
+验证：68 项隔离浏览器检查覆盖 320–1280px、真实鼠标拖拽／点击、短视口、快速重拖、历史、取消新聊天、定位复原、浏览器返回与实际后台内容转场；20 个现有 PHP 测试套件及 PHP／修改脚本语法检查通过。未调用真实 AI 或支付服务，未操作生产资料。尚未提交、push 或部署。
+
+
+## 2026-12-01｜首页分类上下排列与响应式资源加载
+
+修复当前 index.php 缺少 responsive.css／responsive.js 引用，导致已有响应式规则和导航增强没有加载的问题。资源使用 filemtime 版本号，保留现有入口代码。
+
+首页 Women／Men／Kids 在窗口宽度 1100px 及以下按一列上下排列，图片比例 4:3；1100px 以上仍为三列。移除旧手机横滑规则，不修改分类文案、图片及链接。部署须同步 index.php 和 assets/responsive.css，并确保服务器已有最新 assets/responsive.js。
+
+本次只审查多余副标签与说明，没有删除任何页面文案。无需数据库迁移或配置调整。
+
+验证：使用当前 index.php 模板与隔离资料，37 项浏览器检查覆盖 320–1280px、1100／1101px 临界点、分类链接／文字保留及响应式资源实际加载；PHP 语法检查通过。

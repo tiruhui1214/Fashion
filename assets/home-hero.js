@@ -28,6 +28,9 @@
     }
     if (requested !== generation) return;
     if (!manual && paused()) { schedule(); return; }
+    const outgoing=slides[index].querySelector('img');
+    if(outgoing&&!reduced.matches){outgoing.style.transform=getComputedStyle(outgoing).transform;outgoing.style.animation='none';}
+    if(image){image.style.animation='';image.style.transform='';}
     index = next;
     slides.forEach((slide, i) => {
       const active = i === index;
