@@ -5,5 +5,9 @@
 .reviews .review-controls button{min-height:44px}
 .reviews .review-active-filter{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
 .reviews .review-results-count{font-size:.9rem}
+.reviews .review > .review-photo-thumb{display:block;margin-top:.5rem}
+.reviews .review-photo-thumb{width:96px;height:96px;object-fit:cover}
+.reviews .review-photo-field{display:grid;gap:.5rem;min-width:0;margin:0;padding:12px;border:1px solid var(--line)}
+.reviews .review-photo-field input[type="file"]{max-width:100%}
 .reviews .review-controls select:focus-visible,.reviews .review-controls button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:540px){.reviews .review-controls label{width:100%;min-width:0}.reviews .review-controls button{width:100%}}

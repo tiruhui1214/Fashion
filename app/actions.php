@@ -107,7 +107,15 @@ try {
         flash('Order cancelled. Stock has been restored.');
         go($u['role'] === 'admin' ? 'admin' : 'orders', $u['role'] === 'admin' ? ['section' => 'orders'] : []);
     } elseif ($action === 'review_delete') {
-        query('UPDATE reviews SET customer_deleted=1 WHERE user_id=? AND product_id=?', [$uid, integer_input('product_id', 1)]);
+        require_once __DIR__.'/review-photos.php';
+        $productId = integer_input('product_id', 1);
+        $withPhotoTable = review_photo_available();
+        if ($withPhotoTable) db()->beginTransaction();
+        query('UPDATE reviews SET customer_deleted=1 WHERE user_id=? AND product_id=?', [$uid, $productId]);
+        if ($withPhotoTable) {
+            query('DELETE rp FROM review_photos rp JOIN reviews r ON r.id=rp.review_id WHERE r.user_id=? AND r.product_id=?', [$uid, $productId]);
+            db()->commit();
+        }
         flash('Review removed.');
         if (($_GET['page'] ?? '') === 'account')
             go('account', ['tab' => 'reviews']);

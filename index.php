@@ -17,6 +17,12 @@ try {
     exit('The store could not load its database records. Check the PHP error log and database configuration.');
 }
 $page = (string) ($_GET['page'] ?? 'home');
+if ($page === 'review_photo') {
+    session_write_close();
+    require_once __DIR__ . '/app/review-photos.php';
+    review_photo_response($currentUser);
+    exit;
+}
 if ($page === 'catalog' && ($_GET['sort'] ?? '') === 'new' && count($_GET) === 2)
     go('newin');
 if ($page === 'payment_status') {
@@ -134,6 +140,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <?php endif; ?><?php if ($page === 'product'): ?>
         <link rel="stylesheet" href="assets/product-detail.css?v=<?= filemtime(__DIR__ . '/assets/product-detail.css') ?>">
         <script src="assets/product-detail.js?v=<?= filemtime(__DIR__ . '/assets/product-detail.js') ?>" defer></script>
+        <script src="assets/review-photos.js?v=<?= filemtime(__DIR__ . '/assets/review-photos.js') ?>" defer></script>
     <?php endif; ?><?php if (in_array($page, ['about', 'help'], true)): ?>
         <link rel="stylesheet" href="assets/information.css?v=<?= filemtime(__DIR__ . '/assets/information.css') ?>">
     <?php endif; ?><?php if ($page === 'payment'): ?>

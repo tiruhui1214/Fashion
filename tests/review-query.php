@@ -23,6 +23,10 @@ check(ids($db,['stars'=>'5 OR 1=1'])===ids($db,[]),'SQL input is canonicalized')
 echo "PASS: review whitelist, publication exclusion, five ratings and stable sorts\n";
 // Render the real component against the same isolated database, including malformed GET values.
 function all($sql,$params=[]){global $db;$s=$db->prepare($sql);$s->execute($params);return $s->fetchAll(PDO::FETCH_ASSOC);}
+function one($sql,$params=[]){
+    if(str_contains($sql,'information_schema.TABLES'))$sql="SELECT 1 FROM sqlite_master WHERE type='table' AND name='review_photos'";
+    return all($sql,$params)[0]??null;
+}
 function e($value){return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
 function url($page,$params=[]){return 'index.php?'.http_build_query(['page'=>$page]+$params);}
 function render_reviews($query,$count=7){
@@ -30,7 +34,9 @@ function render_reviews($query,$count=7){
     $variants=[['id'=>12,'color'=>'Sage']];
     ob_start();require __DIR__.'/../app/product-reviews.php';return ob_get_clean();
 }
+$db->exec("CREATE TABLE review_photos(review_id INTEGER PRIMARY KEY, photo_key TEXT); INSERT INTO review_photos VALUES(5,'visible-photo'),(7,'hidden-photo'),(8,'deleted-photo')");
 $html=render_reviews(['stars'=>'5','sort'=>'highest','variant_id'=>'12','color'=>'Sage']);
+check(str_contains($html,'key=visible-photo')&&!str_contains($html,'key=hidden-photo')&&!str_contains($html,'key=deleted-photo'),'only published review photos appear');
 check(str_contains($html,'action="index.php#reviews"'),'GET form anchored');
 check(str_contains($html,'name="variant_id" value="12"')&&str_contains($html,'name="color" value="Sage"'),'valid variant context retained');
 check(str_contains($html,'7 reviews')&&str_contains($html,'2 reviews shown'),'summary remains full count');

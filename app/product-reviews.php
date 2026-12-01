@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__.'/review-query.php';
+require_once __DIR__.'/review-photos.php';
 require_once __DIR__.'/navigation.php';
 
 $reviewFilters=review_filters($_GET);
@@ -22,6 +23,8 @@ $eligible=$currentUser&&one("SELECT o.id FROM orders o JOIN order_items i ON i.o
 $reviewQuery=review_public_query($pid,$reviewFilters);
 
 $reviews=all($reviewQuery['sql'],$reviewQuery['params']);
+$reviewPhotos=review_photo_tokens($own?array_merge($reviews,[$own]):$reviews);
+$ownPhoto=$reviewPhotos[$own['id']??0]??null;
 
 $reviewContext=[];
 
@@ -57,13 +60,31 @@ foreach(($variants??[]) as $reviewVariant){
 
 <?php if(!$reviews):?><p><?=(int)$summary['review_count']===0?'No published reviews yet.':'No reviews match this rating. Choose another rating or clear the review filters.'?></p><?php endif;?>
 
-<?php foreach($reviews as $r):?><article class="review"><strong><?=e($r['name'])?></strong><span><?=str_repeat('★',(int)$r['rating'])?></span><p><?=e($r['comment'])?></p></article><?php endforeach;?>
+<?php foreach($reviews as $r):?><article class="review"><strong><?=e($r['name'])?></strong><span><?=str_repeat('★',(int)$r['rating'])?></span><p><?=e($r['comment'])?></p>
+<?php if(isset($reviewPhotos[$r['id']])):$photoUrl=review_photo_url($reviewPhotos[$r['id']]);?>
+<img class="review-photo-thumb" src="<?=e($photoUrl)?>" alt="Review photo by <?=e($r['name'])?>" width="96" height="96" loading="lazy">
+<?php endif;?></article><?php endforeach;?>
 
 <?php if($eligible):?>
 
 <?php if($own&&$own['is_hidden']):?><p class="notice info">Your review is hidden by moderation. Editing it does not automatically publish it.</p><?php endif;?>
 
-<form method="post" class="form-grid narrow"><?=token()?><input type="hidden" name="action" value="review"><input type="hidden" name="product_id" value="<?=$pid?>"><fieldset class="rating-field"><legend>Your rating</legend><div class="rating-stars"><?php for($i=5;$i>=1;$i--):?><label class="rating-choice"><input type="radio" name="rating" value="<?=$i?>" required <?=(int)($old['rating']??$own['rating']??5)===$i?'checked':''?>><span aria-hidden="true">★</span><span class="sr-only"><?=$i?> <?=$i===1?'star':'stars'?></span></label><?php endfor;?></div></fieldset><label>Your review<textarea name="comment" maxlength="1500" required><?=old('comment',$own['comment']??'')?></textarea></label><button class="btn"><?=$own?'Update review':'Save review'?></button></form>
+<form method="post" enctype="multipart/form-data" class="form-grid narrow"><?=token()?><input type="hidden" name="action" value="review"><input type="hidden" name="product_id" value="<?=$pid?>"><fieldset class="rating-field"><legend>Your rating</legend><div class="rating-stars"><?php for($i=5;$i>=1;$i--):?><label class="rating-choice"><input type="radio" name="rating" value="<?=$i?>" required <?=(int)($old['rating']??$own['rating']??5)===$i?'checked':''?>><span aria-hidden="true">★</span><span class="sr-only"><?=$i?> <?=$i===1?'star':'stars'?></span></label><?php endfor;?></div></fieldset><label>Your review<textarea name="comment" maxlength="1500" required><?=old('comment',$own['comment']??'')?></textarea></label>
+<?php if($ownPhoto || review_photo_upload_enabled()):?>
+<fieldset class="review-photo-field" data-review-photo>
+<legend>Review photo (optional)</legend>
+<?php if($ownPhoto):?>
+<img class="review-photo-thumb" src="<?=e(review_photo_url($ownPhoto))?>" alt="Current review photo" width="96" height="96">
+<label class="checkbox"><input type="checkbox" name="remove_review_photo" value="1"> Remove current photo</label>
+<?php endif;?>
+<?php if(review_photo_upload_enabled()):?>
+<label><?=$ownPhoto?'Choose replacement photo':'Choose a photo'?><input type="file" name="review_photo" accept="image/jpeg,image/png,image/webp" aria-describedby="review-photo-limits"></label>
+<small id="review-photo-limits">One JPG, PNG or WebP, up to 5 MB and 16 megapixels. Only upload a photo you’re comfortable sharing publicly.</small>
+<img class="review-photo-thumb" alt="Selected review photo preview" width="96" height="96" data-review-photo-preview hidden>
+<?php endif;?>
+</fieldset>
+<?php endif;?>
+<button class="btn"><?=$own?'Update review':'Save review'?></button></form>
 
 <?php elseif($currentUser):?><p>Reviews are available after a completed purchase of this product.</p><?php else:?><a href="<?=e(navigation_login_url('customer',url('product',array_merge(['id'=>$pid],array_filter(array_intersect_key($_GET,array_flip(['stars','sort','variant_id','color','from'])),fn($value)=>is_scalar($value)))).'#reviews'))?>">Sign in to review a completed purchase.</a><?php endif;?>
 

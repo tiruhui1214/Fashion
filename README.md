@@ -14,7 +14,7 @@ HIFIVE 是服装店课程项目，支持商品浏览、购物车、订单、评�
 2. 在 **Shop all** 浏览／搜索商品，选择颜色、尺码和数量。
 3. 加入购物车，勾选需要购买的商品，再进入 Checkout。
 4. 选择送货地址、输入优惠码（如有），核对金额并完成测试付款。
-5. 在 **My orders** 查看订单及付款记录；完成购买后可提交评论。
+5. 在 **My orders** 查看订单及付款记录；完成购买后可提交评论，并可附上一张 JPG、PNG 或 WebP 照片（最多 5 MB、1600 万像素）。
 
 爱心用于收藏商品。登录后，右下角 **Style assistant** 可提供服饰推荐；购物车中的搭配推荐需要先勾选商品。
 
@@ -125,6 +125,7 @@ Webhook 需要公开 HTTPS 地址；本地测试需要转发工具。已有旧�
   | 基础功能及优惠 | PHP CLI 执行 `database/migrations/20261120_features.php` |
   | 补货记录 | 在目标数据库导入 `database/migrations/20261129_inventory_restocks.sql` |
   | Stripe 付款 | PHP CLI 执行 `database/migrations/20261201_payments.php`（需先有基础功能表） |
+  | 评论照片 | PHP CLI 执行 `database/migrations/20261201_review_photos.php`，并为站点启用 PHP GD（支持 JPEG、PNG、WebP）及 Fileinfo。图片存在数据库中，审核隐藏评论也会隐藏其照片。 |
   | 聊天历史 | PHP CLI 执行 `database/migrations/20261201_assistant_history.php` |
 
   在项目根目录执行。本地 PHP CLI 示例：`C:\xampp\php\php.exe database/migrations/20261201_payments.php`。新版全新安装已包含这些表。
