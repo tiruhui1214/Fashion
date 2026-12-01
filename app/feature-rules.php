@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/validation.php';
 function scalar_value(array $values,string $key,string $default=''): string {
     $v=$values[$key]??$default;
     if(!is_scalar($v))throw new InvalidArgumentException('Invalid '.str_replace('_',' ',$key).'.');
@@ -24,19 +25,19 @@ function size_options(): array {return ['XS','S','M','L','XL','XXL','3-4Y','5-6Y
 function malaysia_states(): array {return ['Johor','Kedah','Kelantan','Kuala Lumpur','Labuan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Putrajaya','Sabah','Sarawak','Selangor','Terengganu'];}
 function validated_phone(string $phone,bool $optional=false): string {
     if($optional&&$phone==='')return '';
-    if(!preg_match('/^[+0-9 ()-]{8,30}$/D',$phone)||strlen(preg_replace('/\D/','',$phone))<8)throw new InvalidArgumentException('Enter a valid phone number.');
+    if(!preg_match('/^[+0-9 ()-]{8,30}$/D',$phone)||strlen(preg_replace('/\D/','',$phone))<8)throw new FormValidationException('Enter a valid phone number.',['phone'=>'Enter a valid phone number.']);
     return $phone;
 }
 function address_values(array $input): array {
     $result=[];
     foreach(['label'=>60,'recipient'=>100,'phone'=>30,'line1'=>255,'line2'=>255,'city'=>100,'state'=>100,'postcode'=>10,'country'=>60] as $key=>$limit){
         $v=scalar_value($input,$key,$key==='country'?'Malaysia':'');
-        if(($v===''&&$key!=='line2')||mb_strlen($v)>$limit)throw new InvalidArgumentException('Enter a valid '.str_replace('_',' ',$key).'.');
+        if(($v===''&&$key!=='line2')||mb_strlen($v)>$limit)throw new FormValidationException('Enter a valid '.str_replace('_',' ',$key).'.',[$key=>'Enter a valid '.str_replace('_',' ',$key).'.']);
         $result[$key]=$v;
     }
     validated_phone($result['phone']);
-    if(!preg_match('/^\d{5}$/D',$result['postcode']))throw new InvalidArgumentException('Enter a five-digit Malaysian postcode.');
-    if(!in_array($result['state'],malaysia_states(),true)||$result['country']!=='Malaysia')throw new InvalidArgumentException('Choose a Malaysian state. Delivery is within Malaysia.');
+    if(!preg_match('/^\d{5}$/D',$result['postcode']))throw new FormValidationException('Enter a five-digit Malaysian postcode.',['postcode'=>'Enter a five-digit Malaysian postcode.']);
+    if(!in_array($result['state'],malaysia_states(),true)||$result['country']!=='Malaysia')throw new FormValidationException('Choose a Malaysian state. Delivery is within Malaysia.',['state'=>'Choose a Malaysian state.']);
     $result['is_default']=scalar_value($input,'is_default')==='1'?1:0;
     return $result;
 }

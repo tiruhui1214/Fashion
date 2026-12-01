@@ -3,11 +3,22 @@ const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const decorativeAnimations = new Set();
 const header=document.querySelector('.site-header.overlay');
-if(header){const updateHeader=()=>header.classList.toggle('scrolled',window.scrollY>60);updateHeader();window.addEventListener('scroll',updateHeader,{passive:true});}
+if(header){
+  const homeHero=document.querySelector('.page-home .editorial-hero');
+  const updateHeader=()=>{
+    const pastHero=homeHero
+      ? homeHero.getBoundingClientRect().bottom<=header.offsetHeight+80
+      : window.scrollY>60;
+    header.classList.toggle('scrolled',pastHero);
+  };
+  updateHeader();
+  window.addEventListener('scroll',updateHeader,{passive:true});
+  window.addEventListener('resize',updateHeader,{passive:true});
+}
 const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('.main-nav');
-menu?.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
+menu?.addEventListener('click',()=>{if(menu.dataset.drawerReady)return;const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
 document.querySelector('[data-dismiss]')?.addEventListener('click',e=>e.target.closest('.notice').remove());
-document.querySelectorAll('form[data-confirm]').forEach(form=>form.addEventListener('submit',e=>{if(!window.confirm(form.dataset.confirm))e.preventDefault();}));
+document.addEventListener('submit',event=>{const form=event.target.closest('form');if(event.defaultPrevented||!form||window.hifiveConfirmReady)return;const message=form.dataset.confirm||(form.hasAttribute('data-confirm-if-disabled')&&!form.elements.namedItem('active')?.checked?form.dataset.confirmIfDisabled:'');if(message&&!window.confirm(message))event.preventDefault();});
 document.querySelectorAll('[data-card-image]').forEach(button=>button.addEventListener('click',()=>{const card=button.closest('.product-card');softImageSwap(card.querySelector('.product-photo img'),button.dataset.cardImage);card.querySelectorAll('.swatch').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false');});button.classList.add('selected');button.setAttribute('aria-pressed','true');}));
 // Manual browsing keeps one shopping CTA and avoids an extra autoplay/pause control.
 const slides = [...document.querySelectorAll('.hero-slide')];
@@ -50,13 +61,8 @@ if (hero && slides.length > 1) {
   hero.addEventListener('dragstart', event => { if (!event.target.closest('a')) event.preventDefault(); });
   paint();
 }
-const product=document.querySelector('[data-product]');
-if(product){const select=product.querySelector('[data-variant-select]'),buttons=[...product.querySelectorAll('[data-product-color]')],quantity=product.querySelector('[name=quantity]'),add=product.querySelector('[data-add-button]'),note=product.querySelector('[data-stock-note]');
- const stock=()=>{const option=select?.selectedOptions[0],available=Number(option?.dataset.stock||0);if(quantity)quantity.max=String(Math.min(99,available||1));if(add)add.disabled=!available;if(note)note.textContent=available?`${available} available in this size`:'This colour / size is currently sold out.';};
- const choose=button=>{const color=button.dataset.productColor;buttons.forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',String(b===button));});product.querySelector('[data-color-name]').textContent=color;const main=product.querySelector('[data-main-product-image]');softImageSwap(main,button.dataset.image);main.alt=`${document.querySelector('.product-info h1').textContent} — ${color}`;product.querySelectorAll('[data-gallery-color]').forEach(img=>img.hidden=img.dataset.galleryColor!==color);[...select.options].forEach(option=>{option.hidden=option.dataset.color!==color;option.disabled=option.hidden||Number(option.dataset.stock)===0;});const first=[...select.options].find(o=>!o.disabled);select.value=first?.value||'';if(quantity)quantity.value='1';stock();};
- buttons.forEach(button=>button.addEventListener('click',()=>choose(button)));select?.addEventListener('change',stock);if(buttons[0])choose(buttons[0]);}
-const bannerForm=document.querySelector('[data-banner-form]');
-if(bannerForm){const preview=bannerForm.querySelector('[data-banner-preview]');let objectURL;bannerForm.addEventListener('input',e=>{preview.style.color=bannerForm.elements.text_color.value;preview.querySelector('[data-preview-title]').textContent=bannerForm.elements.title.value||'Your heading';preview.querySelector('[data-preview-subtitle]').textContent=bannerForm.elements.subtitle.value||'Supporting text';preview.querySelector('div').style.textAlign=bannerForm.elements.alignment.value;});bannerForm.elements.image.addEventListener('change',e=>{const file=e.target.files[0];if(file&&['image/jpeg','image/png','image/webp'].includes(file.type)){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(file);preview.querySelector('img').src=objectURL;}});}
+window.hifiveInitBannerPreview=(scope=document)=>{const bannerForm=scope.querySelector('[data-banner-form]');if(!bannerForm||bannerForm.dataset.previewReady)return;bannerForm.dataset.previewReady='1';const preview=bannerForm.querySelector('[data-banner-preview]');let objectURL;bannerForm.addEventListener('input',e=>{preview.style.color=bannerForm.elements.text_color.value;preview.querySelector('[data-preview-title]').textContent=bannerForm.elements.title.value||'Your heading';preview.querySelector('[data-preview-subtitle]').textContent=bannerForm.elements.subtitle.value||'Supporting text';preview.querySelector('div').style.textAlign=bannerForm.elements.alignment.value;});bannerForm.elements.image.addEventListener('change',e=>{const file=e.target.files[0];if(file&&['image/jpeg','image/png','image/webp'].includes(file.type)){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(file);preview.querySelector('img').src=objectURL;}});};
+window.hifiveInitBannerPreview();
 
 // Keyboard navigation and motion are progressive enhancements; all content remains visible without JS.
 document.addEventListener('keydown', event => {
@@ -89,19 +95,19 @@ function softImageSwap(image, source) {
 let reveal;
 if ('IntersectionObserver' in window) {
   document.querySelectorAll('.department-grid, .product-grid').forEach(grid => {
-    [...grid.children].forEach((card, index) => card.dataset.revealDelay = String((index % 4) * 75));
+    [...grid.children].forEach((card, index) => card.dataset.revealDelay = String((index % Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length)) * 50));
   });
   reveal = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
       decorate(entry.target,
-        [{ opacity: .55, transform: 'translateY(22px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'translateY(0)' }],
         { duration: 680, fill: 'backwards', delay: Number(entry.target.dataset.revealDelay || 0), easing: 'cubic-bezier(.22,.61,.36,1)' }
       );
       reveal.unobserve(entry.target);
     });
   }, { threshold: .1 });
-  document.querySelectorAll('.section-heading, .department-card, .product-card').forEach(element => reveal.observe(element));
+  document.querySelectorAll('.section-heading, .editorial-section-heading, .department-card, .product-card').forEach(element => reveal.observe(element));
 }
 
 // A small image drift follows the pointer only on desktop collection cards.
@@ -167,3 +173,72 @@ if (selectionForm) {
   });
   checks.forEach(check => check.addEventListener('change', () => selectionForm.requestSubmit()));
 }
+
+// Saving a favourite updates the current view; POST remains available without JS.
+(() => {
+  const pendingProducts = new Set();
+  const notify = (message, error = false) => {
+    document.querySelector('[data-wishlist-notice]')?.remove();
+    const toast = document.createElement('div');
+    toast.className = `notice toast ${error ? 'error' : 'success'}`;
+    toast.dataset.wishlistNotice = '';
+    toast.setAttribute('role', error ? 'alert' : 'status');
+    const text = document.createElement('span'); text.textContent = message;
+    const close = document.createElement('button'); close.type = 'button';
+    close.textContent = '×'; close.setAttribute('aria-label', 'Dismiss notification');
+    close.addEventListener('click', () => toast.remove());
+    toast.append(text, close); document.body.append(toast);
+  };
+  document.addEventListener('submit', async event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.elements.namedItem('action')?.value !== 'wishlist') return;
+    event.preventDefault();
+    const id = form.elements.namedItem('id')?.value;
+    if (!id || pendingProducts.has(id)) return;
+    pendingProducts.add(id);
+    const button = event.submitter || form.querySelector('button');
+    if (button) button.disabled = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(form.getAttribute('action') || window.location.href, {
+        method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' },
+        body: new FormData(form), signal: controller.signal
+      });
+      if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Please sign in again and retry saving this item.');
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.message || 'Could not update your wishlist. Please try again.');
+      document.querySelectorAll('form').forEach(other => {
+        if (other.elements.namedItem('action')?.value !== 'wishlist' || other.elements.namedItem('id')?.value !== id) return;
+        const control = other.querySelector('button');
+        control?.classList.toggle('is-saved', data.saved);
+        if (control && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && control.animate) {
+          const heart = control.querySelector('svg') || control;
+          heart.getAnimations().forEach(animation => animation.cancel());
+          heart.animate(data.saved ? [{ transform: 'scale(1)' }, { transform: 'scale(1.19)', offset: .45 }, { transform: 'scale(1)' }] : [{ transform: 'scale(1)' }, { transform: 'scale(.84)', offset: .4 }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
+        control?.setAttribute('aria-pressed', String(data.saved));
+        if (control?.dataset.wishlistName) control.setAttribute('aria-label', `${data.saved ? 'Remove' : 'Save'} ${control.dataset.wishlistName} ${data.saved ? 'from' : 'to'} wishlist`);
+        const label = control?.querySelector('[data-wishlist-label]'); if (label) label.textContent = data.saved ? 'Saved to wishlist' : 'Save to wishlist';
+      });
+      const grid = document.querySelector('[data-wishlist-grid]');
+      if (grid && !data.saved) {
+        const card = form.closest('.product-card');
+        const next = card?.nextElementSibling || card?.previousElementSibling;
+        if(card){if(window.hifiveMotion)await window.hifiveMotion.removeElement(card);else card.remove();}
+        const remaining = grid.querySelectorAll('.product-card').length;
+        const empty = document.querySelector('[data-wishlist-empty]');
+        grid.hidden = !remaining; if (empty) empty.hidden = !!remaining;
+        const count = document.querySelector('[data-wishlist-count]');
+        if (count) count.textContent = `${remaining} saved ${remaining === 1 ? 'piece' : 'pieces'}`;
+        (next?.querySelector('.heart') || empty?.querySelector('a'))?.focus({ preventScroll: true });
+      }
+      notify(data.message);
+    } catch (error) {
+      notify(error.name === 'AbortError' ? 'The request timed out. Check your wishlist before trying again.' : error.message, true);
+    } finally {
+      clearTimeout(timeout); pendingProducts.delete(id);
+      if (button) button.disabled = false;
+    }
+  });
+})();

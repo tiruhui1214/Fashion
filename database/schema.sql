@@ -50,6 +50,13 @@ CREATE TABLE IF NOT EXISTS product_images (
  color VARCHAR(60) NOT NULL, image VARCHAR(255) NOT NULL,
  FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS inventory_restocks (
+ request_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+ variant_id INT UNSIGNED NOT NULL,
+ quantity INT UNSIGNED NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (variant_id) REFERENCES variants(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
 CREATE TABLE IF NOT EXISTS banners (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, placement ENUM('hero','campaign') NOT NULL,
  title VARCHAR(150) NOT NULL, subtitle VARCHAR(255) NOT NULL, image VARCHAR(255) NOT NULL,
@@ -87,6 +94,13 @@ CREATE TABLE IF NOT EXISTS promotions (
  CONSTRAINT promotions_dates_check CHECK(end_date >= start_date)
 ) ENGINE=InnoDB;
 CREATE TABLE IF NOT EXISTS orders (
+ payment_provider VARCHAR(20) NOT NULL DEFAULT 'simulated',
+ stripe_session_id VARCHAR(255) DEFAULT NULL,
+ stripe_payment_intent VARCHAR(255) DEFAULT NULL,
+ reserved_until DATETIME DEFAULT NULL,
+ stock_reserved TINYINT UNSIGNED NOT NULL DEFAULT 0,
+ paid_at DATETIME DEFAULT NULL,
+ UNIQUE KEY orders_stripe_session_unique (stripe_session_id),
  CONSTRAINT orders_admin_fk FOREIGN KEY(last_status_updated_by_admin_id) REFERENCES users(id) ON DELETE SET NULL,
  CONSTRAINT orders_address_fk FOREIGN KEY(shipping_address_id) REFERENCES addresses(id) ON DELETE SET NULL,
  shipping_address_id INT UNSIGNED DEFAULT NULL,
@@ -100,8 +114,8 @@ CREATE TABLE IF NOT EXISTS orders (
  promo_code_used VARCHAR(40) DEFAULT NULL,
  discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
  CONSTRAINT orders_promotion_fk FOREIGN KEY(promotion_id) REFERENCES promotions(id) ON DELETE SET NULL,
- status ENUM('Confirmed','Processing','Shipped','Completed','Cancelled') NOT NULL DEFAULT 'Confirmed',
- payment_status ENUM('Simulated paid') NOT NULL DEFAULT 'Simulated paid',
+ status VARCHAR(40) NOT NULL DEFAULT 'Confirmed',
+ payment_status VARCHAR(40) NOT NULL DEFAULT 'Simulated paid',
  checkout_key VARCHAR(64) NOT NULL UNIQUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
@@ -138,8 +152,8 @@ CREATE TABLE IF NOT EXISTS payments (
  payment_method VARCHAR(40) NOT NULL DEFAULT 'Simulated',
  amount DECIMAL(10,2) NOT NULL,
  payment_status VARCHAR(40) NOT NULL DEFAULT 'Simulated paid',
- payment_reference VARCHAR(80) NOT NULL UNIQUE,
- paid_at DATETIME NOT NULL,
+ payment_reference VARCHAR(255) NOT NULL UNIQUE,
+ paid_at DATETIME DEFAULT NULL,
  FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 CREATE TABLE IF NOT EXISTS order_status_history (
@@ -154,3 +168,34 @@ CREATE TABLE IF NOT EXISTS order_status_history (
 ) ENGINE=InnoDB;
 
 INSERT INTO settings(setting_key,setting_value) VALUES('features_version','20261120') ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value);
+
+CREATE TABLE IF NOT EXISTS stripe_cart_items (
+ order_id INT UNSIGNED NOT NULL,
+ cart_item_id INT UNSIGNED NOT NULL,
+ variant_id INT UNSIGNED NOT NULL,
+ quantity INT UNSIGNED NOT NULL,
+ PRIMARY KEY(order_id,cart_item_id),
+ FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS stripe_events (
+ event_id VARCHAR(255) PRIMARY KEY,
+ event_type VARCHAR(100) NOT NULL,
+ order_id INT UNSIGNED DEFAULT NULL,
+ processed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+INSERT INTO settings(setting_key,setting_value) VALUES('payments_version','20261201') ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value);
+
+CREATE TABLE IF NOT EXISTS assistant_conversations (
+ id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+ user_id INT UNSIGNED NOT NULL,
+ title VARCHAR(100) NOT NULL,
+ state_json MEDIUMTEXT NOT NULL,
+ is_archived TINYINT(1) NOT NULL DEFAULT 0,
+ revision INT UNSIGNED NOT NULL DEFAULT 1,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY assistant_history_owner (user_id,is_archived,updated_at),
+ CONSTRAINT assistant_history_user_fk FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -4,7 +4,7 @@ if($action==='profile'){
     $name=text_input('name',100);$email=strtolower(text_input('email',190));$phone=validated_phone(scalar_value($_POST,'phone'),true);
     if(!filter_var($email,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Enter a valid email address.');
     if(one('SELECT id FROM users WHERE email=? AND id<>?',[$email,$uid]))throw new RuntimeException('Email is already in use.');
-    query('UPDATE users SET name=?,email=?,phone=? WHERE id=?',[$name,$email,$phone,$uid]);flash('Profile updated.');go('account');
+    query('UPDATE users SET name=?,email=?,phone=? WHERE id=?',[$name,$email,$phone,$uid]);flash('Profile updated.');go('account',['tab'=>'details']);
 }
 if($action==='address_save'){
     $id=integer_input('id',0);$a=address_values($_POST);
@@ -15,7 +15,7 @@ if($action==='address_save'){
     $params=array_values($a);
     if($id)query('UPDATE addresses SET label=?,recipient=?,phone=?,line1=?,line2=?,city=?,state=?,postcode=?,country=?,is_default=? WHERE id=? AND user_id=?',array_merge($params,[$id,$uid]));
     else query('INSERT INTO addresses(label,recipient,phone,line1,line2,city,state,postcode,country,is_default,user_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',array_merge($params,[$uid]));
-    db()->commit();flash('Address saved.');go('account');
+    db()->commit();flash('Address saved.');go('account',['tab'=>'addresses']);
 }
 if($action==='address_delete'){
     $id=integer_input('id',1);db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);
@@ -23,40 +23,64 @@ if($action==='address_delete'){
     if(!one('SELECT id FROM addresses WHERE user_id=? AND is_default=1',[$uid])){
         $first=one('SELECT id FROM addresses WHERE user_id=? ORDER BY id LIMIT 1',[$uid]);if($first)query('UPDATE addresses SET is_default=1 WHERE id=?',[$first['id']]);
     }
-    db()->commit();flash('Address removed.');go('account');
+    db()->commit();flash('Address removed.');go('account',['tab'=>'addresses']);
 }
 if($action==='cart_select'){
     $ids=$_POST['selected']??[];if(!is_array($ids))throw new RuntimeException('Invalid cart selection.');
     $ids=array_values(array_unique(array_map(function($id){if(!is_scalar($id)||!ctype_digit((string)$id))throw new RuntimeException('Invalid cart selection.');return (int)$id;},$ids)));
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);
     $own=array_map('intval',array_column(all('SELECT id FROM cart_items WHERE user_id=?',[$uid]),'id'));
     if(array_diff($ids,$own))throw new RuntimeException('Cart item not found.');
     query('UPDATE cart_items SET is_selected=0 WHERE user_id=?',[$uid]);
     if($ids)query('UPDATE cart_items SET is_selected=1 WHERE user_id=? AND id IN ('.implode(',',array_fill(0,count($ids),'?')).')',array_merge([$uid],$ids));
-    db()->commit();flash('Selection updated.');go('cart');
+    db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Selection updated.']);flash('Selection updated.');go('cart');
+}
+if($action==='cart_variant_edit'){
+ $itemId=integer_input('id',1);
+ $target=cart_variant_from_choices($uid,$itemId,text_input('color',60),text_input('size',10));
+ $result=cart_change_variant($uid,$itemId,$target,integer_input('quantity',1,99),integer_input('original_variant_id',1),integer_input('original_quantity',1,99));
+ $message=$result['merged']?'Variant updated and matching items combined.':'Colour and size updated.';
+ if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>$message]);flash($message);go('cart');
 }
 if($action==='cart_update'){
     $id=integer_input('id',1);$quantity=integer_input('quantity',1,99);
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);
     $r=one('SELECT c.id,v.stock,v.active variant_active,p.active FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id WHERE c.id=? AND c.user_id=? FOR UPDATE',[$id,$uid]);
-    if(!$r||!$r['active']||!$r['variant_active']||$quantity>$r['stock'])throw new RuntimeException('Requested quantity or product is unavailable.');
-    query('UPDATE cart_items SET quantity=? WHERE id=? AND user_id=?',[$quantity,$id,$uid]);db()->commit();flash('Bag updated.');go('cart');
+    if(!$r||!$r['active']||!$r['variant_active'])throw new FormValidationException('This item is unavailable. Remove or unselect it.',[], $id);if($quantity>(int)$r['stock']){$message='Only '.(int)$r['stock'].' available. Reduce the quantity.';throw new FormValidationException($message,['quantity'=>$message],$id);}
+    query('UPDATE cart_items SET quantity=? WHERE id=? AND user_id=?',[$quantity,$id,$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Bag updated.']);flash('Bag updated.');go('cart');
 }
 if($action==='cart_delete'){
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);query('DELETE FROM cart_items WHERE id=? AND user_id=?',[integer_input('id',1),$uid]);db()->commit();flash('Item removed.');go('cart');
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);query('DELETE FROM cart_items WHERE id=? AND user_id=?',[integer_input('id',1),$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Item removed.']);flash('Item removed.');go('cart');
 }
 if($action==='promotion_apply'){
     $code=strtoupper(text_input('promo_code',40));$rows=selected_cart($uid);if(!$rows)throw new RuntimeException('Select at least one item before applying a code.');
     checkout_quote($rows,$code);$_SESSION['promo_code']=$code;flash('Promotion applied.');go('checkout');
 }
 if($action==='promotion_remove'){unset($_SESSION['promo_code']);flash('Promotion removed.');go('checkout');}
+if(in_array($action,['stripe_resume','stripe_refresh','stripe_cancel'],true)){
+ $oid=integer_input('id',1);$paymentOrder=($u['role']??'')==='admin'?one('SELECT * FROM orders WHERE id=?',[$oid]):stripe_owned_order($oid,$uid);
+ if(!$paymentOrder||($paymentOrder['payment_provider']??'')!=='stripe')throw new RuntimeException('Test payment order not found.');
+ if($action==='stripe_resume'&&$paymentOrder['status']==='PendingPayment'&&strtotime((string)$paymentOrder['reserved_until'])>time()){
+  $session=stripe_session_for_order($oid);$paymentOrder=stripe_apply_session($session);
+  if($paymentOrder['status']==='PendingPayment'&&($session['status']??'')==='open'){header('Location: '.stripe_checkout_url($session),true,303);exit;}
+ }else $paymentOrder=stripe_reconcile_order($oid,$action==='stripe_cancel');
+ flash($paymentOrder['payment_status']==='Paid'?'Test payment confirmed.':'Payment status: '.$paymentOrder['status'].'.');
+ if(($u['role']??'')==='admin')go('admin',['section'=>'orders','view'=>$oid]);
+ go($paymentOrder['payment_status']==='Paid'?'order':'payment',[($paymentOrder['payment_status']==='Paid'?'id':'order')=>$oid]);
+}
+if($action==='checkout'&&stripe_enabled()){
+ $key=scalar_value($_POST,'checkout_key');
+ if(empty($_SESSION['checkout_key'])||!hash_equals($_SESSION['checkout_key'],$key))throw new RuntimeException('Checkout session expired. Refresh checkout.');
+ $result=stripe_begin_checkout($uid,$key,checkout_address($uid,$_POST),scalar_value($_POST,'quote_signature'));
+ unset($_SESSION['promo_code']);header('Location: '.$result['url'],true,303);exit;
+}
 if($action==='checkout'){
     $key=scalar_value($_POST,'checkout_key');
     if(empty($_SESSION['checkout_key'])||!hash_equals($_SESSION['checkout_key'],$key))throw new RuntimeException('Checkout session expired. Refresh checkout.');
     if($oldOrder=one('SELECT id FROM orders WHERE checkout_key=? AND user_id=?',[$key,$uid]))go('order',['id'=>$oldOrder['id']]);
     $address=checkout_address($uid,$_POST);
     db()->beginTransaction();$account=one('SELECT active FROM users WHERE id=? FOR UPDATE',[$uid]);
-    if(!$account||!$account['active'])throw new RuntimeException('Account is inactive.');
+    if(!$account||!$account['active'])throw new RuntimeException('Account is inactive.');stripe_guard_cart($uid);
     if($oldOrder=one('SELECT id FROM orders WHERE checkout_key=? AND user_id=?',[$key,$uid])){db()->commit();go('order',['id'=>$oldOrder['id']]);}
     $rows=selected_cart($uid,true);if(!$rows)throw new RuntimeException('Select at least one item for checkout.');
     foreach($rows as $r)if(!$r['active']||$r['quantity']>$r['stock'])throw new RuntimeException('Stock changed for '.$r['name'].'. Update your bag.');
@@ -81,16 +105,8 @@ if($action==='review'){
     query('INSERT INTO reviews(user_id,product_id,rating,comment) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE rating=VALUES(rating),comment=VALUES(comment),customer_deleted=0',[$uid,$pid,$rating,$comment]);flash('Review saved.');go('product',['id'=>$pid]);
 }
 if($action==='assistant_message'||$action==='assistant_reset'){
-    require_once __DIR__.'/recommendations.php';
-    if($action==='assistant_reset'){unset($_SESSION['assistant']);go('assistant');}
-    $message=text_input('message',600);$history=$_SESSION['assistant']??['preferences'=>[],'messages'=>[]];
-    $last=(int)($_SESSION['assistant_last']??0);if(time()-$last<2)throw new RuntimeException('Please wait a moment before sending another request.');$_SESSION['assistant_last']=time();
-    $history['preferences']=parse_preferences($message,$history['preferences']);
-    $history['messages'][]=['role'=>'user','text'=>$message];$history['messages']=array_slice($history['messages'],-12);
-    $history['result']=recommendations($history['preferences'],$message,$history['messages']);
-    $history['preferences']=$history['result']['preferences'];
-    $names=array_column($history['result']['items'],'name');
-    $history['messages'][]=['role'=>'assistant','text'=>$names?'Suggested: '.implode(', ',$names).'. Open a product below to select its variant.':'No matching products found. Try changing your preferences.'];
-    $history['messages']=array_slice($history['messages'],-12);
-    $_SESSION['assistant']=$history;go('assistant');
+    require_once __DIR__.'/recommendations.php';require_once __DIR__.'/assistant-service.php';
+    if($action==='assistant_reset')assistant_reset_conversation();
+    else assistant_send_message(text_input('message',600));
+    go('home',['chat'=>'open']);
 }

@@ -1,0 +1,59 @@
+/* HIFIVE feedback: native controls, one underline, quiet motion. */
+:is(.btn,.product-add,.queue-add,.queue-details-link,.product-save,.heart,.bag-update,.chat-icon-button,.chat-send,.chat-example,.chat-cancel,.chat-confirm,.chat-history-list button) {
+ transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,translate 180ms ease,scale 140ms ease;
+}
+:is(.swatch,.queue-color,.product-thumb,.product-size-buttons button,.queue-size-buttons button) {
+ transition:box-shadow 180ms ease,border-color 180ms ease,background-color 180ms ease,color 180ms ease,scale 140ms ease;
+}
+:is(.product-size-buttons,.queue-size-buttons) button { min-width:44px; min-height:44px; }
+:is(.home-hero-arrow,.product-photo-controls button,.queue-controls button) { transition:color 180ms ease,background-color 180ms ease,translate 180ms ease,scale 140ms ease; }
+.header-tools a svg { transition:color 180ms ease,scale 180ms ease; }
+.chat-launcher { transition:box-shadow 180ms ease,border-color 180ms ease; }
+/* A native underline handles wrapping; remove competing border/background lines. */
+body :is(.text-link,.text-button,.bag-remove,.chat-product-link,.chat-text-button,.queue-panel-top a,.queue-size-heading a,.product-size-heading a) {
+ border-bottom:0!important; background-image:none!important;
+ text-decoration:underline; text-decoration-thickness:1px!important; text-underline-offset:4px;
+ transition:color 180ms ease,text-decoration-color 180ms ease,text-underline-offset 180ms ease,background-color 180ms ease;
+}
+.account-content a:not(.btn):not(:has(img)),.chat-product-name { transition:color 180ms ease,text-underline-offset 180ms ease; }
+.site-footer a[href]:not(.wordmark):not(:has(img,svg)) {
+ border-bottom:0; text-decoration:none; background-image:linear-gradient(currentColor,currentColor); background-repeat:no-repeat; background-position:left bottom; background-size:0 1px;
+ transition:background-size 200ms ease,color 180ms ease;
+}
+body :is(.account-sidebar nav a,.information-sidebar a) {
+ border-radius:0; background:transparent; text-decoration:none!important; background-image:none!important;
+ transition:color 180ms ease,border-color 180ms ease,translate 180ms ease;
+}
+.admin-editor>summary { transition:color 180ms ease,background-color 180ms ease; }
+@media(hover:hover) and (pointer:fine) {
+ :is(.btn,.product-add,.queue-add,.queue-details-link):not(:disabled):not([aria-disabled="true"]):hover { translate:0 -1px; box-shadow:0 4px 14px #20232512; }
+ .btn:not(:disabled):hover { transform:none; }
+ :is(.btn-outline,.product-save,.bag-update):not(:disabled):hover { background:var(--surface); border-color:var(--ink); color:var(--ink); }
+ .heart:not(:disabled):hover { transform:none; scale:1.05; }
+ :is(.heart,.product-save):not(:disabled):hover { color:var(--accent,#8a293e); }
+ .header-tools a:hover svg { scale:1.05; color:var(--accent,#8a293e); }
+ .page-home .overlay:not(.scrolled) .header-tools a:hover svg { color:#fff; }
+ body :is(.text-link,.text-button,.bag-remove,.chat-product-link,.chat-text-button,.queue-panel-top a,.queue-size-heading a,.product-size-heading a):not(:disabled):hover { text-underline-offset:6px; color:var(--accent,#8a293e); }
+ .account-content a:not(.btn):not(:has(img)):hover,.chat-product-name:hover { color:var(--accent,#8a293e); }
+ .site-footer a[href]:not(.wordmark):not(:has(img,svg)):hover { color:#fff; background-size:100% 1px; }
+ body :is(.account-sidebar nav a,.information-sidebar a):hover { color:var(--accent,#8a293e); translate:2px 0; background:transparent; }
+ body.page-admin .admin-sidebar .text-button:hover { color:#fff; }
+ body.page-admin .navigation-drawer .admin-sidebar .text-button:hover { color:var(--accent); }
+ :is(.swatch,.queue-color):not(:disabled):hover { scale:1.08; box-shadow:0 0 0 2px var(--ink); }
+ .product-thumb:not(:disabled):hover { border-color:var(--ink); }
+ :is(.product-size-buttons,.queue-size-buttons) button:not(:disabled):not(.is-selected):hover { background:var(--surface); border-color:var(--ink); }
+ :is(.chat-icon-button,.chat-example,.chat-history-list button):not(:disabled):hover { color:var(--accent,#8a293e); background:var(--surface); }
+ :is(.chat-send,.chat-confirm):not(:disabled):hover { background:var(--accent,#8a293e); }
+ .chat-cancel:not(:disabled):hover { background:var(--surface); border-color:var(--ink); }
+ .chat-launcher:not(.chat-dragging):hover { box-shadow:0 8px 30px #0003; }
+ :is([data-photo-prev],[data-queue-prev],.home-hero-arrow.prev):not(:disabled):hover { translate:-2px 0; }
+ :is([data-photo-next],[data-queue-next],.home-hero-arrow.next):not(:disabled):hover { translate:2px 0; }
+ .admin-editor>summary:hover { background:var(--surface); color:var(--accent); }
+}
+:is(.btn,.product-add,.queue-add,.queue-details-link,.product-save,.heart,.bag-update,.chat-icon-button,.chat-send,.chat-example,.chat-cancel,.chat-confirm,.chat-history-list button,.swatch,.queue-color,.product-size-buttons button,.queue-size-buttons button,.queue-controls button,.product-photo-controls button):not(:disabled):active { scale:.97; translate:0 0; }
+body :is(.account-sidebar nav a,.information-sidebar a):active { translate:1px 0; }
+:is(.swatch,.queue-color,.product-size-buttons button,.queue-size-buttons button):disabled { scale:1; cursor:not-allowed; }
+body :is(a,button,input,select,textarea,summary):focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) {
+ body :is(a,button,summary),.header-tools a svg { transition:none!important; translate:0!important; scale:1!important; }
+}

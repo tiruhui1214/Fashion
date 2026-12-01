@@ -24,8 +24,8 @@ function checkout_quote(array $rows,string $code='',bool $lock=false): array {
     $subtotal=cart_subtotal($rows);$discount=0;$promotion=null;
     if($code!==''){
         $promotion=one('SELECT * FROM promotions WHERE promo_code=?'.($lock?' FOR UPDATE':''),[strtoupper($code)]);
-        if(!$promotion||promotion_status($promotion)!=='Active')throw new RuntimeException('Promotion is invalid, disabled, not started or expired. Remove it or use another code.');
-        if($subtotal<to_cents((string)$promotion['minimum_purchase_amount']))throw new RuntimeException('This code requires a merchandise subtotal of '.money($promotion['minimum_purchase_amount']).'.');
+        if($reason=promotion_rejection_reason($promotion))throw new FormValidationException($reason,['promo_code'=>$reason]);
+        if($subtotal<to_cents((string)$promotion['minimum_purchase_amount'])){$message='This code requires a merchandise subtotal of '.money($promotion['minimum_purchase_amount']).'.';throw new FormValidationException($message,['promo_code'=>$message]);}
         $discount=discount_cents($subtotal,(string)$promotion['discount_rate']);
     }
     $shipping=$rows&&$subtotal<20000?800:0;

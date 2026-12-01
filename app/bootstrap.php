@@ -19,26 +19,28 @@ function all(string $sql,array $params=[]): array { return query($sql,$params)->
 function one(string $sql,array $params=[]): ?array { return query($sql,$params)->fetch()?:null; }
 function user(): ?array { return empty($_SESSION['uid'])?null:one('SELECT id,name,email,phone,role FROM users WHERE id=? AND active=1',[$_SESSION['uid']]); }
 function login_required(): array { $u=user(); if(!$u) {flash('Please sign in to continue.','info');go('login');} return $u; }
-function admin_required(): array { $u=login_required(); if($u['role']!=='admin') {http_response_code(403);exit('Access denied. Administrator access is required.');} return $u; }
+function admin_required(): array { $u=user(); if(!$u) {flash('Please sign in as an administrator.','info');go('adminlogin');} if($u['role']!=='admin') {http_response_code(403);exit('Access denied. Administrator access is required.');} return $u; }
 function money($value): string { return 'RM '.number_format((float)$value,2); }
-function text_input(string $name,int $max=255): string { $v=trim((string)($_POST[$name]??'')); if($v===''||mb_strlen($v)>$max) throw new RuntimeException(ucwords(str_replace('_',' ',$name))." is required (maximum $max characters)."); return $v; }
-function integer_input(string $name,int $min=0,int $max=100000): int { $v=filter_var($_POST[$name]??null,FILTER_VALIDATE_INT); if($v===false||$v===null||$v<$min||$v>$max)throw new RuntimeException("Enter a valid $name between $min and $max."); return $v; }
-function color_input(string $name): string { $v=(string)($_POST[$name]??'');if(!preg_match('/^#[0-9a-fA-F]{6}$/',$v))throw new RuntimeException('Choose a valid colour.');return $v; }
-function safe_image(?string $path): string { if($path&&preg_match('~^(assets/[a-zA-Z0-9_.-]+\.(svg|jpg|jpeg|png|webp)|uploads/[a-f0-9]+\.(jpg|png|webp))$~D',$path)) return $path; return 'assets/product-sage.svg'; }
+function text_input(string $name,int $max=255): string { $raw=$_POST[$name]??'';$v=is_scalar($raw)?trim((string)$raw):'';if($v===''||mb_strlen($v)>$max){$message=ucwords(str_replace('_',' ',$name))." is required (maximum $max characters).";throw new FormValidationException($message,[$name=>$message]);}return $v; }
+function integer_input(string $name,int $min=0,int $max=100000): int { $v=filter_var($_POST[$name]??null,FILTER_VALIDATE_INT);if($v===false||$v===null||$v<$min||$v>$max){$message="Enter a valid $name between $min and $max.";throw new FormValidationException($message,[$name=>$message]);}return $v; }
+function color_input(string $name): string { $v=(string)($_POST[$name]??'');if(!preg_match('/^#[0-9a-fA-F]{6}$/',$v))throw new FormValidationException('Choose a valid colour.',[$name=>'Choose a valid colour.']);return $v; }
+function safe_image(?string $path): string { if(in_array($path,['assets/branding/HIFIVE_PrimaryLogo.svg','assets/branding/HIFIVE_BrandLogo.svg','assets/branding/HIFIVE_Favicon.svg','assets/branding/HIFIVE_PrimaryLogoWhite.svg'],true))return $path; if($path&&preg_match('~^(assets/[a-zA-Z0-9_.-]+\.(svg|jpg|jpeg|png|webp)|uploads/[a-f0-9]+\.(jpg|png|webp))$~D',$path)) return $path; return 'assets/product-sage.svg'; }
 function upload(string $field,string $existing='',bool $required=false): string {
  $f=$_FILES[$field]??null;
- if(!$f||$f['error']===UPLOAD_ERR_NO_FILE){if($required&&!$existing)throw new RuntimeException('Please upload an image.');return $existing;}
- if($f['error']!==UPLOAD_ERR_OK)throw new RuntimeException('Image upload failed. Check PHP upload limits.');
- if($f['size']>5*1024*1024)throw new RuntimeException('Images must be 5 MB or smaller.');
+ if(!$f||$f['error']===UPLOAD_ERR_NO_FILE){if($required&&!$existing)throw new FormValidationException('Please upload an image.',[$field=>'Please upload an image.']);return $existing;}
+ if($f['error']!==UPLOAD_ERR_OK)throw new FormValidationException('Image upload failed. Check PHP upload limits.',[$field=>'Image upload failed. Check PHP upload limits.']);
+ if($f['size']>5*1024*1024)throw new FormValidationException('Images must be 5 MB or smaller.',[$field=>'Images must be 5 MB or smaller.']);
  $mime=(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);$types=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
  $dimensions=@getimagesize($f['tmp_name']);
- if(!isset($types[$mime])||!$dimensions||$dimensions[0]>10000||$dimensions[1]>10000)throw new RuntimeException('Upload a valid JPG, PNG or WebP image up to 10000 pixels per side.');
+ if(!isset($types[$mime])||!$dimensions||$dimensions[0]>10000||$dimensions[1]>10000)throw new FormValidationException('Upload a valid JPG, PNG or WebP image up to 10000 pixels per side.',[$field=>'Upload a valid JPG, PNG or WebP image up to 10000 pixels per side.']);
  $path='uploads/'.bin2hex(random_bytes(16)).'.'.$types[$mime];
- if(!move_uploaded_file($f['tmp_name'],ROOT.'/'.$path))throw new RuntimeException('Cannot save image. Check uploads folder permissions.');return $path;
+ if(!move_uploaded_file($f['tmp_name'],ROOT.'/'.$path))throw new FormValidationException('Cannot save image. Check uploads folder permissions.',[$field=>'Cannot save image. Check uploads folder permissions.']);return $path;
 }
 function cart_rows(int $uid,bool $lock=false): array { return all('SELECT c.id,c.quantity,c.is_selected,v.id variant_id,v.stock,v.color,v.size,v.image,p.id product_id,p.name,p.price,(p.active AND v.active) active,cat.name category,cat.department FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id JOIN categories cat ON cat.id=p.category_id WHERE c.user_id=? ORDER BY v.id'.($lock?' FOR UPDATE':''),[$uid]); }
 function cart_subtotal(array $rows): int { $sum=0;foreach($rows as $r)$sum+=to_cents((string)$r['price'])*(int)$r['quantity'];return $sum; }
 function cancel_order(int $id,int $uid,bool $admin=false): void {
+ $stripeOrder=one('SELECT * FROM orders WHERE id=?',[$id]);
+ if(($stripeOrder['payment_provider']??'')==='stripe')throw new RuntimeException('Stripe test orders must use the unpaid checkout cancellation flow. Paid test orders require a separate refund process.');
  db()->beginTransaction();try{
  $o=one('SELECT * FROM orders WHERE id=? FOR UPDATE',[$id]);
  if(!$o||(!$admin&&(int)$o['user_id']!==$uid))throw new RuntimeException('Order not found.');
@@ -47,19 +49,45 @@ function cancel_order(int $id,int $uid,bool $admin=false): void {
  query("UPDATE orders SET status='Cancelled',last_status_updated_by_admin_id=CASE WHEN ?=1 THEN ? ELSE last_status_updated_by_admin_id END WHERE id=?",[$admin?1:0,$uid,$id]);record_status($id,$uid,$o['status'],'Cancelled');db()->commit();
  }catch(Throwable $ex){if(db()->inTransaction())db()->rollBack();throw $ex;}
 }
+function wishlist_product_ids(): array {
+ static $byUser=[];$uid=(int)($GLOBALS['currentUser']['id']??0);
+ if(!$uid)return [];
+ if(!isset($byUser[$uid]))$byUser[$uid]=array_fill_keys(array_map('intval',array_column(all('SELECT product_id FROM wishlist WHERE user_id=?',[$uid]),'product_id')),true);
+ return $byUser[$uid];
+}
 function product_card(array $p): void {
+ $saved=(bool)($p['is_saved']??isset(wishlist_product_ids()[(int)$p['id']]));
  $variants=all('SELECT color,hex,MIN(image) image,SUM(stock) stock FROM variants WHERE product_id=? AND active=1 GROUP BY color,hex ORDER BY MIN(id)',[$p['id']]);
  $first=$variants[0]??['image'=>'assets/product-sage.svg']; ?>
- <article class="product-card"><div class="product-photo"><a href="<?=e(url('product',['id'=>$p['id']]))?>"><img loading="lazy" src="<?=e(safe_image($first['image']))?>" alt="<?=e($p['name'])?>"></a><form method="post"><?=token()?><input type="hidden" name="action" value="wishlist"><input type="hidden" name="id" value="<?=e($p['id'])?>"><button class="heart" aria-label="Toggle wishlist for <?=e($p['name'])?>"><?=icon('heart')?></button></form><?php if($p['featured']):?><span class="photo-label">THE FORME EDIT</span><?php endif;?></div>
- <div class="card-meta"><small><?=e($p['department']??'FORME')?></small><span><?=money($p['price'])?></span></div><a class="product-name" href="<?=e(url('product',['id'=>$p['id']]))?>"><?=e($p['name'])?></a><div class="swatches"><?php foreach($variants as $i=>$v):?><button type="button" class="swatch <?=$i===0?'selected':''?>" style="--swatch:<?=e($v['hex'])?>" data-card-image="<?=e(safe_image($v['image']))?>" aria-label="Show <?=e($v['color'])?>" title="<?=e($v['color'])?>"></button><?php endforeach;?></div></article>
+ <article class="product-card" data-product-id="<?=e($p['id'])?>"><div class="product-photo"><a href="<?=e(url('product',['id'=>$p['id']]))?>"><img loading="lazy" src="<?=e(safe_image($first['image']))?>" alt="<?=e($p['name'])?>"></a><form method="post"><?=token()?><input type="hidden" name="action" value="wishlist"><input type="hidden" name="id" value="<?=e($p['id'])?>"><button class="heart <?=$saved?'is-saved':''?>" data-wishlist-name="<?=e($p['name'])?>" aria-pressed="<?=$saved?'true':'false'?>" aria-label="<?=e(($saved?'Remove ':'Save ').$p['name'].($saved?' from wishlist':' to wishlist'))?>"><?=icon('heart')?></button></form><?php if($p['featured']):?><span class="photo-label">THE HIFIVE EDIT</span><?php endif;?></div>
+ <div class="card-meta"><small><?=e($p['department']??'HIFIVE')?></small><span><?=money($p['price'])?></span></div><a class="product-name" href="<?=e(url('product',['id'=>$p['id']]))?>"><?=e($p['name'])?></a><div class="swatches"><?php foreach($variants as $i=>$v):?><button type="button" class="swatch <?=$i===0?'selected':''?>" style="--swatch:<?=e($v['hex'])?>" data-card-image="<?=e(safe_image($v['image']))?>" aria-label="Show <?=e($v['color'])?>" title="<?=e($v['color'])?>"></button><?php endforeach;?></div></article>
 <?php }
 
-function setting(string $key,string $default=''): string { $r=one('SELECT setting_value FROM settings WHERE setting_key=?',[$key]);return $r?$r['setting_value']:$default; }
+function setting(string $key,string $default=''): string {
+ $r=one('SELECT setting_value FROM settings WHERE setting_key=?',[$key]);
+ $value=$r?(string)$r['setting_value']:$default;
+ // Present an existing legacy brand setting under the new name without rewriting store data.
+ return $key==='brand_name'&&strcasecmp(trim($value),'FORME')===0?'HIFIVE':$value;
+}
 
 function icon(string $name): string {
- $paths=['search'=>'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>','heart'=>'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>','bag'=>'<path d="M5 7h14l1 14H4L5 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'];
+ $paths=['account'=>'<circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-1.5a7.5 7.5 0 0 1 15 0V21"/>','search'=>'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>','heart'=>'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>','bag'=>'<path d="M5 7h14l1 14H4L5 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'];
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.($paths[$name]??'').'</svg>';
 }
 
 require_once __DIR__ . '/catalog-banners.php';
 require_once __DIR__ . '/feature-services.php';
+
+
+// Fixed, reviewed brand assets; arbitrary uploaded SVG remains disallowed.
+function brand_asset(string $kind='primary'): string {
+ $files=['primary'=>'HIFIVE_PrimaryLogo.svg','brand'=>'HIFIVE_BrandLogo.svg','favicon'=>'HIFIVE_Favicon.svg','primary_white'=>'HIFIVE_PrimaryLogoWhite.svg'];
+ $path='assets/branding/'.($files[$kind]??$files['primary']);
+ return $path.'?v='.filemtime(ROOT.'/'.$path);
+}
+
+require_once __DIR__.'/home-content.php';
+
+require_once __DIR__.'/stripe-service.php';
+
+require_once __DIR__.'/cart-service.php';
