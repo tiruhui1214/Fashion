@@ -872,3 +872,71 @@
 - 部分导航与保存成功后先完成 drawer 退出动画再更新视图；验证失败保留原表单和选图，drawer 保持打开。此轮分页先覆盖 Products 和 Variants，其余模块列表仍沿用现有查询。
 - 回顶改为一个真正的圆形悬浮按钮，不再在 footer 放文字入口；滚动约 600px（小屏按高度调整）后在右下出现，回顶后收起。默认避开 Style assistant，上移到入口上方；桌面聊天展开时可移到面板旁，手机聊天展开时暂隐藏。聊天拖动/缩放后重新计算位置。
 - 回顶显示/隐藏用淡入淡出与小幅位移，滚动平滑；减少动态效果设置关闭相关动画。不改付款、聊天历史或数据库结构。
+
+
+### 产品独立编辑页与补货弹窗（2026-12-01）
+- Add/Edit product 改为后台独立编辑视图，列表保留搜索与分页；主栏放基本资料、已有 Variant 图片及推荐标签，辅助栏放分类、价格和发布设置。手机单列，底部保存/取消随滚动保持可用。
+- Variant 继续使用右侧 Drawer；图片仍按 Variant 保存，新增产品后继续进入款式/图片/库存设置。
+- Add Stock 改为居中小弹窗，显示当前库存、输入数量及预计新库存；打开淡入+轻缩放，取消/Escape/遮罩及保存成功后淡出退出。补货校验、请求去重及失败保留原表单沿用原逻辑。
+- 后台页面切换保留原 sidebar，表单验证失败不离开编辑视图；不修改数据库结构或付款流程。
+
+
+## 2026-12-01｜精简用户 README
+
+- 重写 README 为用户使用和必要安装设置指南，移除重复 UI 历史、内部实现细节及过时说明。
+- 保留数据库、AI、Stripe、部署、升级与故障排查的必要步骤；补齐 payment.local.php，并按实际 workflow 明确 main 分支自动部署。
+- 本轮仅修改 README.md 与 CHANGELOG.md，不修改代码、数据库或私人配置。
+- 验证：核对配置模板、安装器、迁移文件和 workflow；检查本地文件链接与 Markdown 代码块。
+
+
+### Dashboard overview and visualisation（2026-12-01）
+- Overview uses four summary cards, a sales trend chart, current fulfilment tasks, the latest five orders and the five lowest-stock variants. Existing HIFIVE fonts, palette, navigation and administrative editors are retained.
+- Sales periods: last 7 days, last 30 days (default), year to date. Sales include Paid / Simulated paid test orders, excluding Cancelled, Expired and PaymentFailed. Payment date is used where available, with order date as a legacy fallback. Totals include the stored order total, including shipping/discount effects; this is not profit. No expenses, visitor counts, growth percentages or targets are fabricated.
+- Sales chart uses server-aggregated records and fills missing dates with zero. Hover/focus/click and a touch-accessible range control explore individual dates; arrow keys and a collapsible data table provide alternatives. Empty periods show an honest no-data state.
+- Current workload and stock alerts are current totals, independent of the sales period. Customers shows total customer accounts plus registrations during the selected period. Status and restock links open existing management pages.
+- Charts and cards use restrained entry motion, with reduced-motion support. Date range changes work with partial admin navigation and do not require external chart libraries or image downloads. Dashboard does not alter database records or payment processing.
+
+
+### Reduced motion、危险操作与分页（2026-12-01）
+- 检查 CSS、Hero/New In 自动轮播、滚动、光标、Drawer、弹窗、聊天等待和 Dashboard 动效。CSS 已有 reduced-motion 规则，主要 JavaScript 动画在创建前检查偏好；补充运行时切换为 reduce 时完成当前 Web Animations，避免动画继续播放。功能和反馈文字仍保留。
+- 删除记录、移除项目、取消订单/未付款 checkout、恢复默认等危险操作使用深红色；确认弹窗的安全返回与危险确认分开，后台操作列及付款操作区增加分隔。普通取消编辑/关闭窗口保持中性；停用顾客仅在确认停用时采用危险确认颜色。
+- 顾客 Catalogue 每页 12 件；后台 Products、Variants、Customers、Orders、Reviews、Promotions、Categories、Homepage banners 每页 20 条。使用 COUNT 和 LIMIT/OFFSET，底部显示页码、当前页、上一页/下一页及范围。首页/推荐/搜索建议仍是有意限制数量的预览，不增加无意义分页。
+- 分页保留对应筛选/排序；更改 catalogue 排序或提交新筛选回第一页。非法/超范围页码安全修正；删除最后一页的记录后重新计算页数。后台常见写入返回保留分页/查询上下文。
+- 测试使用隔离数据；不会通过这些界面测试删除真实顾客、商品或订单。没有新增数据库结构、外部依赖或真实付款。
+
+
+### Navigation, authentication return and shopping state（2026-12-01）
+- Normal customer sign-in still goes home; a sign-in required by a protected screen or shopping action returns to its validated internal destination. Registration/login switching preserves the customer return target. Admin authentication uses an administrator-validated target. External URLs, setup/API/auth loops and customer returns into admin screens are rejected.
+- Product details and New In keep variant/colour/size/quantity (and product photograph where applicable) in per-tab sessionStorage for 30 minutes. Restored selections are checked against currently rendered stock and quantities are bounded; changed availability produces a review notice. Login never automatically repeats wishlist/cart/order/payment writes.
+- Native browser page history is retained. Frontend history entries remember scroll position; admin pushState/popstate behaviour is kept. Catalogue product links include the originating filters/page, enabling Back to results as well as browser Back. Applied filters/sorts/pagination remain encoded in URLs.
+- Logout clears this non-sensitive shopping UI state; cached pages from an older login state reload before being reused. Passwords, files, payment data and personal/address form drafts are not stored by this feature. Existing cart records and chat history stay server-side.
+- Checkout remembers the selected saved-address ID and only restores an option rendered for the current account; new address text is not cached. Cart/payment/admin session-expiry links preserve the current screen as a return destination. Chat session-expiry feedback includes a sign-in link with the same return context. Missing/unavailable records still use existing ownership/stock checks. Full reloads or a new login can require selecting upload files again; no browser history mechanism bypasses server validation.
+
+- Additional navigation checks: review sign-in returns to the product review anchor; admin order/detail, category/banner editing and customer-address returns retain their source list context.
+
+- Login/register modes share a temporary history position; successful authentication replaces that gate, so Back does not reopen a completed login. Normal page links retain native history. Authentication uses one CSRF-checked request with no automatic retries; normal non-JS redirects remain available. Protected return destinations offer a public Continue browsing exit rather than redirecting guests in a loop.
+
+## 2026-12-01 — Admin workspace and image entry points
+
+- Grouped homepage/category banners/brand settings under Website content; renamed the stock entry Inventory.
+- Linked product details to the same product's colours, images and stock, with consistent contextual navigation.
+- Standardised admin cards, filters, form columns, upload fields and action spacing across desktop and mobile.
+- Added local replacement-image previews that work after partial navigation; retained validation, stock handling, existing image data and reduced-motion behaviour.
+
+## 2026-12-01 — Inline admin editors
+
+- Replaced generic Add/Edit side drawers with adjacent list/editor columns; stacked editor first on narrow screens.
+- Kept the dedicated product editor; placed variant, gallery and stock controls together.
+- Removed generated floating Add buttons and aligned save controls within their forms.
+
+## 2026-12-01 — Admin account menu and sidebar motion
+
+- Replaced duplicate logout/view-store entries with a compact account dropdown.
+- Kept logout confirmation, keyboard access, Escape and outside-click dismissal.
+- Preserved multiple expanded sidebar groups during navigation; automatic expansion and manual collapse share smooth height motion and respect reduced motion.
+
+## 2026-12-01 — Filter toolbar alignment
+
+- Standardised top-level admin search/select toolbars, input widths and Search/Clear heights across pages.
+- Aligned Add product with the desktop filter controls; used a deliberate stacked mobile layout.
+- Preserved automatic product/banner selectors and inline list editors.

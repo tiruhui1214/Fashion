@@ -7,7 +7,8 @@ $selected=null;$colors=[];foreach($variants as $variant){$colors[$variant['color
 $color=$selected['color']??'';$sizeLabels=array_values(array_unique(array_column($variants,'size')));
 $productRating=review_summary((int)$p['id']);$saved=isset(wishlist_product_ids()[(int)$p['id']]);
 ?>
-<div class="container product-breadcrumb"><a href="<?=e(url('catalog'))?>">Shop all</a> / <a href="<?=e(url('catalog',['department'=>$p['department']]))?>"><?=e($p['department'])?></a> / <?=e($p['name'])?></div>
+<?php $catalogReturn=navigation_target($_GET['from']??null);if($catalogReturn){parse_str(parse_url($catalogReturn,PHP_URL_QUERY)??'',$catalogReturnQuery);if(($catalogReturnQuery['page']??'')!=='catalog')$catalogReturn=null;}?>
+<div class="container product-breadcrumb"><a href="<?=e($catalogReturn??url('catalog'))?>"><?=$catalogReturn?'Back to results':'Shop all'?></a> / <a href="<?=e(url('catalog',['department'=>$p['department']]))?>"><?=e($p['department'])?></a> / <?=e($p['name'])?></div>
 <section class="container product-detail product-editorial" data-product>
  <div class="product-gallery"><div class="product-stage"><img src="<?=e(safe_image($selected['image']??'assets/product-sage.svg'))?>" alt="<?=e($p['name'].($color?' — '.$color:''))?>" data-main-product-image fetchpriority="high"></div>
  <div class="product-thumbnails" aria-label="Product photographs">

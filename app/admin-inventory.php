@@ -15,7 +15,9 @@ $productId = (int)($restocking['product_id'] ?? $requestedProductId ?? $editing[
 $variantPaging=admin_page_window((int)(one('SELECT COUNT(*) n FROM variants WHERE product_id=?',[$productId])['n']??0),$_GET['list_page']??1);
 $inventoryUrl = url('admin', ['section' => 'inventory', 'product_id' => $productId]);
 ?>
-<p class="admin-description">Each row is one colour + size combination. Upload a photo for that colour. Add extra model/detail photos below using exactly the same colour name.</p>
+<?php $workspaceProduct=$productId?one('SELECT id,name FROM products WHERE id=?',[$productId]):null;
+if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
+<p class="admin-description">Manage each colour / size combination here. Main photos belong to variants; additional model and detail photos belong to the product gallery. Homepage and category banners are managed under Website content.</p>
 <form method="get" class="inline-form" data-auto-filter>
     <input type="hidden" name="page" value="admin">
     <input type="hidden" name="section" value="inventory">
@@ -31,8 +33,8 @@ $inventoryUrl = url('admin', ['section' => 'inventory', 'product_id' => $product
     }
     $quantity = $sameAttempt && is_string($old['quantity'] ?? null) ? $old['quantity'] : '';
 ?>
-    <section class="admin-card">
-        <h2>Restock</h2>
+    <section class="admin-card" data-restock-card>
+        <h2>Add Stock</h2>
         <p><strong><?=e($restocking['product_name'])?></strong> · <?=e($restocking['color'] . ' / ' . $restocking['size'])?></p>
         <p>Current stock: <strong><?=(int)$restocking['stock']?></strong></p>
         <form method="post" class="inline-form" id="inventory-restock">
@@ -40,10 +42,11 @@ $inventoryUrl = url('admin', ['section' => 'inventory', 'product_id' => $product
             <input type="hidden" name="restock_request_id" value="<?=e($requestId)?>">
             <label>Quantity to Add
                 <input type="number" name="quantity" min="1" max="<?=INVENTORY_STOCK_LIMIT?>" step="1"
-                    value="<?=e($quantity)?>" aria-describedby="restock-limit" required>
+                    value="<?=e($quantity)?>" data-restock-current="<?=(int)$restocking['stock']?>" aria-describedby="restock-limit restock-preview" required>
             </label>
+        <p id="restock-preview" aria-live="polite">Enter a quantity to preview the new stock.</p>
             <button type="submit" class="btn">Add Stock</button>
-            <a href="<?=e($inventoryUrl)?>">Cancel</a>
+            <a class="text-link" href="<?=e($inventoryUrl)?>">Cancel</a>
         </form>
         <p id="restock-limit">Maximum total stock: <?=number_format(INVENTORY_STOCK_LIMIT)?>.</p>
     </section>
@@ -80,7 +83,7 @@ $inventoryUrl = url('admin', ['section' => 'inventory', 'product_id' => $product
         <p>Use a consistent colour name and swatch for all sizes of the same colour. Photos are separate from homepage banners.</p>
     </div></details>
     <section class="admin-card">
-        <h2>Colour / size inventory</h2>
+        <h2>Sizes & stock</h2>
         <div class="table-wrap">
             <table>
                 <thead><tr><th>Photo</th><th>Variant / SKU</th><th>Stock</th><th>Actions</th></tr></thead>
@@ -107,7 +110,7 @@ $inventoryUrl = url('admin', ['section' => 'inventory', 'product_id' => $product
             </table>
         </div>
         <?php admin_page_links($variantPaging);?>
-        <details class="admin-gallery-editor" <?=($old['action']??'')==='admin_gallery_add'?'open':''?>><summary>Add model / detail photos</summary><div class="admin-editor-content">
+        <details class="admin-gallery-editor" <?=($old['action']??'')==='admin_gallery_add'?'open':''?>><summary>Product gallery · model / detail photos</summary><div class="admin-editor-content">
         <div class="gallery-admin">
             <?php foreach (all('SELECT * FROM product_images WHERE product_id=?', [$productId]) as $image): ?>
                 <article>

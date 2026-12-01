@@ -151,12 +151,16 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <script src="assets/validation.js?v=<?= filemtime(__DIR__ . '/assets/validation.js') ?>" defer></script>
     <link rel="stylesheet" href="assets/responsive.css?v=<?= filemtime(__DIR__ . '/assets/responsive.css') ?>">
     <script src="assets/responsive.js?v=<?= filemtime(__DIR__ . '/assets/responsive.js') ?>" defer></script>
-    <?php if ($page === 'admin'): ?><script src="assets/admin-editors.js?v=<?= filemtime(__DIR__ . '/assets/admin-editors.js') ?>" defer></script><script src="assets/admin-navigation.js?v=<?= filemtime(__DIR__ . '/assets/admin-navigation.js') ?>" defer></script><?php endif; ?>
+    <?php if ($page === 'admin'): ?><link rel="stylesheet" href="assets/dashboard.css?v=<?= filemtime(__DIR__ . '/assets/dashboard.css') ?>"><script src="assets/dashboard.js?v=<?= filemtime(__DIR__ . '/assets/dashboard.js') ?>" defer></script><script src="assets/admin-editors.js?v=<?= filemtime(__DIR__ . '/assets/admin-editors.js') ?>" defer></script><script src="assets/admin-navigation.js?v=<?= filemtime(__DIR__ . '/assets/admin-navigation.js') ?>" defer></script><?php endif; ?>
     <link rel="stylesheet" href="assets/interactions.css?v=<?= filemtime(__DIR__ . '/assets/interactions.css') ?>">
     <?php if ($page !== 'admin'): ?><link rel="stylesheet" href="assets/contact-layout.css?v=<?= filemtime(__DIR__ . '/assets/contact-layout.css') ?>"><script src="assets/contact-layout.js?v=<?= filemtime(__DIR__ . '/assets/contact-layout.js') ?>" defer></script><?php endif; ?>
+    <link rel="stylesheet" href="assets/safety.css?v=<?= filemtime(__DIR__ . '/assets/safety.css') ?>">
+    <?php if ($page === 'admin'): ?><link rel="stylesheet" href="assets/admin-workspace.css?v=<?=filemtime(__DIR__.'/assets/admin-workspace.css')?>"><script src="assets/admin-workspace.js?v=<?=filemtime(__DIR__.'/assets/admin-workspace.js')?>" defer></script><?php endif; ?>
+    <script src="assets/ui-safety.js?v=<?= filemtime(__DIR__ . '/assets/ui-safety.js') ?>" defer></script>
+    <script src="assets/navigation-state.js?v=<?= filemtime(__DIR__ . '/assets/navigation-state.js') ?>" defer></script>
 </head>
 
-<body id="top" class="page-<?= e($page) ?>">
+<body id="top" class="page-<?= e($page) ?>" data-navigation-session="<?=e($currentUser?($_SESSION['navigation_epoch']??=bin2hex(random_bytes(12))):'guest')?>">
     <a class="skip-link" href="#main">Skip to content</a>
     <?php if ($page !== 'admin'): ?>
         <?php if ($page === 'home'): ?>

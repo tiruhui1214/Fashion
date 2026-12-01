@@ -1,0 +1,39 @@
+<?php
+$editId=max(0,(int)scalar_value($_GET,'edit','0'));
+$editing=$editId?one('SELECT * FROM products WHERE id=?',[$editId]):null;
+$showEditor=isset($_GET['add'])||$editId||($old['action']??'')==='admin_product_save';
+$returnParams=['section'=>'products','search'=>scalar_value($_GET,'search'),'list_page'=>max(1,(int)scalar_value($_GET,'list_page','1'))];
+$returnUrl=url('admin',$returnParams);
+if($editId&&!$editing):?><section class="admin-card"><h2>Product not found.</h2><a class="text-link" href="<?=e($returnUrl)?>">Back to products</a></section><?php return;endif;
+if($showEditor):
+$cats=[];foreach(all('SELECT * FROM categories ORDER BY department,name') as $c)$cats[$c['id']]=$c['department'].' / '.$c['name'];
+?>
+<section class="admin-product-page">
+ <?php if($editing)admin_product_navigation($editing,'details',$returnParams);?>
+ <header class="admin-product-page-heading"><?php if(!$editing):?><a class="text-link" href="<?=e($returnUrl)?>">← Back to products</a><?php endif;?><h2><?=$editing?'Edit product':'Add product'?></h2></header>
+ <form method="post" id="admin-product-form">
+  <?php admin_hidden('admin_product_save','products',(int)($editing['id']??0));?>
+  <div class="admin-product-page-grid">
+   <div class="admin-product-main">
+    <section class="admin-card"><h3>Product details</h3><?php afield('name','Product name',$editing['name']??'');afield('description','Description',$editing['description']??'','textarea');afield('material','Materials & care',$editing['material']??'');?></section>
+    <section class="admin-card"><h3>Images & variants</h3>
+     <?php if($editing):$photos=all('SELECT DISTINCT image,color FROM variants WHERE product_id=? ORDER BY color LIMIT 12',[$editId]);?>
+      <div class="admin-product-photos"><?php foreach($photos as $photo):?><figure><img src="<?=e(safe_image($photo['image']))?>" alt="<?=e($photo['color'])?>"><figcaption><?=e($photo['color'])?></figcaption></figure><?php endforeach;?></div>
+      <?php if(!$photos):?><p>No variant images yet.</p><?php endif;?><a class="text-link" href="<?=e(url('admin',['section'=>'inventory','product_id'=>$editId]))?>">Edit colours, images & stock →</a>
+     <?php else:?><p>Save the product to add its first colour, size, image and stock. Each variant keeps its own image.</p><?php endif;?>
+    </section>
+    <section class="admin-card"><h3>Recommendation tags</h3><div class="admin-product-fields"><?php afield('style','Style tags',$editing['style']??'','text',false);afield('occasion','Occasion tags',$editing['occasion']??'','text',false);?></div></section>
+   </div>
+   <aside class="admin-product-options"><section class="admin-card"><h3>Organisation & price</h3><?php aselect('category_id','Category',$cats,$editing['category_id']??'');afield('price','Price · RM',$editing['price']??'');?></section><section class="admin-card"><h3>Visibility</h3><?php acheck('active','Publish product',(bool)($editing['active']??true));acheck('featured','Show in homepage featured edit',(bool)($editing['featured']??false));?></section></aside>
+  </div>
+  <footer class="admin-product-save"><a class="btn btn-outline" href="<?=e($returnUrl)?>">Cancel</a><button class="btn"><?=$editing?'Save product':'Save & add images / variants'?></button></footer>
+ </form>
+</section>
+<?php return;endif;
+$productSearch='%'.scalar_value($_GET,'search').'%';$productPaging=admin_page_window((int)(one('SELECT COUNT(*) n FROM products WHERE name LIKE ?',[$productSearch])['n']??0),$_GET['list_page']??1);
+feature_search_form('products','Product name');
+?>
+<div class="admin-editor-launch"><a class="btn" href="<?=e(url('admin',array_merge($returnParams,['add'=>1])))?>">Add product</a></div>
+<section class="admin-card"><h2>Collection</h2><div class="table-wrap"><table class="admin-product-table"><thead><tr><th>Product</th><th>Price</th><th>Visibility</th><th>Actions</th></tr></thead><tbody>
+<?php foreach(all('SELECT p.*,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.name LIKE ? ORDER BY p.id DESC LIMIT '.$productPaging['size'].' OFFSET '.$productPaging['offset'],[$productSearch]) as $p):?><tr><td><?=e($p['name'])?><small><?=e($p['department'])?></small></td><td><?=money($p['price'])?></td><td><?=$p['active']?'Published':'Hidden'?><?=$p['featured']?' · Featured':''?></td><td><a href="<?=e(url('admin',array_merge($returnParams,['edit'=>$p['id']])))?>">Edit</a><a href="<?=e(url('admin',['section'=>'inventory','product_id'=>$p['id']]))?>">Colours, images & stock</a><?php delete_form('admin_product_delete','products',(int)$p['id']);?></td></tr><?php endforeach;?>
+</tbody></table></div><?php admin_page_links($productPaging);?></section>

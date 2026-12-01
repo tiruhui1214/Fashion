@@ -8,5 +8,5 @@ if(in_array($action,['admin_address_save','admin_address_delete'],true)){
     $customerId=(int)$customerValue;$addressId=integer_input('id',$action==='admin_address_delete'?1:0,PHP_INT_MAX);
     if($action==='admin_address_save'){admin_customer_address_save($customerId,$addressId,$_POST);flash('Customer address saved.');}
     else{admin_customer_address_delete($customerId,$addressId);flash('Customer address removed.');}
-    go('admin',['section'=>'customers','edit'=>$customerId]);
+    go('admin',admin_list_return('customers',['edit'=>$customerId]));
 }

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/admin-pagination.php';
 $section=(string)($_POST['section']??'dashboard');$id=(int)($_POST['id']??0);
 require __DIR__.'/admin-feature-actions.php';
 if($action==='admin_home_content_save'){require __DIR__.'/admin-home-content-actions.php';return;}
@@ -57,4 +58,4 @@ elseif($action==='admin_order_delete'){
 }elseif($action==='admin_customer_delete'){
  if(one('SELECT id FROM orders WHERE user_id=?',[$id]))throw new RuntimeException('Customers with orders cannot be deleted.');query("DELETE FROM users WHERE id=? AND role='customer'",[$id]);$section='customers';
 }else throw new RuntimeException('Unknown administrator action.');
-flash('Changes saved.');go('admin',['section'=>$section]);
+flash('Changes saved.');go('admin',admin_list_return($section));

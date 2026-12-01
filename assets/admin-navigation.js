@@ -47,6 +47,10 @@
     window.hifiveResponsive.setAdminSection(section || 'dashboard');
     window.hifiveInitBannerPreview?.(content);
     window.hifiveAdminEditors?.init(content);
+    window.hifiveDashboard?.init(content);
+    window.hifiveAdminWorkspace?.init(content);
+    const incomingContent=doc.querySelector('.admin-content');
+    if(incomingContent)content.dataset.adminSection=incomingContent.dataset.adminSection || section;
     const csrf = doc.querySelector('input[name="csrf"]')?.value;
     if (csrf) document.querySelectorAll('input[name="csrf"]').forEach(input => { input.value = csrf; });
     const source = doc.querySelector('[data-validation-errors]');
@@ -84,7 +88,7 @@
         headers: { Accept: 'text/html', 'X-HIFIVE-Partial': 'admin' } });
       const finalURL = adminURL(response.url);
       // Authentication redirects and intentional exits retain their normal navigation.
-      if (!finalURL) { location.assign(response.url); return; }
+      if (!finalURL) { const next=new URL(response.url);if(['login','adminlogin'].includes(next.searchParams.get('page'))&&window.hifiveNavigation)window.hifiveNavigation.signIn(response.url);else location.assign(response.url); return; }
       if (!response.ok) throw new Error('server');
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       const incoming = doc.querySelector('.admin-content'), title = doc.querySelector('.admin-top h1');
@@ -101,14 +105,19 @@
             window.hifiveValidation.show(form, data.errors);
           } catch (_) {}
         }
+        const errorNotice = doc.querySelector('.notice.error');
+        if(errorNotice){
+          const copy=errorNotice.cloneNode(true);copy.querySelectorAll('button').forEach(node=>node.remove());
+          const message=document.createElement('p');message.className='field-error';message.dataset.adminFormError='';message.setAttribute('role','alert');message.textContent=copy.textContent.trim();form.prepend(message);
+        }
         status.textContent = 'Please correct the marked fields. Your inputs and selected files are kept.';
         return;
       }
-      const changedAssets = ['app.js','motion.js','responsive.js','validation.js','admin-editors.js','admin-navigation.js'].some(name => {
+      const changedAssets = ['app.js','motion.js','responsive.js','validation.js','admin-editors.js','dashboard.js','ui-safety.js','navigation-state.js','admin-navigation.js','admin-workspace.js'].some(name => {
         const selector = `script[src^="assets/${name}?"]`;
         return doc.querySelector(selector)?.getAttribute('src') !== document.querySelector(selector)?.getAttribute('src');
       });
-      const changedStyles = ['style.css','motion.css','responsive.css','interactions.css','validation.css'].some(name => {
+      const changedStyles = ['style.css','motion.css','responsive.css','interactions.css','validation.css','dashboard.css','safety.css','admin-workspace.css'].some(name => {
         const selector = `link[rel="stylesheet"][href^="assets/${name}?"]`;
         return doc.querySelector(selector)?.getAttribute('href') !== document.querySelector(selector)?.getAttribute('href');
       });
@@ -124,7 +133,7 @@
       incoming.querySelectorAll('script').forEach(script => script.remove());
       content.replaceChildren(...[...incoming.childNodes].map(node => document.importNode(node, true)));
       heading.textContent = title.textContent; document.title = doc.title;
-      const user = main.querySelector('.admin-top-actions>span'), nextUser = doc.querySelector('.admin-top-actions>span');
+      const user = main.querySelector('[data-admin-name]'), nextUser = doc.querySelector('[data-admin-name]');
       if (user && nextUser) user.textContent = nextUser.textContent;
       if (!queuedPop) {
         if (mode === 'push' && finalURL.href !== location.href) {
@@ -134,7 +143,7 @@
       syncNotices(doc);
       const hasErrors = enhance(doc, finalURL);
       if (!hasErrors) {
-        if (!write) { window.scrollTo(0, restoreScroll ?? 0); heading.focus({ preventScroll: true }); }
+        if (!write) { window.scrollTo(0, restoreScroll ?? 0); if(!content.querySelector('dialog[open]'))heading.focus({ preventScroll: true }); }
         else content.focus({ preventScroll: true });
       }
       status.textContent = title.textContent.trim() + ' loaded.';

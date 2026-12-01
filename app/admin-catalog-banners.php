@@ -9,7 +9,7 @@ $previewParams = [];
 if ($banner['department']) $previewParams['department'] = $banner['department'];
 if ($banner['category_id']) $previewParams['category'] = $banner['category_id'];
 ?>
-<p class="admin-description">These short landscape banners appear above product filters. They are display-only: no shopping button and no destination link. Homepage department-card images remain separate.</p>
+<p class="admin-description">Category banners appear above the product list, separately from product photos and homepage cards. Choose the page below to preview and replace its banner.</p>
 <form method="get" class="inline-form" data-auto-filter>
     <input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="catalog">
     <?php aselect('target', 'Choose a department or category page', $options, $scope); ?>

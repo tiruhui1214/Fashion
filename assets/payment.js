@@ -9,7 +9,7 @@
     try {
       const response = await fetch(root.dataset.statusUrl, {credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});
       const data = await response.json();
-      if (response.status === 401 && data.login_url) { location.assign(data.login_url); return; }
+      if (response.status === 401 && data.login_url) { if(window.hifiveNavigation)window.hifiveNavigation.signIn(data.login_url);else location.assign(data.login_url); return; }
       if (!response.ok || !data.ok) throw new Error('unavailable');
       if (data.status !== 'PendingPayment') { location.replace(data.next_url); return; }
       status.textContent = 'Waiting for Stripe confirmation. You can refresh the payment status manually.';

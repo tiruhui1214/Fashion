@@ -1,10 +1,10 @@
-<?php $isAdminLogin=$page==='adminlogin';$isRegister=$page==='register'; ?>
+<?php $isAdminLogin=$page==='adminlogin';$isRegister=$page==='register';$authReturn=navigation_target($_GET['return_to']??null,$isAdminLogin?'admin':'customer');$authParams=$authReturn?['return_to'=>$authReturn]:[];$authBrowse=$authReturn;if($authBrowse){parse_str(parse_url($authBrowse,PHP_URL_QUERY)??'',$authBrowseQuery);if(!in_array($authBrowseQuery['page']??'', ['home','catalog','product','newin','search','about','help'],true))$authBrowse=null;} ?>
 <section class="auth-layout auth-editorial">
  <div class="auth-art"><img src="assets/hero-sage.svg" alt="HIFIVE everyday collection illustration"><div><h2>Make room<br>for what matters.</h2></div></div>
  <div class="auth-panel"><div class="auth-form-wrap">
   <h1><?=$isAdminLogin?'Admin sign in.':($isRegister?'Make yourself at home.':'Welcome back.')?></h1>
   <!-- Future Google sign-in belongs here, once the real OAuth flow is configured. -->
-  <form method="post" class="form-grid auth-form"><?=token()?><input type="hidden" name="action" value="<?=$isRegister?'register':'login'?>">
+  <form method="post" class="form-grid auth-form"><?=token()?><input type="hidden" name="action" value="<?=$isRegister?'register':'login'?>"><?php if($authReturn):?><input type="hidden" name="return_to" value="<?=e($authReturn)?>"><?php endif;?>
    <?php if(!$isRegister):?><input type="hidden" name="login_role" value="<?=$isAdminLogin?'admin':'customer'?>"><?php endif;?>
    <?php if($isRegister):?><label>Full name<input name="name" value="<?=old('name')?>" maxlength="100" required autocomplete="name"></label><?php endif;?>
    <label>Email address<input name="email" type="email" value="<?=old('email')?>" maxlength="190" required autocomplete="email" inputmode="email"></label>
@@ -13,7 +13,7 @@
    <button class="btn full"><?=$isRegister?'Create account':($isAdminLogin?'Admin sign in':'Sign in')?> <span aria-hidden="true">↗</span></button>
   </form>
   <?php if($isAdminLogin):?><p class="auth-switch"><a href="<?=e(url('login'))?>">Back to customer sign in</a></p>
-  <?php elseif($isRegister):?><p class="auth-switch">Already at home here? <a href="<?=e(url('login'))?>">Sign in</a></p>
-  <?php else:?><p class="auth-switch">New to HIFIVE? <a href="<?=e(url('register'))?>">Create an account</a></p><div class="auth-secondary"><a href="<?=e(url('catalog'))?>">Continue browsing</a><a href="<?=e(url('adminlogin'))?>">Admin sign in</a></div><?php endif;?>
+  <?php elseif($isRegister):?><p class="auth-switch">Already at home here? <a href="<?=e(url('login',$authParams))?>">Sign in</a></p>
+  <?php else:?><p class="auth-switch">New to HIFIVE? <a href="<?=e(url('register',$authParams))?>">Create an account</a></p><div class="auth-secondary"><a href="<?=e($authBrowse??url('catalog'))?>"><?=$authBrowse?'Back to your selection':'Continue browsing'?></a><a href="<?=e(url('adminlogin'))?>">Admin sign in</a></div><?php endif;?>
  </div></div>
 </section>

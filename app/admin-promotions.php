@@ -18,7 +18,8 @@ switch($status){
  case 'disabled':$where[]='active=0';break;
  default:$status='';
 }
-$promotions=all('SELECT * FROM promotions'.($where?' WHERE '.implode(' AND ',$where):'').' ORDER BY id DESC',$params);
+$promotionWhere=$where?' WHERE '.implode(' AND ',$where):'';$promotionPaging=admin_page_window((int)(one('SELECT COUNT(*) n FROM promotions'.$promotionWhere,$params)['n']??0),$_GET['list_page']??1);
+$promotions=all('SELECT * FROM promotions'.$promotionWhere.' ORDER BY id DESC LIMIT '.$promotionPaging['size'].' OFFSET '.$promotionPaging['offset'],$params);
 $failed=($old['action']??'')==='admin_promotion_save'&&(int)($old['id']??0)===$editId;
 $value=static function(string $key,string $default='') use ($editing,$failed,$old): string {
  $v=$failed?($old[$key]??$default):($editing[$key]??$default);
@@ -39,11 +40,11 @@ $enabled=$failed?isset($old['active']):(bool)($editing['active']??true);
 <?php foreach($promotions as $p):?><tr>
 <td><?=e($p['promo_code'])?></td><td><?=e($p['discount_rate'])?>%</td><td><?=money($p['minimum_purchase_amount'])?></td>
 <td><?=e($p['start_date'])?><br><?=e($p['end_date'])?></td><td><span class="badge"><?=e(promotion_status($p))?></span></td>
-<td><a href="<?=e(url('admin',['section'=>'promotions','edit'=>$p['id']]))?>">View / edit</a>
+<td><a href="<?=e(url('admin',['section'=>'promotions','edit'=>$p['id'],'list_page'=>max(1,(int)scalar_value($_GET,'list_page','1')),'search'=>scalar_value($_GET,'search'),'status'=>scalar_value($_GET,'status')]))?>">View / edit</a>
 <form method="post" data-confirm="Delete this promotion? Existing order totals and saved discount details will be retained."><?php admin_hidden('admin_promotion_delete','promotions',(int)$p['id']);?><button class="text-button danger">Delete</button></form></td>
 </tr><?php endforeach;?>
 <?php if(!$promotions):?><tr><td colspan="6">No promotions found.</td></tr><?php endif;?>
-</tbody></table></div></section>
+</tbody></table></div><?php admin_page_links($promotionPaging);?></section>
 <details class="admin-card admin-editor" <?=($editing||$failed)?'open':''?>><summary><?=$editing?'Edit promotion':'Add promotion'?></summary>
 <form method="post" class="form-grid"><?php admin_hidden('admin_promotion_save','promotions',$editId);?>
 <label>Promotion code<input name="promo_code" placeholder="e.g. HIFIVE10" value="<?=e($value('promo_code'))?>" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" required></label>

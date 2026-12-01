@@ -94,7 +94,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                                 <form method="post"
                                     data-confirm="Remove this address? Existing order delivery details will be retained.">
                                     <?= token() ?><input type="hidden" name="action" value="address_delete"><input type="hidden"
-                                        name="id" value="<?= $a['id'] ?>"><button class="text-button">Remove</button></form>
+                                        name="id" value="<?= $a['id'] ?>"><button class="text-button danger">Remove</button></form>
                             </article><?php endforeach; ?>
                     </div>
                 <?php endif; ?>
@@ -126,7 +126,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                                     →</a><?php endif; ?>
                             <form method="post" data-confirm="Remove your review?"><?= token() ?><input type="hidden"
                                     name="action" value="review_delete"><input type="hidden" name="product_id"
-                                    value="<?= (int) $review['product_id'] ?>"><button class="text-button"
+                                    value="<?= (int) $review['product_id'] ?>"><button class="text-button danger"
                                     type="submit">Remove</button></form>
                         </div>
                     </article><?php endforeach; ?>

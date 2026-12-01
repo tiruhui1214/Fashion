@@ -2,7 +2,7 @@
 (() => {
  let serial=0;
  const clear = form => {
-  form?.querySelectorAll('[data-field-error]').forEach(node => node.remove());
+  form?.querySelectorAll('[data-field-error],[data-admin-form-error]').forEach(node => node.remove());
   [...(form?.elements||[])].forEach(input => { if(input.dataset.validationErrorId){input.removeAttribute('aria-invalid');const ids=(input.getAttribute('aria-describedby')||'').split(' ').filter(id=>id!==input.dataset.validationErrorId);ids.length?input.setAttribute('aria-describedby',ids.join(' ')):input.removeAttribute('aria-describedby');delete input.dataset.validationErrorId;} });
  };
  const show = (form,errors) => {

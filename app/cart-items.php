@@ -10,7 +10,7 @@
 <label>Size<select name="size" data-bag-size required><option value="">Choose size</option><?php foreach($editSizes as $size=>$colours):?><option value="<?=e($size)?>" data-colours="<?=e(json_encode($colours,JSON_THROW_ON_ERROR))?>" <?=$size===$r['size']?'selected':''?> <?=count($colours)?'':'disabled'?>><?=e($size)?></option><?php endforeach;?></select></label>
 <label>Quantity<input type="number" name="quantity" min="1" max="99" value="<?=(int)$r['quantity']?>" required></label><button class="bag-update">Save changes</button></form></details>
   <div class="bag-item-actions"><form method="post" action="<?=e(url('cart'))?>" class="bag-quantity"><?=token()?><input type="hidden" name="action" value="cart_update"><input type="hidden" name="id" value="<?=(int)$r['id']?>"><label><span>Quantity</span><input type="number" name="quantity" min="1" max="<?=max(1,min(99,(int)$r['stock']))?>" value="<?=(int)$r['quantity']?>" required aria-label="<?=e('Quantity for '.$r['name'])?>"></label><button type="submit" class="bag-update">Update</button></form>
-  <form method="post" action="<?=e(url('cart'))?>" class="bag-remove-form" data-confirm="Remove this item from your bag?"><?=token()?><input type="hidden" name="action" value="cart_delete"><input type="hidden" name="id" value="<?=(int)$r['id']?>"><button class="bag-remove">Remove</button></form></div>
+  <form method="post" action="<?=e(url('cart'))?>" class="bag-remove-form" data-confirm="Remove this item from your bag?"><?=token()?><input type="hidden" name="action" value="cart_delete"><input type="hidden" name="id" value="<?=(int)$r['id']?>"><button class="bag-remove danger">Remove</button></form></div>
  </div>
 </article>
 <?php endforeach;?>

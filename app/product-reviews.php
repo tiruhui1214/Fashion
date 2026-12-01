@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__.'/review-query.php';
+require_once __DIR__.'/navigation.php';
 
 $reviewFilters=review_filters($_GET);
 
@@ -64,6 +65,6 @@ foreach(($variants??[]) as $reviewVariant){
 
 <form method="post" class="form-grid narrow"><?=token()?><input type="hidden" name="action" value="review"><input type="hidden" name="product_id" value="<?=$pid?>"><fieldset class="rating-field"><legend>Your rating</legend><div class="rating-stars"><?php for($i=5;$i>=1;$i--):?><label class="rating-choice"><input type="radio" name="rating" value="<?=$i?>" required <?=(int)($old['rating']??$own['rating']??5)===$i?'checked':''?>><span aria-hidden="true">★</span><span class="sr-only"><?=$i?> <?=$i===1?'star':'stars'?></span></label><?php endfor;?></div></fieldset><label>Your review<textarea name="comment" maxlength="1500" required><?=old('comment',$own['comment']??'')?></textarea></label><button class="btn"><?=$own?'Update review':'Save review'?></button></form>
 
-<?php elseif($currentUser):?><p>Reviews are available after a completed purchase of this product.</p><?php else:?><a href="<?=e(url('login'))?>">Sign in to review a completed purchase.</a><?php endif;?>
+<?php elseif($currentUser):?><p>Reviews are available after a completed purchase of this product.</p><?php else:?><a href="<?=e(navigation_login_url('customer',url('product',array_merge(['id'=>$pid],array_filter(array_intersect_key($_GET,array_flip(['stars','sort','variant_id','color','from'])),fn($value)=>is_scalar($value)))).'#reviews'))?>">Sign in to review a completed purchase.</a><?php endif;?>
 
 <?php if($own):?><form method="post" data-confirm="Delete your review?"><?=token()?><input type="hidden" name="action" value="review_delete"><input type="hidden" name="product_id" value="<?=$pid?>"><button class="text-button">Delete my review</button></form><?php endif;?></section>

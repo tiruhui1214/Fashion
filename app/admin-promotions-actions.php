@@ -20,4 +20,4 @@ if($action==='admin_promotion_save'){
 }else{
     throw new RuntimeException('Unknown promotion action.');
 }
-go('admin',['section'=>'promotions']);
+go('admin',admin_list_return('promotions'));

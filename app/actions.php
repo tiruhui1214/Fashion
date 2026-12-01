@@ -4,6 +4,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST')
 $wishlistJson = ($_POST['action'] ?? '') === 'wishlist' && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
 $cartJson = in_array($_POST['action'] ?? '', ['cart_add', 'cart_select', 'cart_update', 'cart_delete', 'cart_variant_edit'], true) && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
 $asyncJson = $wishlistJson || $cartJson;
+$authJson=in_array($_POST['action']??'', ['login','register'],true)&&str_contains($_SERVER['HTTP_ACCEPT']??'','application/json');
 if ($cartJson)
     require_once __DIR__ . '/cart-drawer.php';
 $asyncReply = static function (array $body, int $status = 200): never {
@@ -16,7 +17,7 @@ $asyncReply = static function (array $body, int $status = 200): never {
 try {
     if ($asyncJson) {
         if (!user())
-            $asyncReply(['ok' => false, 'message' => $cartJson ? 'Please sign in to use your bag.' : 'Please sign in to save items.', 'login_url' => url('login')], 401);
+            $asyncReply(['ok' => false, 'message' => $cartJson ? 'Please sign in to use your bag.' : 'Please sign in to save items.', 'login_url' => navigation_login_url()], 401);
         try {
             check_csrf();
         } catch (Throwable $e) {
@@ -49,9 +50,13 @@ try {
         session_regenerate_id(true);
         $_SESSION['uid'] = (int) $u['id'];
         $_SESSION['chat_ui_epoch'] = bin2hex(random_bytes(12));
+        $_SESSION['navigation_epoch'] = bin2hex(random_bytes(12));
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
         unset($_SESSION['checkout_key'], $_SESSION['quote_secret'], $_SESSION['promo_code'], $_SESSION['assistant'], $_SESSION['cart_recommendations']);
         flash('Welcome to HIFIVE.');
+        $returnTarget=navigation_target($_POST['return_to']??$_GET['return_to']??null,$action==='login'&&$u['role']==='admin'?'admin':'customer');
+        if($authJson)$asyncReply(['ok'=>true,'redirect_url'=>$returnTarget??url($action==='login'?($u['role']==='admin'?'admin':'home'):'account')]);
+        if($returnTarget){header('Location: '.$returnTarget);exit;}
         go($action === 'login' ? ($u['role'] === 'admin' ? 'admin' : 'home') : 'account');
     }
     if ($action === 'logout') {
@@ -125,7 +130,7 @@ try {
         $message = $ex->getCode() === '23000' ? 'This record is in use, or a value already exists. Check the data before trying again.' : 'Database operation failed. Please try again.';
     } else
         $message = $ex->getMessage();
-    if ($asyncJson)
+    if ($asyncJson || $authJson)
         $asyncReply(['ok' => false, 'message' => $message, 'errors' => $ex instanceof FormValidationException ? $ex->errors : [], 'item_id' => $ex instanceof FormValidationException ? $ex->itemId : null], $ex instanceof PDOException ? 500 : 400);
     if ($ex instanceof FormValidationException || str_starts_with((string)($_POST['action'] ?? ''), 'admin_'))
         $_SESSION['field_errors'] = ['action' => (string)($_POST['action'] ?? ''), 'errors' => $ex instanceof FormValidationException ? $ex->errors : [], 'item_id' => $ex instanceof FormValidationException ? $ex->itemId : null, 'record_id' => is_scalar($_POST['id'] ?? null) ? (string) $_POST['id'] : null];

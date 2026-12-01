@@ -1,37 +1,32 @@
-'use strict';
+"use strict";
 (() => {
- if(typeof HTMLDialogElement==='undefined'||!window.hifiveMotion)return;
- let serial=0;
- const closeAll=async()=>{await Promise.all([...document.querySelectorAll('.admin-editor-drawer[open]')].map(dialog=>window.hifiveMotion.closeDrawer(dialog)));};
  const init=(scope=document)=>{
+  scope.querySelectorAll('.admin-split').forEach(layout=>{
+   if(layout.dataset.inlineReady)return;
+   const editor=[...layout.children].find(node=>node.matches('.admin-editor')||node.querySelector('.admin-editor'));
+   if(!editor)return;
+   layout.dataset.inlineReady='1';layout.classList.add('admin-inline-layout');
+   let panel=editor;
+   if(editor.matches('details')){
+    panel=document.createElement('aside');panel.className='admin-inline-panel';
+    editor.before(panel);panel.append(editor);
+   }else panel.classList.add('admin-inline-panel');
+   [...layout.children].filter(node=>node!==panel&&node.matches('.admin-card')).forEach(node=>node.classList.add('admin-inline-list'));
+   const gallery=layout.querySelector('.admin-gallery-editor');if(gallery&&!panel.contains(gallery))panel.append(gallery);
+   const restock=scope.querySelector('[data-restock-card]');if(restock&&!panel.contains(restock))panel.prepend(restock);
+  });
   scope.querySelectorAll('.admin-editor,.admin-gallery-editor').forEach(editor=>{
-   if(editor.closest('dialog')||editor.dataset.drawerEnhanced)return;
-   const summary=editor.querySelector(':scope>summary');if(!summary)return;
-   editor.dataset.drawerEnhanced='true';
-   const title=summary.textContent.trim(),wasOpen=editor.open;
-   const launch=document.createElement('div');launch.className='admin-editor-launch';
-   const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=title;
-   const dialog=document.createElement('dialog');dialog.className='shop-drawer admin-editor-drawer';dialog.id='admin-editor-'+(++serial);
-   button.setAttribute('aria-controls',dialog.id);button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
-   const header=document.createElement('header');header.className='admin-editor-header';
-   const heading=document.createElement('h2');heading.id=dialog.id+'-title';heading.textContent=title;dialog.setAttribute('aria-labelledby',heading.id);
-   const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Close '+title.toLowerCase());
-   header.append(heading,x);const body=document.createElement('div');body.className='admin-editor-body';
-   [...editor.childNodes].filter(node=>node!==summary).forEach(node=>body.append(node));
-   const footer=document.createElement('footer');footer.className='admin-editor-footer';
-   const cancel=document.createElement('button');cancel.type='button';cancel.className='btn btn-outline';cancel.textContent='Cancel';footer.append(cancel);
-   const form=body.querySelector('form.form-grid');
-   const submit=form?.querySelector('button.btn:not([type="button"])');
-   if(form&&submit){const formId=form.getAttribute('id')||dialog.id+'-form';form.setAttribute('id',formId);submit.setAttribute('form',formId);footer.append(submit);}
-   dialog.append(header,body,footer);launch.append(button);editor.before(launch,dialog);editor.remove();
-   const close=async()=>{const closed=await window.hifiveMotion.closeDrawer(dialog);if(closed){button.setAttribute('aria-expanded','false');if(button.isConnected)button.focus({preventScroll:true});}};
-   const open=()=>{window.hifiveMotion.openDrawer(dialog);button.setAttribute('aria-expanded','true');x.focus({preventScroll:true});};
-   button.addEventListener('click',open);x.addEventListener('click',close);cancel.addEventListener('click',close);
-   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-   dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}});
-   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();});
-   if(wasOpen)open();
+   if(editor.dataset.inlineEditorReady)return;
+   editor.dataset.inlineEditorReady='1';editor.open=true;
+  });
+  scope.querySelectorAll('[data-restock-card]').forEach(card=>{
+   const input=card.querySelector('[data-restock-current]'),preview=card.querySelector('#restock-preview');
+   if(!input||!preview||input.dataset.previewReady)return;
+   input.dataset.previewReady='1';
+   const update=()=>{const value=Number(input.value),total=Number(input.dataset.restockCurrent)+value;preview.textContent=input.value&&Number.isInteger(value)&&value>0&&total<=Number(input.max)?'New stock: '+total:'Enter a valid quantity within the stock limit.';};
+   input.addEventListener('input',update);if(input.value)update();
   });
  };
- window.hifiveAdminEditors={init,closeAll};init();
+ // Kept for the partial-navigation lifecycle; inline editors have no overlay to close.
+ window.hifiveAdminEditors={init,closeAll:async()=>{}};init();
 })();

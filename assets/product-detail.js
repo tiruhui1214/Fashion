@@ -84,4 +84,15 @@
   if (initial) chooseColor(initial);
   root.querySelector('[data-size-buttons]').hidden = false;
   root.querySelector('[data-native-size]').hidden = true;
+  window.hifiveProductSelection={
+   read:()=>({variant:select.value,quantity:quantity.value,photo:thumbs.find(t=>t.classList.contains('is-active'))?.dataset.image||''}),
+   restore:state=>{
+    const option=options.find(row=>row.value===String(state.variant)&&Number(row.dataset.stock)>0);
+    if(!option){select.value='';update();return false;}
+    const button=colors.find(row=>row.dataset.productColor===option.dataset.color);if(!button)return false;
+    chooseColor(button);select.value=option.value;quantity.value=String(Math.max(1,Math.min(Number(state.quantity)||1,99,Number(option.dataset.stock))));update();
+    const photo=thumbs.find(t=>!t.hidden&&t.dataset.image===state.photo);if(photo)preview(photo);return Number(quantity.value)===Number(state.quantity);
+   }
+  };
+
 })();

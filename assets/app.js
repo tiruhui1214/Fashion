@@ -190,6 +190,7 @@ if (selectionForm) {
     toast.append(text, close); document.body.append(toast);
   };
   document.addEventListener('submit', async event => {
+    if (event.defaultPrevented) return;
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || form.elements.namedItem('action')?.value !== 'wishlist') return;
     event.preventDefault();
@@ -207,6 +208,7 @@ if (selectionForm) {
       });
       if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Please sign in again and retry saving this item.');
       const data = await response.json();
+      if(response.status===401&&data.login_url){window.hifiveNavigation?.save();location.assign(data.login_url);return;}
       if (!response.ok || !data.ok) throw new Error(data.message || 'Could not update your wishlist. Please try again.');
       document.querySelectorAll('form').forEach(other => {
         if (other.elements.namedItem('action')?.value !== 'wishlist' || other.elements.namedItem('id')?.value !== id) return;

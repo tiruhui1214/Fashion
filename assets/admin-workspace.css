@@ -1,0 +1,128 @@
+/* Shared admin composition; public storefront styles are deliberately scoped out. */
+.page-admin .admin-content { --admin-space:24px; }
+.page-admin .admin-top { margin-bottom:28px; align-items:center; }
+.page-admin .admin-card { padding:24px; margin-bottom:24px; }
+.page-admin .admin-card :is(h2,h3) { margin-top:0; margin-bottom:20px; }
+.page-admin .admin-description { max-width:78ch; margin:0 0 24px; line-height:1.65; }
+.page-admin .admin-split { gap:24px; align-items:start; }
+.page-admin .admin-split:has(>.admin-editor-launch) { grid-template-columns:minmax(0,1fr); }
+.page-admin .admin-split>.admin-editor-launch { order:-1; }
+.page-admin .admin-workspace-toolbar { display:flex; align-items:end; flex-wrap:wrap; gap:16px 24px; margin-bottom:24px; }
+.page-admin .admin-workspace-toolbar>.inline-form { display:flex; align-items:end; flex:1 1 400px; gap:12px; margin:0; }
+.page-admin .admin-workspace-toolbar>.admin-editor-launch { flex:0 0 auto; width:auto; margin:0; }
+.page-admin .admin-split.admin-workspace-list { grid-template-columns:minmax(0,1fr); }
+.page-admin .admin-content>.inline-form { max-width:960px; align-items:end; gap:16px; }
+.page-admin .inline-form>label { flex:1 1 220px; min-width:0; max-width:420px; }
+.page-admin :is(.admin-card,.admin-product-page,.admin-editor-body) label:not(.checkbox) { display:flex; flex-direction:column; gap:8px; min-width:0; font-size:14px; }
+.page-admin :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select) { min-height:44px; box-sizing:border-box; }
+.page-admin :is(.admin-card,.admin-editor-body) .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.page-admin .form-grid>label:has(:is(textarea,input[type=file])),
+.page-admin .form-grid>:is(small,p,.banner-preview,.homepage-section-preview,.admin-upload-help,.admin-upload-preview) { grid-column:1/-1; }
+.page-admin .form-grid>button.btn { justify-self:start; align-self:end; min-height:44px; }
+.page-admin .form-grid>.checkbox { align-self:center; margin:0; min-height:44px; }
+.page-admin .form-grid>textarea,.page-admin textarea { min-height:120px; resize:vertical; }
+.page-admin input[type=file] { width:100%; padding:12px; border:1px dashed var(--line); background:var(--paper,#fafaf8); font:inherit; }
+.page-admin input[type=color] { width:100%; max-width:120px; padding:4px; }
+.page-admin .admin-card.narrow { width:100%; max-width:900px; }
+.page-admin .admin-product-main .admin-card>label+label,
+.page-admin .admin-product-options .admin-card>label+label { margin-top:20px; }
+.page-admin .admin-workspace-context { margin:0 0 24px; }
+.page-admin .admin-workspace-title { font-size:22px; font-weight:500; margin:16px 0; }
+.page-admin .admin-workspace-tabs { display:flex; gap:8px 24px; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:24px; }
+.page-admin .admin-workspace-tabs a { display:inline-flex; align-items:center; min-height:48px; padding:8px 0; border-bottom:2px solid transparent; text-decoration:none; color:var(--muted); transition:color .18s,border-color .18s; }
+.page-admin .admin-workspace-tabs a[aria-current=page] { color:var(--ink); border-bottom-color:var(--accent,var(--ink)); }
+.page-admin .admin-workspace-tabs a:hover { color:var(--ink); border-bottom-color:currentColor; }
+.page-admin .admin-workspace-tabs a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+.page-admin .admin-upload-help { color:var(--muted); font-size:12px; line-height:1.5; }
+.page-admin .admin-upload-preview { margin:4px 0 0; display:grid; gap:8px; }
+.page-admin .admin-upload-preview[hidden] { display:none; }
+.page-admin .admin-upload-preview img { display:block; max-width:100%; width:180px; height:140px; object-fit:contain; background:#f4f3ef; border:1px solid var(--line); }
+.page-admin .admin-upload-preview figcaption { font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+.page-admin .banner-admin { gap:20px; align-items:start; }
+.page-admin .banner-admin>div { min-width:0; }
+.page-admin .banner-admin>div form { margin-top:12px; }
+@media(max-width:700px) {
+ .page-admin .admin-card { padding:20px; }
+ .page-admin :is(.admin-card,.admin-editor-body) .form-grid { grid-template-columns:minmax(0,1fr); gap:18px; }
+ .page-admin .inline-form>label { max-width:none; flex-basis:100%; }
+ .page-admin .admin-workspace-toolbar>.inline-form { flex-basis:100%; }
+ .page-admin .admin-workspace-toolbar>.admin-editor-launch { margin-left:auto; }
+ .page-admin .admin-workspace-tabs { gap:4px 18px; }
+ .page-admin .admin-workspace-tabs a { font-size:13px; }
+ .page-admin .admin-card.narrow { max-width:100%; }
+}
+@media(prefers-reduced-motion:reduce) { .page-admin .admin-workspace-tabs a { transition:none; } }
+
+/* Add/edit forms remain beside their lists instead of becoming drawers. */
+.page-admin .admin-main .admin-inline-layout { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr); gap:24px; align-items:start; }
+.page-admin .admin-inline-layout>.admin-inline-list { grid-column:1; grid-row:1; width:100%; margin:0; }
+.page-admin .admin-inline-layout>.admin-inline-panel { grid-column:2; grid-row:1; min-width:0; width:100%; margin:0; order:0; }
+.page-admin .admin-inline-panel>.admin-card { margin-bottom:20px; }
+.page-admin .admin-inline-panel .admin-editor { padding:0; overflow:visible; }
+.page-admin .admin-inline-panel>details.admin-card { padding:0; }
+.page-admin .admin-inline-panel .admin-editor>summary { padding:20px 24px; min-height:64px; font-size:18px; }
+.page-admin .admin-inline-panel.admin-card>.admin-editor>summary { padding:0 0 20px; }
+.page-admin .admin-inline-panel .admin-editor>form { padding:0 24px 24px; }
+.page-admin .admin-inline-panel .admin-editor>p { padding:0 24px 20px; margin:0; }
+.page-admin .admin-inline-panel .admin-editor>summary::after { content:'+'; transform:none; }
+.page-admin .admin-inline-panel .admin-editor[open]>summary::after { content:'−'; transform:none; }
+.page-admin .admin-inline-panel.admin-card>.admin-editor>form { padding:0; }
+.page-admin .admin-inline-panel.admin-card>.admin-editor>p { padding:0 0 20px; }
+.page-admin .admin-inline-panel .form-grid { grid-template-columns:minmax(0,1fr); gap:18px; }
+.page-admin .admin-inline-panel .admin-gallery-editor { padding:20px 24px; margin:20px 0 0; border:1px solid var(--line); border-radius:var(--radius-card); background:#fff; }
+.page-admin .admin-inline-panel .admin-gallery-editor .admin-editor-content { padding:20px 0 0; }
+.page-admin .admin-inline-panel :is(.btn,input:not([type=checkbox]):not([type=radio]),select) { min-height:44px; }
+.page-admin .admin-inline-panel .form-grid>.btn { justify-self:stretch; margin-top:4px; }
+.page-admin .admin-inline-panel .inline-form { display:flex; flex-direction:column; align-items:stretch; gap:16px; }
+.page-admin .admin-inline-panel .inline-form>label { flex:initial; max-width:none; }
+.page-admin .admin-inline-panel .inline-form input:not([type=hidden]):not([type=checkbox]):not([type=radio]) { width:100%; max-width:100%; }
+.page-admin .admin-inline-panel [data-restock-card] .inline-form>p { margin:0; }
+.page-admin .admin-inline-panel .gallery-admin { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:1200px) {
+ .page-admin .admin-main .admin-inline-layout { grid-template-columns:minmax(0,1fr); }
+ .page-admin .admin-inline-layout>.admin-inline-panel { grid-column:1; grid-row:1; }
+ .page-admin .admin-inline-layout>.admin-inline-list { grid-column:1; grid-row:2; }
+ .page-admin .admin-inline-panel .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:700px) { .page-admin .admin-inline-panel .form-grid { grid-template-columns:minmax(0,1fr); }.page-admin .admin-inline-panel .admin-editor>summary { padding:18px 20px; }.page-admin .admin-inline-panel .admin-editor>form { padding:0 20px 20px; } }
+
+/* Compact account controls replace duplicate logout buttons. */
+.page-admin .admin-top { position:relative; z-index:70; }
+.page-admin .admin-top-actions { width:auto; margin-left:auto; }
+.page-admin .admin-account-menu { position:relative; }
+.page-admin .admin-account-trigger { display:flex; align-items:center; gap:10px; min-height:44px; padding:8px 10px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--ink); font:inherit; font-size:13px; cursor:pointer; }
+.page-admin .admin-account-trigger:hover,.page-admin .admin-account-trigger[aria-expanded=true] { background:#20232508; border-color:var(--line); }
+.page-admin .admin-account-trigger svg { width:22px; height:22px; }
+.page-admin .admin-account-trigger [data-admin-name] { max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.page-admin .admin-account-panel { position:absolute; top:calc(100% + 8px); right:0; width:200px; padding:8px; z-index:40; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 12px 32px #20232518; }
+.page-admin .admin-account-panel[hidden] { display:none; }
+.page-admin .admin-account-panel a,.page-admin .admin-account-logout { display:flex; align-items:center; width:100%; min-height:44px; padding:10px 12px; background:transparent; border:0; border-radius:6px; text-decoration:none; font:inherit; font-size:14px; text-align:left; cursor:pointer; }
+.page-admin .admin-account-panel a:hover,.page-admin .admin-account-logout:hover { background:#20232506; }
+.page-admin .admin-account-panel form { border-top:1px solid var(--line); margin-top:6px; padding-top:6px; }
+.page-admin .admin-account-logout { color:#a33b36; }
+.page-admin .admin-account-trigger:focus-visible,.page-admin .admin-account-panel :is(a,button):focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+@media(max-width:700px) { .page-admin .admin-account-trigger [data-admin-name],.page-admin .admin-account-chevron { display:none; }.page-admin .admin-account-trigger { padding:10px; }.page-admin .admin-top>div:first-of-type { flex:1 1 0; }.page-admin .admin-top-actions { flex:0 0 auto; } }
+
+/* Filter fields and their actions share one bottom-aligned toolbar. */
+.page-admin .admin-main .admin-filter-bar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:16px 24px; margin:0 0 24px; width:100%; }
+.page-admin .admin-main .admin-filter-bar>.inline-form { display:flex; flex-wrap:wrap; align-items:end; justify-content:flex-start; gap:12px; width:100%; max-width:none; margin:0; }
+.page-admin .admin-main .admin-filter-bar>.inline-form>label { display:flex; flex-direction:column; gap:8px; margin:0; min-width:0; width:auto; flex:0 1 360px; max-width:420px; line-height:1.4; }
+.page-admin .admin-main .admin-filter-bar>.inline-form>label:has(select) { flex:0 1 220px; max-width:280px; }
+.page-admin .admin-main .admin-filter-bar>.inline-form :is(input:not([type=hidden]),select) { display:block; width:100%; max-width:100%; height:48px; min-height:48px; margin:0; box-sizing:border-box; }
+.page-admin .admin-main .admin-filter-bar>.inline-form>:is(button,a) { display:inline-flex; justify-content:center; align-items:center; flex:0 0 auto; height:48px; min-height:48px; margin:0; padding:10px 18px; box-sizing:border-box; white-space:nowrap; line-height:1.4; }
+.page-admin .admin-main .admin-filter-bar>.inline-form>button[hidden] { display:none; }
+.page-admin .admin-main .admin-filter-bar>.inline-form>a { padding-inline:12px; }
+.page-admin .admin-main .admin-filter-bar>.admin-editor-launch { align-self:end; width:auto; margin:0; padding:0; }
+.page-admin .admin-main .admin-filter-bar>.admin-editor-launch>.btn { height:48px; min-height:48px; margin:0; display:inline-flex; align-items:center; justify-content:center; }
+@media(max-width:900px) {
+ .page-admin .admin-main .admin-filter-bar { grid-template-columns:minmax(0,1fr); }
+ .page-admin .admin-main .admin-filter-bar>.admin-editor-launch { justify-self:end; }
+}
+@media(max-width:600px) {
+ .page-admin .admin-main .admin-filter-bar>.inline-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:12px; }
+ .page-admin .admin-main .admin-filter-bar>.inline-form>label,
+ .page-admin .admin-main .admin-filter-bar>.inline-form>label:has(select) { grid-column:1/-1; width:100%; max-width:none; }
+ .page-admin .admin-main .admin-filter-bar>.inline-form>:is(button,a) { width:100%; }
+ .page-admin .admin-main .admin-filter-bar>.admin-editor-launch { justify-self:stretch; width:100%; }
+ .page-admin .admin-main .admin-filter-bar>.admin-editor-launch>.btn { width:100%; }
+}

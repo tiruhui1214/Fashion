@@ -38,7 +38,7 @@
     setup(dialog); filterSurface.querySelector('[data-drawer-close]').hidden = false; filterButton.hidden = false;
     filterButton.addEventListener('click', () => open(dialog));
     document.querySelector('[data-sort-auto]')?.addEventListener('change',event=>{
-      const url=new URL(location.href);url.searchParams.set('sort',event.target.value);
+      const url=new URL(location.href);url.searchParams.set('sort',event.target.value);url.searchParams.delete('list_page');
       // Keep the catalogue route when selecting Newest, including its legacy two-parameter redirect.
       if(!url.searchParams.has('department'))url.searchParams.set('department','');
       location.assign(url.href);
@@ -87,11 +87,11 @@
       let endpoint = cart.dataset.endpoint;
       if (form) { endpoint = form.getAttribute('action') || location.href; options.method = 'POST'; options.body = new FormData(form); }
       const response = await fetch(endpoint, options);
-      if (response.redirected && ['login', 'adminlogin'].includes(new URL(response.url).searchParams.get('page'))) { location.assign(response.url); return; }
+      if (response.redirected && ['login', 'adminlogin'].includes(new URL(response.url).searchParams.get('page'))) { if(window.hifiveNavigation)window.hifiveNavigation.signIn(response.url);else location.assign(response.url); return; }
       if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('Could not read your bag. Reopen it to check your session before trying again.');
       const data = await response.json();
       if (!response.ok || !data.ok) {
-        if (data.login_url && response.status === 401) { location.assign(data.login_url); return; }
+        if (data.login_url && response.status === 401) { if(window.hifiveNavigation)window.hifiveNavigation.signIn(data.login_url);else location.assign(data.login_url); return; }
         window.hifiveValidation?.show(form,data.errors);
         const item=data.item_id?content.querySelector(`[data-cart-item="${Number(data.item_id)}"]`):null;if(item){const note=document.createElement('p');note.className='error-text';note.dataset.cartError='';note.setAttribute('role','alert');note.textContent=data.message;item.querySelector('.bag-item-info').append(note);}
         throw new Error(data.message || 'Could not update your bag.');

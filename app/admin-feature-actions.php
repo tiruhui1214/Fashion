@@ -8,7 +8,7 @@ if($action==='admin_customer_save'){
     if(one('SELECT id FROM users WHERE email=? AND id<>?',[$email,$id]))throw new FormValidationException('Email is already registered.',['email'=>'This email is already registered.']);
     if($id)query("UPDATE users SET name=?,email=?,phone=?,active=? WHERE id=? AND role='customer'",[$name,$email,$phone,$enabled,$id]);
     else{$password=scalar_value($_POST,'password');if(strlen($password)<8||strlen($password)>72)throw new FormValidationException('Use a password between 8 and 72 characters.',['password'=>'Use 8–72 characters.']);query('INSERT INTO users(name,email,phone,active,password_hash) VALUES(?,?,?,?,?)',[$name,$email,$phone,$enabled,password_hash($password,PASSWORD_DEFAULT)]);}
-    flash('Customer saved.');go('admin',['section'=>'customers']);
+    flash('Customer saved.');go('admin',admin_list_return('customers'));
 }
 if($action==='admin_product_save'){
     $category=integer_input('category_id',1);if(!one('SELECT id FROM categories WHERE id=?',[$category]))throw new FormValidationException('Choose a category.',['category_id'=>'Choose an existing category.']);
@@ -86,12 +86,12 @@ if($action==='admin_variant_delete'){
 }
 if($action==='admin_review_moderate'){
     $hidden=integer_input('hidden',0,1);if(!one('SELECT id FROM reviews WHERE id=?',[$id]))throw new RuntimeException('Review not found.');
-    query('UPDATE reviews SET is_hidden=?,moderated_by_admin_id=?,moderated_at=? WHERE id=?',[$hidden,(int)$u['id'],date('Y-m-d H:i:s'),$id]);flash('Review moderation saved.');go('admin',['section'=>'reviews']);
+    query('UPDATE reviews SET is_hidden=?,moderated_by_admin_id=?,moderated_at=? WHERE id=?',[$hidden,(int)$u['id'],date('Y-m-d H:i:s'),$id]);flash('Review moderation saved.');go('admin',admin_list_return('reviews'));
 }
 if($action==='admin_order_status'){
     $target=text_input('status',30);db()->beginTransaction();$o=one('SELECT * FROM orders WHERE id=? FOR UPDATE',[$id]);
     if(($o['payment_provider']??'')==='stripe'&&$o['payment_status']!=='Paid')throw new RuntimeException('Only verified paid Stripe orders can enter fulfillment.');
     $next=['Confirmed'=>'Processing','Processing'=>'Shipped','Shipped'=>'Completed'];
     if(!$o||($next[$o['status']]??null)!==$target)throw new RuntimeException('Invalid order transition. Follow Confirmed → Processing → Shipped → Completed.');
-    query('UPDATE orders SET status=?,last_status_updated_by_admin_id=? WHERE id=?',[$target,(int)$u['id'],$id]);record_status($id,(int)$u['id'],$o['status'],$target);db()->commit();flash('Order status updated.');go('admin',['section'=>'orders','view'=>$id]);
+    query('UPDATE orders SET status=?,last_status_updated_by_admin_id=? WHERE id=?',[$target,(int)$u['id'],$id]);record_status($id,(int)$u['id'],$o['status'],$target);db()->commit();flash('Order status updated.');go('admin',admin_list_return('orders',['view'=>$id]));
 }

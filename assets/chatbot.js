@@ -85,6 +85,12 @@
       const response = await fetch(root.dataset.endpoint + (query ? '&' + query : ''), options);
       const data = await response.json();
       if (!data || typeof data.ok !== 'boolean') throw new Error('invalid response');
+      if(response.status===401){
+        feedbackText('Your session expired. Sign in to continue chatting.',true);retry.hidden=true;
+        const link=document.createElement('a');link.className='chat-text-button';link.textContent='Sign in';
+        const target=new URL('index.php',location.href);target.searchParams.set('page','login');target.searchParams.set('return_to','index.php'+location.search+location.hash);link.href=target.href;
+        link.addEventListener('click',event=>{if(!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&window.hifiveNavigation){event.preventDefault();window.hifiveNavigation.signIn(link.href);}});status.append(' ',link);return false;
+      }
       if (response.status === 409) {
         // Synchronise state without replaying a message or destructive restart.
         try {

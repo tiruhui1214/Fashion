@@ -23,7 +23,7 @@ $queueItems=new_in_presenters($queueProducts,$queueVariants);
  </div>
  <div class="queue-information">
  <?php foreach($queueItems as $i=>$item):$selected=$item['selected'];$color=$selected['color']??'';?>
-  <article class="queue-panel" data-queue-panel="<?=$i?>" <?=$i!==0?'hidden':''?>>
+  <article class="queue-panel" data-queue-panel="<?=$i?>" data-product-id="<?=(int)$item['id']?>" <?=$i!==0?'hidden':''?>>
    <div class="queue-panel-top"><span><?=e($item['department'].' / '.$item['category'])?></span><a href="<?=e(url('product',['id'=>$item['id']]))?>">Full details ↗</a></div>
    <h2><?=e($item['name'])?></h2><p class="queue-price"><?=money($item['price'])?></p>
    <?php if($selected):?>
