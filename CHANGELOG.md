@@ -728,3 +728,10 @@
 部署包含 index.php、新增 assets/admin-navigation.js，更新的 assets/app.js、chatbot.js/css、responsive.js/css、search.css，以及本批 app 模板。无需数据库迁移或修改私有配置。请将整批源码同步，避免只上传入口而缺少新脚本。
 
 验证：106 项隔离浏览器检查覆盖模块切换不重建文档、一次提交、multipart 与 CSRF、字段错误、失败后不重发、动态 Banner／库存表单、快速导航、前进后退、登录过期、无 JS 备用方式、320–1100px 左侧抽屉，以及聊天外部点击／拖拽／草稿。写入测试仅使用临时传输 fixture，没有操作真实后台资料、AI 或付款服务。20 个现有 PHP 测试套件与 PHP／JavaScript 语法检查通过。尚未提交、push 或部署。
+
+
+## 2026-12-01｜修正 main 自动部署触发分支
+
+- 发现本地 main 中 workflow 仍监听 testing；将 push 分支及 job 条件同时改为 main，显示名改为 Deploy main to alwaysdata，共享部署组名改为 alwaysdata-hifive。
+- 保留现有测试、上传名单、Secrets、线上文件保护和数据库策略。
+- 静态检查确认触发和任务条件一致；本批次未 commit/push，未执行 GitHub Actions 或线上部署。需要将此配置提交并 push 到 main 后生效。
