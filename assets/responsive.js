@@ -22,16 +22,23 @@
  });
  const nav=sidebar.querySelector('nav');if(links.has('dashboard'))nav.append(links.get('dashboard'));
  const groups=[];for(const [label,keys] of [['Catalogue',['products','inventory','categories','catalog']],['Commerce',['orders','promotions']],['Customers',['customers','reviews']],['Website',['content','settings','guide']]]){const group=document.createElement('details');group.className='admin-nav-group';const summary=document.createElement('summary');summary.textContent=label;group.append(summary);for(const key of keys){const link=links.get(key);if(link){group.append(link);if(link.classList.contains('active'))group.open=true;}}group.dataset.current=String(group.open);nav.append(group);groups.push(group);}
- const rail=matchMedia('(min-width:900px) and (max-width:1199px)');const setGroups=()=>groups.forEach(group=>{group.open=rail.matches||group.dataset.current==='true';});rail.addEventListener('change',setGroups);setGroups();
+
  const scrollCues=()=>{nav.dataset.scrollTop=String(nav.scrollTop>2);nav.dataset.scrollBottom=String(nav.scrollHeight-nav.clientHeight-nav.scrollTop>2);};
  nav.addEventListener('scroll',scrollCues,{passive:true});sidebar.addEventListener('toggle',()=>requestAnimationFrame(scrollCues),true);window.addEventListener('resize',scrollCues);if('ResizeObserver' in window)new ResizeObserver(scrollCues).observe(nav);requestAnimationFrame(scrollCues);
  document.body.classList.add('admin-responsive-ready');
- document.querySelectorAll('.admin-main .table-wrap table').forEach(table=>{
+ const enhanceTables=(scope=document)=>scope.querySelectorAll('.table-wrap table').forEach(table=>{
+  if(table.dataset.mobileCardsReady)return;table.dataset.mobileCardsReady='1';
   const headings=[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!headings.length)return;
   table.classList.add('admin-mobile-cards');table.setAttribute('role','table');
   table.querySelectorAll('tr').forEach(row=>row.setAttribute('role','row'));table.querySelectorAll('th').forEach(cell=>cell.setAttribute('role','columnheader'));
   table.querySelectorAll('tbody tr').forEach(row=>[...row.cells].forEach((cell,index)=>{cell.setAttribute('role','cell');if(cell.colSpan>1)return;const label=document.createElement('span');label.className='mobile-table-label';label.setAttribute('aria-hidden','true');label.textContent=headings[index]||'';cell.prepend(label);}));
  });
+ window.hifiveResponsive={enhanceTables,setAdminSection:key=>{
+  links.forEach((link,value)=>{const active=value===key;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+  groups.forEach(group=>{const current=!!group.querySelector('a.active');group.dataset.current=String(current);group.open=current;});requestAnimationFrame(scrollCues);
+ }};
+ enhanceTables(main);
 
- const trigger=document.createElement('button');trigger.type='button';trigger.className='admin-nav-trigger';trigger.setAttribute('aria-label','Open store navigation');trigger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';main.querySelector('.admin-top').prepend(trigger);mountDrawer(sidebar,trigger,899,'Store management');
+
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='admin-nav-trigger';trigger.setAttribute('aria-label','Open store navigation');trigger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';main.querySelector('.admin-top').prepend(trigger);mountDrawer(sidebar,trigger,1100,'Store management');
 })();

@@ -14,7 +14,6 @@
   const feedback = root.querySelector('.chat-feedback');
   const retry = root.querySelector('[data-chat-retry]');
   const historyButton = root.querySelector('[data-chat-history]');
-  const homeButton = root.querySelector('[data-chat-home]');
   const resetDialog = root.querySelector('[data-chat-reset-dialog]');
   const resetConfirm = root.querySelector('[data-chat-reset-confirm]');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -160,7 +159,7 @@
   const shrinkPanel = (transient = false) => {
     if(panel.hidden)return;
     if(!resetDialog.hidden)closeReset(false,true);
-    closeTools();cancelPanelMotion();closing=true;panel.inert=true;
+    cancelPanelMotion();closing=true;panel.inert=true;
     panel.style.transformOrigin='0 0';const version=motionVersion;
     panelAnimation=animate(panel,[fullFrame,ballFrame()],{duration:180,easing:'cubic-bezier(.4,0,.8,.3)',fill:'forwards'});
     const finish=()=>{if(version!==motionVersion)return;panel.hidden=true;closing=false;panel.inert=false;panelAnimation?.cancel();panelAnimation=null;panel.style.transformOrigin='';};
@@ -212,22 +211,16 @@
       if(isLauncher){launcherPosition=next;fitPanel();}else windowPosition=next;saveLayout();
     });
   };
-  const toolsButton=root.querySelector('[data-chat-tools-toggle]'),tools=root.querySelector('[data-chat-tools]');
-  function closeTools(focus=false){tools.hidden=true;toolsButton.setAttribute('aria-expanded','false');if(focus)toolsButton.focus({preventScroll:true});}
-  toolsButton.addEventListener('click',()=>{const open=tools.hidden;tools.hidden=!open;toolsButton.setAttribute('aria-expanded',String(open));if(open)homeButton.focus({preventScroll:true});});
-  document.addEventListener('click',event=>{if(!event.target.closest('.chat-more'))closeTools();});
-  tools.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeTools(true);}});
-  toolsButton.addEventListener('keydown',event=>{if(event.key==='Escape'&&!tools.hidden){event.preventDefault();event.stopPropagation();closeTools(true);}});
-  tools.addEventListener('focusout',()=>requestAnimationFrame(()=>{if(!root.querySelector('.chat-more').contains(document.activeElement))closeTools();}));
   enableDrag(launcher,launcher,true);enableDrag(root.querySelector('[data-chat-window-handle]'),panel,false);
-  homeButton.addEventListener('click',()=>{
-    clearTimeout(resumeTimer);resumeAfterDrag=false;cancelPanelMotion();closing=false;closeTools();ball=false;launcherPosition=null;windowPosition=null;
-    root.classList.remove('chat-is-ball');launcher.removeAttribute('style');launcher.removeAttribute('title');
-    // Restore the default CSS anchor first; measure the final layout without animation transforms.
-    void launcher.offsetHeight;fitPanel();saveLayout();if(!panel.hidden)close.focus({preventScroll:true});
-  });
   launcher.addEventListener('click', event => { if (Date.now() < suppressLauncherClickUntil) { event.preventDefault(); return; } panel.hidden || closing ? openPanel() : closePanel(); });
   close.addEventListener('click', closePanel);
+  // Dismiss without swallowing the outside action, focus or navigation.
+  document.addEventListener('pointerdown',event=>{
+    if(launcherDragging||root.contains(event.target))return;
+    clearTimeout(resumeTimer);resumeAfterDrag=false;
+    if(!panel.hidden&&!closing)shrinkPanel();else store(false);
+  },true);
+
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden && resetDialog.hidden) { event.preventDefault(); closePanel(); } });
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -256,7 +249,7 @@
   };
   const dismissReset=()=>{if(!busy)closeReset();};
   reset.addEventListener('click',()=>{
-    if(busy||!resetDialog.hidden)return;closeTools();
+    if(busy||!resetDialog.hidden)return;
     root.querySelector('[data-chat-reset-description]').textContent=historyAvailable?'Your current conversation will be saved in account history. Start a new chat and clear your styling preferences?':'Account history is unavailable. Restarting will clear this session conversation. Continue?';
     for(const element of panel.children)if(element!==resetDialog){backgroundInert.set(element,element.inert);element.inert=true;}
     resetDialog.hidden=false;resetAnimation=animate(resetDialog,[{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});root.querySelector('[data-chat-reset-cancel]').focus();

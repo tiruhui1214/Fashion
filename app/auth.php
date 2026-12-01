@@ -1,10 +1,8 @@
 <?php $isAdminLogin=$page==='adminlogin';$isRegister=$page==='register'; ?>
 <section class="auth-layout auth-editorial">
- <div class="auth-art"><img src="assets/hero-sage.svg" alt="HIFIVE everyday collection illustration"><div><p class="eyebrow">THE ART OF EVERYDAY</p><h2>Make room<br>for what matters.</h2><p>Considered pieces. Everyday possibilities.</p></div></div>
+ <div class="auth-art"><img src="assets/hero-sage.svg" alt="HIFIVE everyday collection illustration"><div><h2>Make room<br>for what matters.</h2></div></div>
  <div class="auth-panel"><div class="auth-form-wrap">
-  <p class="eyebrow"><?=$isAdminLogin?'HIFIVE / STORE ACCESS':($isRegister?'YOUR HIFIVE BEGINS HERE':'YOUR EVERYDAY, TOGETHER')?></p>
   <h1><?=$isAdminLogin?'Admin sign in.':($isRegister?'Make yourself at home.':'Welcome back.')?></h1>
-  <p class="auth-intro"><?=$isAdminLogin?'Sign in to manage the store.':($isRegister?'Save your favourites and find your next everyday piece.':'Sign in to your favourites, orders and everyday discoveries.')?></p>
   <!-- Future Google sign-in belongs here, once the real OAuth flow is configured. -->
   <form method="post" class="form-grid auth-form"><?=token()?><input type="hidden" name="action" value="<?=$isRegister?'register':'login'?>">
    <?php if(!$isRegister):?><input type="hidden" name="login_role" value="<?=$isAdminLogin?'admin':'customer'?>"><?php endif;?>

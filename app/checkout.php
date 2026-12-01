@@ -13,7 +13,7 @@ $addressId=isset($_GET['address'])?max(0,(int)$_GET['address']):(isset($old['add
 $address=null;foreach($addresses as $a)if((int)$a['id']===$addressId)$address=$a;if($addressId&&!$address)$addressId=0;
 ?>
 <section class="container checkout-page">
- <header class="commerce-heading"><p class="eyebrow">YOUR EVERYDAY, SELECTED</p><h1>The final details<span>.</span></h1><p>One last look, before you make it yours.</p></header>
+ <header class="commerce-heading"><h1>The final details<span>.</span></h1></header>
  <ol class="checkout-progress" aria-label="Checkout progress"><li aria-current="step"><span>01</span> Details</li><li><span>02</span> Payment</li><li><span>03</span> Confirmation</li></ol>
  <div class="commerce-layout"><div class="checkout-details">
   <?php if($quoteError):?><p class="notice error"><?=e($quoteError)?></p><?php endif;?><?php if($paymentSetupError):?><p class="notice error"><?=e($paymentSetupError)?></p><?php endif;?>

@@ -1,9 +1,9 @@
 <?php $accountTab = $accountTab ?? ($page === 'order' ? 'orders' : $page); ?>
 <section class="container section account-space">
     <header class="account-heading">
-        <p class="eyebrow">YOUR PERSONAL SPACE</p>
+
         <h1>Hello, <?= e($currentUser['name']) ?>.</h1>
-        <p>A place for your details, orders and everyday favourites.</p>
+
     </header>
     <div class="account-layout">
         <aside class="account-sidebar">

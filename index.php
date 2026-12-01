@@ -151,6 +151,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <script src="assets/validation.js?v=<?= filemtime(__DIR__ . '/assets/validation.js') ?>" defer></script>
     <link rel="stylesheet" href="assets/responsive.css?v=<?= filemtime(__DIR__ . '/assets/responsive.css') ?>">
     <script src="assets/responsive.js?v=<?= filemtime(__DIR__ . '/assets/responsive.js') ?>" defer></script>
+    <?php if ($page === 'admin'): ?><script src="assets/admin-navigation.js?v=<?= filemtime(__DIR__ . '/assets/admin-navigation.js') ?>" defer></script><?php endif; ?>
 </head>
 
 <body class="page-<?= e($page) ?>">

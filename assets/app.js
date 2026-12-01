@@ -61,8 +61,8 @@ if (hero && slides.length > 1) {
   hero.addEventListener('dragstart', event => { if (!event.target.closest('a')) event.preventDefault(); });
   paint();
 }
-const bannerForm=document.querySelector('[data-banner-form]');
-if(bannerForm){const preview=bannerForm.querySelector('[data-banner-preview]');let objectURL;bannerForm.addEventListener('input',e=>{preview.style.color=bannerForm.elements.text_color.value;preview.querySelector('[data-preview-title]').textContent=bannerForm.elements.title.value||'Your heading';preview.querySelector('[data-preview-subtitle]').textContent=bannerForm.elements.subtitle.value||'Supporting text';preview.querySelector('div').style.textAlign=bannerForm.elements.alignment.value;});bannerForm.elements.image.addEventListener('change',e=>{const file=e.target.files[0];if(file&&['image/jpeg','image/png','image/webp'].includes(file.type)){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(file);preview.querySelector('img').src=objectURL;}});}
+window.hifiveInitBannerPreview=(scope=document)=>{const bannerForm=scope.querySelector('[data-banner-form]');if(!bannerForm||bannerForm.dataset.previewReady)return;bannerForm.dataset.previewReady='1';const preview=bannerForm.querySelector('[data-banner-preview]');let objectURL;bannerForm.addEventListener('input',e=>{preview.style.color=bannerForm.elements.text_color.value;preview.querySelector('[data-preview-title]').textContent=bannerForm.elements.title.value||'Your heading';preview.querySelector('[data-preview-subtitle]').textContent=bannerForm.elements.subtitle.value||'Supporting text';preview.querySelector('div').style.textAlign=bannerForm.elements.alignment.value;});bannerForm.elements.image.addEventListener('change',e=>{const file=e.target.files[0];if(file&&['image/jpeg','image/png','image/webp'].includes(file.type)){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(file);preview.querySelector('img').src=objectURL;}});};
+window.hifiveInitBannerPreview();
 
 // Keyboard navigation and motion are progressive enhancements; all content remains visible without JS.
 document.addEventListener('keydown', event => {

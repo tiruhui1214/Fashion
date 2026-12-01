@@ -46,31 +46,6 @@ $inventoryUrl = url('admin', ['section' => 'inventory', 'product_id' => $product
         </form>
         <p id="restock-limit">Maximum total stock: <?=number_format(INVENTORY_STOCK_LIMIT)?>.</p>
     </section>
-    <script>
-    (() => {
-        const form = document.getElementById('inventory-restock');
-        const button = form.querySelector('button[type="submit"]');
-        const label = button.textContent;
-        let pending = false;
-
-        form.addEventListener('submit', event => {
-            if (pending) {
-                event.preventDefault();
-                return;
-            }
-            pending = true;
-            button.disabled = true;
-            button.textContent = 'Adding stock…';
-        });
-        window.addEventListener('pageshow', event => {
-            if (event.persisted) {
-                pending = false;
-                button.disabled = false;
-                button.textContent = label;
-            }
-        });
-    })();
-    </script>
 <?php elseif ($restockId): ?>
     <p class="notice error">Variant not found.</p>
 <?php endif; ?>
