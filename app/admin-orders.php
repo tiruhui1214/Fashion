@@ -10,7 +10,42 @@ $detail=isset($_GET['view'])?one('SELECT o.*,u.email,a.name updated_by FROM orde
 <?php if($detail):?><section class="admin-card" data-order-details="<?=e((string)$detail['id'])?>"><header class="admin-editor-header"><h2 id="admin-order-details-title">Order <?=e($detail['reference'])?></h2><a class="btn btn-outline" href="<?=e(url('admin',$orderListParams))?>" data-order-details-close aria-label="Close order details">&times;</a></header><div class="admin-editor-body"><p>Status: <?=e($detail['status'])?></p><p><?=e($detail['recipient'].' · '.$detail['phone'].' · '.$detail['email'])?><br><?=e($detail['address'])?></p>
 <?php foreach(all('SELECT * FROM order_items WHERE order_id=?',[$detail['id']]) as $item):?><p><?=e($item['name'].' / '.$item['color'].' / '.$item['size'])?> × <?=$item['quantity']?> — <?=money((float)$item['unit_price']*$item['quantity'])?></p><?php endforeach;?>
 <p>Subtotal: <?=money($detail['subtotal'])?> · Discount: <?=money($detail['discount_amount'])?> <?=e($detail['promo_code_used']??'')?> · Shipping: <?=money($detail['shipping'])?></p><strong>Total: <?=money($detail['total'])?></strong>
-<?php if(($detail['payment_provider']??'')==='stripe'):?><p class="notice info">Stripe sandbox order. No real funds collected. Paid Stripe orders cannot use the demo cancellation or delete actions; a separate refund workflow is not included.</p><?php if($detail['status']==='PendingPayment'):?><?php foreach(['stripe_refresh'=>'Refresh test payment','stripe_cancel'=>'Close unpaid test checkout'] as $actionName=>$label):?><form method="post" data-confirm="Reconcile this test payment with Stripe?"><?php admin_hidden($actionName,'orders',(int)$detail['id']);?><button class="btn btn-outline"><?=e($label)?></button></form><?php endforeach;?><?php endif;endif;?><h3>Payment record</h3><?php $payment=one('SELECT * FROM payments WHERE order_id=?',[$detail['id']]);if($payment):?><p><?=e($payment['payment_method'].' · '.$payment['payment_status'].' · '.$payment['payment_reference'])?><br><?=money($payment['amount'])?> · <?=e($payment['paid_at']??'Not paid')?></p><?php endif;?>
+<?php
+$payment = one('SELECT * FROM payments WHERE order_id=?', [$detail['id']]);
+$isStripe = ($detail['payment_provider'] ?? '') === 'stripe';
+$paymentPending = $isStripe && $detail['status'] === 'PendingPayment';
+$paymentMessage = $isStripe ? match ($detail['status']) {
+    'PendingPayment' => ($payment['payment_status'] ?? '') === 'Creating'
+        ? 'HIFIVE has yet to verify the Stripe checkout session. Refresh to check its current status.'
+        : 'Stripe has yet to confirm payment.',
+    'Cancelled', 'Expired' => 'The unpaid checkout is closed.',
+    'PaymentFailed' => 'The test payment did not complete.',
+    default => ($detail['payment_status'] ?? '') === 'Paid' ? 'Test payment confirmed.' : '',
+} : '';
+?>
+<section class="admin-order-payment" aria-labelledby="admin-order-payment-title">
+    <h3 id="admin-order-payment-title">Payment record</h3>
+    <?php if ($isStripe): ?><p>Stripe sandbox · No real money collected.</p><?php endif; ?>
+    <?php if ($paymentPending): ?><p><strong>Payment pending</strong></p><?php endif; ?>
+    <?php if ($paymentMessage !== ''): ?><p><?=e($paymentMessage)?></p><?php endif; ?>
+    <?php if ($payment): ?>
+        <p><?=e($payment['payment_method'].' · '.$payment['payment_status'].' · '.$payment['payment_reference'])?><br>
+        <?=money($payment['amount'])?> · <?=e($payment['paid_at']??'Not paid')?></p>
+    <?php endif; ?>
+    <?php if ($paymentPending): ?>
+        <div class="order-payment-actions">
+            <form method="post">
+                <?php admin_hidden('stripe_refresh', 'orders', (int)$detail['id']); ?>
+                <button type="submit" class="btn btn-outline">Refresh payment status</button>
+            </form>
+            <form method="post" data-confirm="Reserved stock is released once Stripe confirms the checkout can no longer be paid."
+                  data-confirm-title="Cancel this unpaid order?" data-confirm-label="Cancel unpaid order" data-confirm-cancel-label="Keep order">
+                <?php admin_hidden('stripe_cancel', 'orders', (int)$detail['id']); ?>
+                <button type="submit" class="btn btn-danger">Cancel unpaid order</button>
+            </form>
+        </div>
+    <?php endif; ?>
+</section>
 <h3>Status history</h3><?php foreach(all('SELECT h.*,u.name actor FROM order_status_history h LEFT JOIN users u ON u.id=h.actor_user_id WHERE h.order_id=? ORDER BY h.id',[$detail['id']]) as $h):?><p><?=e(($h['from_status']??'New').' → '.$h['to_status'])?> · <?=e($h['actor']??'System')?> · <?=e($h['changed_at'])?></p><?php endforeach;?><p>Last administrator: <?=e($detail['updated_by']??'Not updated by an administrator')?></p></div></section><?php endif;?>
 <form method="get" class="inline-form"><input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="orders"><label>Reference, customer name or email<input name="search" value="<?=e($search)?>" maxlength="100"></label><label>Status<select name="status"><option value="">All</option><?php foreach(['PendingPayment','Confirmed','Processing','Shipped','Completed','Cancelled','Expired','PaymentFailed'] as $s):?><option <?=$s===$status?'selected':''?>><?=e($s)?></option><?php endforeach;?></select></label><button class="btn btn-outline">Search</button><a href="<?=e(url('admin',['section'=>'orders']))?>">Clear</a></form>
 <section class="admin-card"><h2>Order register</h2><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>

@@ -5,7 +5,19 @@ $stripeOrder=($o['payment_provider']??'')==='stripe';$pending=$o['status']==='Pe
 $payment=one('SELECT * FROM payments WHERE order_id=?',[$o['id']]);
 ?>
 <header class="commerce-heading order-confirm-heading"><p class="eyebrow">YOUR HIFIVE / ORDER DETAILS</p><?php if($accepted):?><span class="order-check" aria-hidden="true">✓</span><?php endif;?><h1><?=e($titles[$o['status']]??'Your order record.')?></h1><p><?=$accepted?'Thank you for choosing HIFIVE. Your selection is saved below.':($pending?'Complete your test payment to confirm this selection.':'The current status and details are saved below.')?></p><div class="order-meta"><strong><?=e($o['reference'])?></strong><span class="badge"><?=e($o['status'])?></span><time><?=e($o['created_at'])?></time></div></header>
-<?php if($pending&&$stripeOrder):?><p class="notice info">Your selected stock is reserved while this test checkout is open.</p><a class="btn" href="<?=e(url('payment',['order'=>$o['id']]))?>">Continue payment ↗</a><?php endif;?>
+<?php if($pending&&$stripeOrder):?>
+<p class="notice info">Your selected stock is reserved while this test checkout is open.</p>
+<div class="order-payment-actions">
+    <a class="btn" href="<?=e(url('payment',['order'=>$o['id']]))?>">Continue payment ↗</a>
+    <form method="post" data-confirm="Your items will stay in your shopping bag."
+          data-confirm-title="Cancel this unpaid order?" data-confirm-label="Cancel unpaid order" data-confirm-cancel-label="Keep order">
+        <?=token()?>
+        <input type="hidden" name="action" value="stripe_cancel">
+        <input type="hidden" name="id" value="<?=(int)$o['id']?>">
+        <button type="submit" class="text-button danger">Cancel unpaid order</button>
+    </form>
+</div>
+<?php endif;?>
 <div class="commerce-layout order-detail-layout"><section class="order-selection"><h2>Your selection</h2><?php foreach(all('SELECT * FROM order_items WHERE order_id=?',[$o['id']]) as $r):?><article class="order-piece"><img src="<?=e(safe_image($r['image']))?>" alt="<?=e($r['name'])?>" width="112" height="148"><div><h3><?=e($r['name'])?></h3><p><?=e($r['color'].' / '.$r['size'])?></p><p>Quantity <?=$r['quantity']?></p><?php if($o['status']==='Completed'):?><a href="<?=e(url('product',['id'=>$r['product_id']]))?>#reviews">Write / edit review ↗</a><?php endif;?></div><strong><?=money((float)$r['unit_price']*$r['quantity'])?></strong></article><?php endforeach;?></section>
 <aside class="commerce-summary order-detail-summary"><h2>Delivery details</h2><p class="order-delivery"><?=e($o['recipient'])?><br><?=e($o['phone'])?><br><?=e($o['address'])?></p><div class="commerce-totals"><p class="summary-line"><span>Subtotal</span><span><?=money($o['subtotal'])?></span></p><p class="summary-line"><span>Discount <?=e($o['promo_code_used']??'')?></span><span>−<?=money($o['discount_amount'])?></span></p><p class="summary-line"><span>Delivery</span><span><?=money($o['shipping'])?></span></p><p class="summary-line summary-total"><span>Total <small>MYR</small></span><strong><?=money($o['total'])?></strong></p></div>
 <details class="order-payment-record"><summary>Payment record · <?=e($payment['payment_status']??$o['payment_status'])?></summary><dl class="payment-facts"><div><dt>Method</dt><dd><?=e($payment['payment_method']??($stripeOrder?'Stripe test':'Simulated'))?></dd></div><div><dt>Amount</dt><dd><?=money($payment['amount']??$o['total'])?></dd></div><div><dt>Status</dt><dd><?=e($payment['payment_status']??$o['payment_status'])?></dd></div><div><dt>Paid at</dt><dd><?=e($payment['paid_at']??'Not paid')?></dd></div><?php if($payment):?><div class="payment-reference-row"><dt>Payment reference</dt><dd><?=e($payment['payment_reference'])?></dd></div><?php endif;?></dl></details><p class="checkout-test-note"><?=$stripeOrder?'Stripe sandbox order':'Demonstration order'?> · No real money collected.</p>
