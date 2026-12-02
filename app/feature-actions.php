@@ -127,7 +127,7 @@ if($action==='review'){
         }
         db()->commit();
     }
-    flash('Review saved.');go('product',['id'=>$pid]);
+    flash('Review saved.');header('Location: '.url('product',['id'=>$pid]).'#reviews',true,303);exit;
 }
 if($action==='assistant_message'||$action==='assistant_reset'){
     require_once __DIR__.'/recommendations.php';require_once __DIR__.'/assistant-service.php';

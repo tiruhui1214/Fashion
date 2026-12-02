@@ -17,5 +17,9 @@
 .reviews .review-photo-field input[type="file"]{max-width:100%}
 .reviews .review-reply{margin-top:1rem;padding-inline-start:1rem;border-inline-start:2px solid var(--line);overflow-wrap:anywhere}
 .reviews .review-reply p{white-space:pre-wrap}
+.reviews .review-editor summary{width:fit-content;min-height:44px;align-content:center;text-decoration:underline;cursor:pointer}
+.reviews .review-editor[open] form{margin-block:8px 16px}
+.reviews .review-editor-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.reviews .review-editor-actions .text-button{min-height:44px}
 .reviews .review-controls select:focus-visible,.reviews .review-controls button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:540px){.reviews .review-controls label{width:100%;min-width:0}.reviews .review-controls button{width:100%}}

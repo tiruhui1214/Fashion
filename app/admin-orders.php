@@ -7,9 +7,40 @@ $orders=all('SELECT o.*,u.email FROM orders o JOIN users u ON u.id=o.user_id'.$o
 $orderListParams=['section'=>'orders','list_page'=>$orderPaging['page'],'search'=>$search,'status'=>$status];
 $detail=isset($_GET['view'])?one('SELECT o.*,u.email,a.name updated_by FROM orders o JOIN users u ON u.id=o.user_id LEFT JOIN users a ON a.id=o.last_status_updated_by_admin_id WHERE o.id=?',[(int)$_GET['view']]):null;
 ?>
-<?php if($detail):?><section class="admin-card" data-order-details="<?=e((string)$detail['id'])?>"><header class="admin-editor-header"><h2 id="admin-order-details-title">Order <?=e($detail['reference'])?></h2><a class="btn btn-outline" href="<?=e(url('admin',$orderListParams))?>" data-order-details-close aria-label="Close order details">&times;</a></header><div class="admin-editor-body"><p>Status: <?=e($detail['status'])?></p><p><?=e($detail['recipient'].' · '.$detail['phone'].' · '.$detail['email'])?><br><?=e($detail['address'])?></p>
-<?php foreach(all('SELECT * FROM order_items WHERE order_id=?',[$detail['id']]) as $item):?><p><?=e($item['name'].' / '.$item['color'].' / '.$item['size'])?> × <?=$item['quantity']?> — <?=money((float)$item['unit_price']*$item['quantity'])?></p><?php endforeach;?>
-<p>Subtotal: <?=money($detail['subtotal'])?> · Discount: <?=money($detail['discount_amount'])?> <?=e($detail['promo_code_used']??'')?> · Shipping: <?=money($detail['shipping'])?></p><strong>Total: <?=money($detail['total'])?></strong>
+<?php if($detail):?>
+<section class="admin-card" data-order-details="<?=e((string)$detail['id'])?>">
+<header class="admin-editor-header">
+    <div>
+        <h2 id="admin-order-details-title">Order <?=e($detail['reference'])?></h2>
+        <span class="badge admin-order-status"><?=e($detail['status']==='PendingPayment'?'Pending payment':$detail['status'])?></span>
+    </div>
+    <a class="btn btn-outline" href="<?=e(url('admin',$orderListParams))?>" data-order-details-close aria-label="Close order details">&times;</a>
+</header>
+<div class="admin-editor-body admin-order-body">
+<div class="admin-order-columns">
+    <section aria-labelledby="admin-order-items-title">
+        <h3 id="admin-order-items-title">Order items</h3>
+        <ul class="admin-order-items">
+            <?php foreach(all('SELECT * FROM order_items WHERE order_id=?',[$detail['id']]) as $item):?>
+            <li>
+                <div><strong><?=e($item['name'])?></strong><small><?=e($item['color'].' · '.$item['size'])?> · Qty <?=(int)$item['quantity']?></small></div>
+                <span><?=money((float)$item['unit_price']*$item['quantity'])?></span>
+            </li>
+            <?php endforeach;?>
+        </ul>
+        <dl class="admin-order-totals">
+            <div><dt>Subtotal</dt><dd><?=money($detail['subtotal'])?></dd></div>
+            <div><dt>Discount<?=!empty($detail['promo_code_used'])?' · '.e($detail['promo_code_used']):''?></dt><dd><?=money($detail['discount_amount'])?></dd></div>
+            <div><dt>Delivery</dt><dd><?=money($detail['shipping'])?></dd></div>
+            <div class="admin-order-total"><dt>Total</dt><dd><?=money($detail['total'])?></dd></div>
+        </dl>
+    </section>
+    <section aria-labelledby="admin-order-delivery-title">
+        <h3 id="admin-order-delivery-title">Delivery details</h3>
+        <p><strong><?=e($detail['recipient'])?></strong><br><?=e($detail['address'])?></p>
+        <p><?=e($detail['phone'])?><br><?=e($detail['email'])?></p>
+    </section>
+</div>
 <?php
 $payment = one('SELECT * FROM payments WHERE order_id=?', [$detail['id']]);
 $isStripe = ($detail['payment_provider'] ?? '') === 'stripe';
@@ -25,13 +56,19 @@ $paymentMessage = $isStripe ? match ($detail['status']) {
 ?>
 <section class="admin-order-payment" aria-labelledby="admin-order-payment-title">
     <h3 id="admin-order-payment-title">Payment record</h3>
-    <?php if ($isStripe): ?><p>Stripe sandbox · No real money collected.</p><?php endif; ?>
-    <?php if ($paymentPending): ?><p><strong>Payment pending</strong></p><?php endif; ?>
-    <?php if ($paymentMessage !== ''): ?><p><?=e($paymentMessage)?></p><?php endif; ?>
     <?php if ($payment): ?>
-        <p><?=e($payment['payment_method'].' · '.$payment['payment_status'].' · '.$payment['payment_reference'])?><br>
-        <?=money($payment['amount'])?> · <?=e($payment['paid_at']??'Not paid')?></p>
+        <p><strong><?=e($paymentPending?'Payment pending':$payment['payment_status'])?> · <?=money($payment['amount'])?></strong></p>
+        <dl class="admin-order-payment-facts">
+            <div><dt>Method</dt><dd><?=e($payment['payment_method'])?></dd></div>
+            <?php if($paymentPending):?><div><dt>Payment status</dt><dd><?=e($payment['payment_status'])?></dd></div><?php endif;?>
+            <div><dt>Paid at</dt><dd><?=e($payment['paid_at']??'Not paid')?></dd></div>
+            <div class="admin-order-payment-reference"><dt>Payment reference</dt><dd><?=e($payment['payment_reference'])?></dd></div>
+        </dl>
+    <?php elseif ($paymentPending): ?>
+        <p><strong>Payment pending</strong></p>
     <?php endif; ?>
+    <?php if ($isStripe): ?><p><small>Stripe sandbox · No real money collected.</small></p><?php endif; ?>
+    <?php if ($paymentMessage !== ''): ?><p><?=e($paymentMessage)?></p><?php endif; ?>
     <?php if ($paymentPending): ?>
         <div class="order-payment-actions">
             <form method="post">
@@ -46,7 +83,21 @@ $paymentMessage = $isStripe ? match ($detail['status']) {
         </div>
     <?php endif; ?>
 </section>
-<h3>Status history</h3><?php foreach(all('SELECT h.*,u.name actor FROM order_status_history h LEFT JOIN users u ON u.id=h.actor_user_id WHERE h.order_id=? ORDER BY h.id',[$detail['id']]) as $h):?><p><?=e(($h['from_status']??'New').' → '.$h['to_status'])?> · <?=e($h['actor']??'System')?> · <?=e($h['changed_at'])?></p><?php endforeach;?><p>Last administrator: <?=e($detail['updated_by']??'Not updated by an administrator')?></p></div></section><?php endif;?>
+<section aria-labelledby="admin-order-history-title">
+    <h3 id="admin-order-history-title">Status history</h3>
+    <ol class="admin-order-history">
+        <?php foreach(all('SELECT h.*,u.name actor FROM order_status_history h LEFT JOIN users u ON u.id=h.actor_user_id WHERE h.order_id=? ORDER BY h.id',[$detail['id']]) as $h):?>
+        <li>
+            <strong><?=e(($h['from_status']??'New').' → '.$h['to_status'])?></strong>
+            <span><?=e($h['actor']??'System')?> · <?=e($h['changed_at'])?></span>
+        </li>
+        <?php endforeach;?>
+    </ol>
+    <p><small>Last administrator: <?=e($detail['updated_by']??'Not updated by an administrator')?></small></p>
+</section>
+</div>
+</section>
+<?php endif;?>
 <form method="get" class="inline-form"><input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="orders"><label>Reference, customer name or email<input name="search" value="<?=e($search)?>" maxlength="100"></label><label>Status<select name="status"><option value="">All</option><?php foreach(['PendingPayment','Confirmed','Processing','Shipped','Completed','Cancelled','Expired','PaymentFailed'] as $s):?><option <?=$s===$status?'selected':''?>><?=e($s)?></option><?php endforeach;?></select></label><button class="btn btn-outline">Search</button><a href="<?=e(url('admin',['section'=>'orders']))?>">Clear</a></form>
 <section class="admin-card"><h2>Order register</h2><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>
 <?php foreach($orders as $o):?><tr><td><a class="text-link" href="<?=e(url('admin',$orderListParams+['view'=>$o['id']]))?>" data-order-details-view="<?=e((string)$o['id'])?>" aria-label="View details for order <?=e($o['reference'])?>"><?=e($o['reference'])?></a><small><?=e($o['created_at'])?></small></td><td><?=e($o['email'])?></td><td><?=money($o['total'])?></td><td><?=e($o['status'])?></td><td>

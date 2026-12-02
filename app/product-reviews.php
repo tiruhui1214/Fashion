@@ -62,7 +62,7 @@ foreach(($variants??[]) as $reviewVariant){
 
 <?php if(!$reviews):?><p><?=(int)$summary['review_count']===0?'No published reviews yet.':'No reviews match this rating. Choose another rating or clear the review filters.'?></p><?php endif;?>
 
-<?php foreach($reviews as $r):?><article class="review"><strong><?=e($r['name'])?></strong><span><?=str_repeat('★',(int)$r['rating'])?></span><p><?=e($r['comment'])?></p>
+<?php $ownShown=false;foreach($reviews as $r):?><article class="review"><strong><?=e($r['name'])?></strong><span><?=str_repeat('★',(int)$r['rating'])?></span><p><?=e($r['comment'])?></p>
 <?php if(isset($reviewPhotos[$r['id']])):$photoUrl=review_photo_url($reviewPhotos[$r['id']]);?>
 <a class="review-photo-link" href="<?=e($photoUrl)?>" data-review-photo-open aria-label="Enlarge review photo by <?=e($r['name'])?>">
     <img class="review-photo-thumb" src="<?=e($photoUrl)?>" alt="Review photo by <?=e($r['name'])?>" width="96" height="96" loading="lazy">
@@ -70,7 +70,9 @@ foreach(($variants??[]) as $reviewVariant){
 <?php endif;?>
 <?php if(isset($replies[$r['id']])):?>
 <div class="review-reply"><strong>HIFIVE reply</strong><p><?=e($replies[$r['id']])?></p></div>
-<?php endif;?></article><?php endforeach;?>
+<?php endif;?>
+<?php if($own && (int)$own['id']===(int)$r['id']):$ownShown=true;require __DIR__.'/review-editor.php';endif;?>
+</article><?php endforeach;?>
 
 <?php if(array_intersect_key($reviewPhotos,array_flip(array_column($reviews,'id')))):?>
 <dialog class="review-photo-dialog" data-review-photo-dialog aria-label="Review photo">
@@ -79,27 +81,17 @@ foreach(($variants??[]) as $reviewVariant){
 </dialog>
 <?php endif;?>
 
-<?php if($eligible):?>
-
-<?php if($own&&$own['is_hidden']):?><p class="notice info">Your review is hidden by moderation. Editing it does not automatically publish it.</p><?php endif;?>
-
-<form method="post" enctype="multipart/form-data" class="form-grid narrow"><?=token()?><input type="hidden" name="action" value="review"><input type="hidden" name="product_id" value="<?=$pid?>"><fieldset class="rating-field"><legend>Your rating</legend><div class="rating-stars"><?php for($i=5;$i>=1;$i--):?><label class="rating-choice"><input type="radio" name="rating" value="<?=$i?>" required <?=(int)($old['rating']??$own['rating']??5)===$i?'checked':''?>><span aria-hidden="true">★</span><span class="sr-only"><?=$i?> <?=$i===1?'star':'stars'?></span></label><?php endfor;?></div></fieldset><label>Your review<textarea name="comment" maxlength="1500" required><?=old('comment',$own['comment']??'')?></textarea></label>
-<?php if($ownPhoto || review_photo_upload_enabled()):?>
-<fieldset class="review-photo-field" data-review-photo>
-<legend>Review photo (optional)</legend>
-<?php if($ownPhoto):?>
-<img class="review-photo-thumb" src="<?=e(review_photo_url($ownPhoto))?>" alt="Current review photo" width="96" height="96">
-<label class="checkbox"><input type="checkbox" name="remove_review_photo" value="1"> Remove current photo</label>
+<?php if(!$ownShown):?>
+    <?php if($own):?>
+    <div class="review review-own-summary">
+        <h3>Your review</h3>
+        <p><?=e((string)$own['rating'])?> / 5 · <?=e(mb_strimwidth($own['comment'],0,120,'…'))?><?php if($ownPhoto):?> · 1 photo<?php endif;?></p>
+        <?php if($own['is_hidden']):?><p class="notice info">Your review is hidden by moderation. Editing it does not automatically publish it.</p><?php endif;?>
+        <?php require __DIR__.'/review-editor.php';?>
+    </div>
+    <?php elseif($eligible):require __DIR__.'/review-editor.php';?>
+    <?php elseif($currentUser):?><p>Reviews are available after a completed purchase of this product.</p>
+    <?php else:?><a href="<?=e(navigation_login_url('customer',url('product',array_merge(['id'=>$pid],array_filter(array_intersect_key($_GET,array_flip(['stars','sort','variant_id','color','from'])),fn($value)=>is_scalar($value)))).'#reviews'))?>">Sign in to review a completed purchase.</a>
+    <?php endif;?>
 <?php endif;?>
-<?php if(review_photo_upload_enabled()):?>
-<label><?=$ownPhoto?'Choose replacement photo':'Choose a photo'?><input type="file" name="review_photo" accept="image/jpeg,image/png,image/webp" aria-describedby="review-photo-limits"></label>
-<small id="review-photo-limits">One JPG, PNG or WebP, up to 5 MB and 16 megapixels. Only upload a photo you’re comfortable sharing publicly.</small>
-<img class="review-photo-thumb" alt="Selected review photo preview" width="96" height="96" data-review-photo-preview hidden>
-<?php endif;?>
-</fieldset>
-<?php endif;?>
-<button class="btn"><?=$own?'Update review':'Save review'?></button></form>
-
-<?php elseif($currentUser):?><p>Reviews are available after a completed purchase of this product.</p><?php else:?><a href="<?=e(navigation_login_url('customer',url('product',array_merge(['id'=>$pid],array_filter(array_intersect_key($_GET,array_flip(['stars','sort','variant_id','color','from'])),fn($value)=>is_scalar($value)))).'#reviews'))?>">Sign in to review a completed purchase.</a><?php endif;?>
-
-<?php if($own):?><form method="post" data-confirm="Delete your review?"><?=token()?><input type="hidden" name="action" value="review_delete"><input type="hidden" name="product_id" value="<?=$pid?>"><button class="text-button">Delete my review</button></form><?php endif;?></section>
+</section>

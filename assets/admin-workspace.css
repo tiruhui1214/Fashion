@@ -37,6 +37,8 @@
 .page-admin .admin-upload-preview { margin:4px 0 0; display:grid; gap:8px; }
 .page-admin .admin-upload-preview[hidden] { display:none; }
 .page-admin .admin-upload-preview img { display:block; max-width:100%; width:180px; height:140px; object-fit:contain; background:#f4f3ef; border:1px solid var(--line); }
+.page-admin .admin-review-photo { display:inline-block; max-width:100%; }
+.page-admin .admin-review-photo img { width:96px; height:96px; max-width:100%; object-fit:contain; background:var(--surface); }
 .page-admin .admin-upload-preview figcaption { font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
 .page-admin .banner-admin { gap:20px; align-items:start; }
 .page-admin .banner-admin>div { min-width:0; }

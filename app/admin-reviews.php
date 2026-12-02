@@ -21,7 +21,7 @@ $reviewReplies=review_replies_for($reviews);
         <p><?=e($r['customer_name'])?> · <?=$r['customer_deleted']?'Removed by customer':($r['is_hidden']?'Hidden':'Visible')?></p>
         <p><?=e($r['comment'])?></p>
         <?php if(isset($reviewPhotos[$r['id']])):$photoUrl=review_photo_url($reviewPhotos[$r['id']]);?>
-        <a href="<?=e($photoUrl)?>" target="_blank" rel="noopener"><img src="<?=e($photoUrl)?>" alt="Open full-size review photo (new tab)" width="96" loading="lazy"></a>
+        <a class="admin-review-photo" href="<?=e($photoUrl)?>" data-review-photo-open aria-label="Enlarge review photo by <?=e($r['customer_name'])?>"><img src="<?=e($photoUrl)?>" alt="Review photo by <?=e($r['customer_name'])?>" width="96" height="96" loading="lazy"></a>
         <?php endif;?>
         <?php if($r['moderated_at']):?>
         <small>Last moderation: <?=e($r['moderator_name']??'Former administrator')?> · <?=e($r['moderated_at'])?></small>
@@ -56,3 +56,9 @@ $reviewReplies=review_replies_for($reviews);
     </article>
     <?php endforeach;admin_page_links($reviewPaging);?>
 </section>
+<?php if($reviewPhotos):?>
+<dialog class="review-photo-dialog" data-review-photo-dialog aria-label="Review photo">
+    <form method="dialog"><button type="submit" aria-label="Close review photo" autofocus>&times;</button></form>
+    <img alt="">
+</dialog>
+<?php endif;?>
