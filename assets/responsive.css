@@ -279,6 +279,7 @@ html.drawer-open { overflow:hidden; scrollbar-gutter:stable; }
 .order-payment-actions .text-button { min-height:44px; }
 .admin-order-payment { margin-block:20px; padding:16px; border:1px solid var(--line); border-radius:12px; }
 .admin-order-payment .order-payment-actions { margin-top:12px; }
+.admin-order-payment .order-payment-actions .btn.btn-danger { color:#fff; }
 @keyframes admin-editor-in { from { transform:translateX(100%); } to { transform:translateX(0); } }
 @keyframes admin-editor-out { to { transform:translateX(100%); } }
 .admin-editor-header { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:20px 24px; border-bottom:1px solid var(--line); flex:none; }
