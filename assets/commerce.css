@@ -24,3 +24,23 @@
 
 /* Centre the supplied studio photograph within the responsive auth panel. */
 .auth-editorial .auth-art img { object-position:50% 45%; }
+
+.google-signin-form { margin-top:28px; }
+.google-signin-button { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; padding:12px 20px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font:500 14px/1.5 var(--sans); cursor:pointer; transition:background-color .18s,border-color .18s; }
+.google-signin-button:hover:not(:disabled) { background:#f2f1ed; border-color:var(--ink); }
+.google-signin-button:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+.google-signin-button:disabled { cursor:not-allowed; opacity:.6; }
+.google-unavailable { font-size:12px; line-height:1.6; color:var(--muted); margin-top:8px; }
+.auth-divider { display:flex; align-items:center; gap:14px; margin:24px 0; color:var(--muted); font-size:12px; }
+.auth-divider:before,.auth-divider:after { content:''; flex:1; height:1px; background:var(--line); }
+.auth-editorial .auth-divider+.auth-form { margin-top:0; }
+.google-account-link { margin-top:28px; }
+.google-account-link form { max-width:420px; }
+@media(prefers-reduced-motion:reduce) { .google-signin-button { transition:none; } }
+
+.auth-help { color:var(--muted); font-size:14px; line-height:1.7; margin-top:18px; }
+.auth-forgot { text-align:right; font-size:13px; margin-top:18px; }
+.verification-code { letter-spacing:.3em; font-size:22px; text-align:center; }
+.email-resend { display:flex; justify-content:center; margin-top:20px; }
+.email-resend .text-button { min-height:44px; padding:8px 16px; }
+.email-resend .text-button:disabled { opacity:.6; cursor:wait; }

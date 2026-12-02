@@ -1,10 +1,11 @@
 <?php
 if ($_SERVER['REQUEST_METHOD'] !== 'POST')
     return;
+require_once __DIR__.'/email-auth.php';
 $wishlistJson = ($_POST['action'] ?? '') === 'wishlist' && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
 $cartJson = in_array($_POST['action'] ?? '', ['cart_add', 'cart_select', 'cart_update', 'cart_delete', 'cart_variant_edit'], true) && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
 $asyncJson = $wishlistJson || $cartJson;
-$authJson=in_array($_POST['action']??'', ['login','register'],true)&&str_contains($_SERVER['HTTP_ACCEPT']??'','application/json');
+$authJson=in_array($_POST['action']??'', ['login','register','email_forgot','email_verify','email_resend','email_reset'],true)&&str_contains($_SERVER['HTTP_ACCEPT']??'','application/json');
 if ($cartJson)
     require_once __DIR__ . '/cart-drawer.php';
 $asyncReply = static function (array $body, int $status = 200): never {
@@ -26,6 +27,19 @@ try {
     } else
         check_csrf();
     $action = (string) ($_POST['action'] ?? '');
+    if($action==='google_start'){require_once __DIR__.'/google-auth.php';google_start();}
+    if(in_array($action,['email_forgot','email_verify','email_resend','email_reset'],true)||($action==='register'&&email_enabled())){
+        if(user())throw new RuntimeException('Sign out before starting email verification or password recovery.');
+        $destination=match($action){
+            'register'=>email_request_registration($_POST),
+            'email_forgot'=>email_request_reset($_POST),
+            'email_verify'=>email_verify(is_string($_POST['code']??null)?$_POST['code']:''),
+            'email_resend'=>email_resend(),
+            'email_reset'=>email_reset_password($_POST)
+        };
+        if($authJson)$asyncReply(['ok'=>true,'redirect_url'=>$destination]);
+        header('Location: '.$destination);exit;
+    }
     if (in_array($action, ['register', 'login'], true)) {
         $email = strtolower(text_input('email', 190));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL))
@@ -49,6 +63,7 @@ try {
         }
         session_regenerate_id(true);
         $_SESSION['uid'] = (int) $u['id'];
+        $_SESSION['auth_version']=email_current_version((int)$u['id']);
         $_SESSION['chat_ui_epoch'] = bin2hex(random_bytes(12));
         $_SESSION['navigation_epoch'] = bin2hex(random_bytes(12));
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
@@ -144,7 +159,7 @@ try {
         $_SESSION['field_errors'] = ['action' => (string)($_POST['action'] ?? ''), 'errors' => $ex instanceof FormValidationException ? $ex->errors : [], 'item_id' => $ex instanceof FormValidationException ? $ex->itemId : null, 'record_id' => is_scalar($_POST['id'] ?? null) ? (string) $_POST['id'] : null];
     flash($message, 'error');
     // Keep normal field values across the redirect; never retain passwords, tokens or uploaded files.
-    $_SESSION['old'] = array_filter($_POST, fn($value, $key) => is_scalar($value) && !in_array($key, ['password', 'confirm_password', 'csrf', 'checkout_key'], true), ARRAY_FILTER_USE_BOTH);
+    $_SESSION['old'] = array_filter($_POST, fn($value, $key) => is_scalar($value) && !in_array($key, ['password', 'confirm_password', 'current_password', 'code', 'csrf', 'checkout_key'], true), ARRAY_FILTER_USE_BOTH);
 }
 header('Location: ' . url((string) ($_GET['page'] ?? 'home'), array_diff_key($_GET, ['page' => true])));
 exit;

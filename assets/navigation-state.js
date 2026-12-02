@@ -44,7 +44,7 @@
   if(!form.matches('.auth-form')||!window.fetch)return;
   event.preventDefault();if(authenticating)return;authenticating=true;
   const submit=event.submitter||form.querySelector('[type=submit],button'),previous=submit?.innerHTML;
-  const body=new FormData(form);if(submit){submit.disabled=true;submit.textContent=action==='register'?'Creating account…':'Signing in…';}
+  const body=new FormData(form);if(submit){submit.disabled=true;submit.textContent=({register:'Continuing…',email_forgot:'Requesting code…',email_verify:'Verifying…',email_resend:'Requesting code…',email_reset:'Updating password…'})[action]||'Signing in…';}
   let note=form.querySelector('[data-auth-error]');if(!note){note=document.createElement('p');note.dataset.authError='';note.className='notice error';note.setAttribute('role','alert');form.prepend(note);}note.hidden=true;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
   try{
@@ -81,10 +81,17 @@
   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   const link=event.target.closest('a[href]');if(!link||link.target||link.hasAttribute('download'))return;
   const target=new URL(link.href,location.href);if(target.origin!==location.origin||target.pathname!==location.pathname)return;
-  const authPages=['login','register','adminlogin'],destination=target.searchParams.get('page');
+  const authPages=['login','register','adminlogin','forgot_password','verify_email','reset_password'],destination=target.searchParams.get('page');
   if(authPages.includes(page)&&authPages.includes(destination)){event.preventDefault();location.replace(target.href);return;}
   if(link.closest('.reviews')&&destination==='login'){event.preventDefault();signIn(target.href,target.searchParams.get('return_to')||'index.php'+location.search+'#reviews');return;}
   if(authPages.includes(page)&&link.closest('.auth-secondary')&&!authPages.includes(destination)){event.preventDefault();location.replace(target.href);}
  });
  window.hifiveNavigation={save,signIn};
 })();
+
+// A single OTP field supports paste and platform autofill. The server enforces cooldown too.
+document.querySelectorAll('[data-resend-seconds]').forEach(button=>{
+ const readyAt=Date.now()+Number(button.dataset.resendSeconds)*1000;
+ const update=()=>{const remaining=Math.max(0,Math.ceil((readyAt-Date.now())/1000));button.disabled=remaining>0;button.textContent=remaining?'Resend in '+remaining+'s':'Resend code';if(!remaining)clearInterval(timer);};
+ const timer=setInterval(update,1000);update();
+});

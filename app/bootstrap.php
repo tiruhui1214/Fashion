@@ -6,6 +6,7 @@ session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => 
 session_start();
 const ROOT = __DIR__ . '/..';
 require_once __DIR__.'/navigation.php';
+require_once __DIR__.'/email-auth.php';
 function e($value): string { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
 function url(string $page = 'home', array $params = []): string { return 'index.php?' . http_build_query(['page'=>$page]+$params); }
 function go(string $page = 'home', array $params = []): void { header('Location: '.url($page,$params)); exit; }
@@ -18,7 +19,12 @@ function db(): PDO { static $pdo; if(!$pdo) { $c=config(); $pdo=new PDO("mysql:h
 function query(string $sql,array $params=[]): PDOStatement { $s=db()->prepare($sql); $s->execute($params); return $s; }
 function all(string $sql,array $params=[]): array { return query($sql,$params)->fetchAll(); }
 function one(string $sql,array $params=[]): ?array { return query($sql,$params)->fetch()?:null; }
-function user(): ?array { return empty($_SESSION['uid'])?null:one('SELECT id,name,email,phone,role FROM users WHERE id=? AND active=1',[$_SESSION['uid']]); }
+function user(): ?array {
+ if(empty($_SESSION['uid']))return null;
+ $account=one('SELECT id,name,email,phone,role FROM users WHERE id=? AND active=1',[$_SESSION['uid']]);
+ if($account&&email_current_version((int)$account['id'])!==(int)($_SESSION['auth_version']??0)){$_SESSION=[];session_regenerate_id(true);return null;}
+ return $account;
+}
 function login_required(): array { $u=user(); if(!$u) {flash('Please sign in to continue.','info');header('Location: '.navigation_login_url());exit;} return $u; }
 function admin_required(): array { $u=user(); if(!$u) {flash('Please sign in as an administrator.','info');header('Location: '.navigation_login_url('admin'));exit;} if($u['role']!=='admin') {http_response_code(403);exit('Access denied. Administrator access is required.');} return $u; }
 function money($value): string { return 'RM '.number_format((float)$value,2); }

@@ -131,4 +131,9 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                         </div>
                     </article><?php endforeach; ?>
             <?php endif; ?>
+<?php if($accountTab==='details'&&$currentUser['role']==='customer'):require_once __DIR__.'/google-auth.php';if(google_ready()):$googleLinked=one('SELECT user_id FROM auth_google_identities WHERE user_id=?',[(int)$currentUser['id']]);?>
+<section class="account-summary google-account-link"><h3>Google sign-in</h3>
+<?php if($googleLinked):?><p>Your Google account is linked. You can use Continue with Google to sign in.</p>
+<?php else:?><p>Confirm your current password, then choose the Google account you want to link.</p><form method="post" class="form-grid"><?=token()?><input type="hidden" name="action" value="google_start"><input type="hidden" name="google_mode" value="link"><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><button class="btn btn-outline" type="submit">Link Google account</button></form><?php endif;?></section>
+<?php endif;endif;?>
 <?php require __DIR__ . '/account-shell-end.php'; ?>

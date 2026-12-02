@@ -11,3 +11,5 @@
 /payment.local.php
 
 /.vscode/sftp.json
+
+/auth.local.php

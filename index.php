@@ -17,6 +17,7 @@ try {
     exit('The store could not load its database records. Check the PHP error log and database configuration.');
 }
 $page = (string) ($_GET['page'] ?? 'home');
+if($page==='google_callback'){require_once __DIR__.'/app/google-auth.php';google_callback();}
 if ($page === 'review_photo') {
     session_write_close();
     require_once __DIR__ . '/app/review-photos.php';
@@ -85,7 +86,7 @@ if ($page === 'assistant_api') {
 if ($page === 'assistant') {
     go('home', ['chat' => 'open']);
 }
-$allowed = ['home', 'newin', 'search', 'catalog', 'product', 'login', 'adminlogin', 'register', 'account', 'wishlist', 'cart', 'checkout', 'orders', 'order', 'payment', 'about', 'help', 'admin', 'assistant'];
+$allowed = ['home', 'newin', 'search', 'catalog', 'product', 'login', 'adminlogin', 'register', 'forgot_password', 'verify_email', 'reset_password', 'account', 'wishlist', 'cart', 'checkout', 'orders', 'order', 'payment', 'about', 'help', 'admin', 'assistant'];
 if (!in_array($page, $allowed, true)) {
     $page = '404';
     http_response_code(404);
@@ -124,7 +125,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>" defer></script><?php if ($page === 'newin'): ?>
         <link rel="stylesheet" href="assets/new-in.css?v=<?= filemtime(__DIR__ . '/assets/new-in.css') ?>">
         <script src="assets/new-in.js?v=<?= filemtime(__DIR__ . '/assets/new-in.js') ?>" defer></script>
-    <?php endif; ?><?php if ($currentUser && !in_array($page, ['admin', 'login', 'adminlogin', 'register'], true)): ?>
+    <?php endif; ?><?php if ($currentUser && !in_array($page, ['admin', 'login', 'adminlogin', 'register', 'forgot_password', 'verify_email', 'reset_password'], true)): ?>
         <link rel="stylesheet" href="assets/chatbot.css?v=<?= filemtime(__DIR__ . '/assets/chatbot.css') ?>">
         <script src="assets/chatbot.js?v=<?= filemtime(__DIR__ . '/assets/chatbot.js') ?>" defer></script><?php endif; ?>
     <link rel="stylesheet" href="assets/motion.css?v=<?= filemtime(__DIR__ . '/assets/motion.css') ?>">
@@ -222,7 +223,9 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <main id="main">
         <?php
         try {
-            if ($page === 'admin')
+            if(in_array($page,['forgot_password','verify_email','reset_password'],true))
+                require __DIR__.'/app/email-auth-page.php';
+            elseif ($page === 'admin')
                 require __DIR__ . '/app/admin.php';
             elseif ($page === 'home')
                 require __DIR__ . '/app/home.php';

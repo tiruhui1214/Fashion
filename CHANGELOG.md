@@ -958,3 +958,21 @@
 - Preserved footer links, underline feedback, entry motion and mobile stacking.
 
 - Swapped the two backgrounds: warm-white service section (#F7F6F2), pale warm-grey footer (#EAE7E1); layout and motion retained.
+
+## 2026-12-02 — Google customer sign-in integration
+
+- Added configurable Continue with Google on customer sign-in/register and explicit password-confirmed account linking in account details.
+- Added an additive Google identity migration; retained existing password accounts and prevented automatic email-only merging or admin access through Google.
+- Added state, nonce, PKCE, signed ID-token validation, one-use callback state, safe return destinations and session rotation.
+- Added private auth configuration exclusions, deployment support and setup instructions. Live OAuth testing still requires the owner's Google credentials and redirect configuration; verification/recovery mail setup remains a separate pending step.
+
+## 2026-12-02 — Gmail email verification and password recovery
+
+- Added email-code verification before creating new email/password customers; preserved existing accounts and Google login.
+- Added customer Forgot password → code verification → new password, one-use reset grants and invalidation of existing sessions.
+- Added six-digit expiry/guess limits, resend cooldown, email/IP rate limits and generic account-recovery responses.
+- Added encrypted email queue, CLI-only Gmail SMTP worker, additive migration, pinned PHPMailer 7.3.0 with license/source hashes and a private-config generator.
+- Added responsive verification forms, paste/autofill input and resend countdown. Credentials, live migration, scheduler and real delivery still require owner setup; no live email is sent during tests.
+
+## 2026-12-02 — Email setup diagnostics
+- Added a CLI-only, read-only mail configuration check with masked PASS/FAIL output and environment-override hints; no credentials or raw errors are displayed.
