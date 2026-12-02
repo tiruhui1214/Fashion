@@ -126,6 +126,7 @@ Webhook 需要公开 HTTPS 地址；本地测试需要转发工具。已有旧�
   | 补货记录 | 在目标数据库导入 `database/migrations/20261129_inventory_restocks.sql` |
   | Stripe 付款 | PHP CLI 执行 `database/migrations/20261201_payments.php`（需先有基础功能表） |
   | 评论照片 | PHP CLI 执行 `database/migrations/20261201_review_photos.php`，并为站点启用 PHP GD（支持 JPEG、PNG、WebP）及 Fileinfo。图片存在数据库中，审核隐藏评论也会隐藏其照片。 |
+  | 管理员回复评论 | 在现有站点数据库通过 phpMyAdmin 导入 `database/review-replies.sql`。每条公开评论可有一条可选的 HIFIVE 回复。 |
   | 聊天历史 | PHP CLI 执行 `database/migrations/20261201_assistant_history.php` |
 
   在项目根目录执行。本地 PHP CLI 示例：`C:\xampp\php\php.exe database/migrations/20261201_payments.php`。新版全新安装已包含这些表。

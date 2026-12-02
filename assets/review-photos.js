@@ -1,5 +1,27 @@
 'use strict';
 (() => {
+  const dialog = document.querySelector('[data-review-photo-dialog]');
+  if (!dialog?.showModal) return;
+  const image = dialog.querySelector('img');
+  let opener;
+  for (const link of document.querySelectorAll('[data-review-photo-open]')) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = link;
+      image.alt = link.querySelector('img').alt;
+      image.src = link.href;
+      dialog.showModal();
+    });
+  }
+  dialog.addEventListener('close', () => {
+    image.removeAttribute('src');
+    opener?.focus({ preventScroll: true });
+  });
+})();
+
+(() => {
   const field = document.querySelector('[data-review-photo]');
   const input = field?.querySelector('input[type="file"]');
   if (!input) return;

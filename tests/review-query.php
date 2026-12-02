@@ -24,7 +24,10 @@ echo "PASS: review whitelist, publication exclusion, five ratings and stable sor
 // Render the real component against the same isolated database, including malformed GET values.
 function all($sql,$params=[]){global $db;$s=$db->prepare($sql);$s->execute($params);return $s->fetchAll(PDO::FETCH_ASSOC);}
 function one($sql,$params=[]){
-    if(str_contains($sql,'information_schema.TABLES'))$sql="SELECT 1 FROM sqlite_master WHERE type='table' AND name='review_photos'";
+    if(str_contains($sql,'information_schema.TABLES')){
+        $params=[str_contains($sql,'review_replies')?'review_replies':'review_photos'];
+        $sql="SELECT 1 FROM sqlite_master WHERE type='table' AND name=?";
+    }
     return all($sql,$params)[0]??null;
 }
 function e($value){return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
@@ -35,8 +38,12 @@ function render_reviews($query,$count=7){
     ob_start();require __DIR__.'/../app/product-reviews.php';return ob_get_clean();
 }
 $db->exec("CREATE TABLE review_photos(review_id INTEGER PRIMARY KEY, photo_key TEXT); INSERT INTO review_photos VALUES(5,'visible-photo'),(7,'hidden-photo'),(8,'deleted-photo')");
+$db->exec("CREATE TABLE review_replies(review_id INTEGER PRIMARY KEY, reply TEXT); INSERT INTO review_replies VALUES(5,'Thanks <3'),(7,'Hidden reply'),(8,'Deleted reply')");
 $html=render_reviews(['stars'=>'5','sort'=>'highest','variant_id'=>'12','color'=>'Sage']);
+check(str_contains($html,'HIFIVE reply')&&str_contains($html,'Thanks &lt;3'),'published replies render as escaped text');
+check(!str_contains($html,'Hidden reply')&&!str_contains($html,'Deleted reply'),'replies respect review visibility');
 check(str_contains($html,'key=visible-photo')&&!str_contains($html,'key=hidden-photo')&&!str_contains($html,'key=deleted-photo'),'only published review photos appear');
+check(str_contains($html,'data-review-photo-open')&&str_contains($html,'data-review-photo-dialog'),'published photo has an enlargement link and dialog');
 check(str_contains($html,'action="index.php#reviews"'),'GET form anchored');
 check(str_contains($html,'name="variant_id" value="12"')&&str_contains($html,'name="color" value="Sage"'),'valid variant context retained');
 check(str_contains($html,'7 reviews')&&str_contains($html,'2 reviews shown'),'summary remains full count');
@@ -48,4 +55,5 @@ $db->exec('UPDATE reviews SET is_hidden=1 WHERE product_id=8 AND rating=1');
 $html=render_reviews(['stars'=>'1'],6);check(str_contains($html,'No reviews match this rating.'),'filtered empty distinguishes published reviews');
 $db->exec('UPDATE reviews SET is_hidden=1 WHERE product_id=8');
 $html=render_reviews([],0);check(str_contains($html,'No published reviews yet.'),'empty publication message');
+check(!str_contains($html,'data-review-photo-dialog'),'no enlargement dialog without published photos');
 echo "PASS: real review component GET, context, summary and empty-state rendering\n";

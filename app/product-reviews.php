@@ -2,6 +2,7 @@
 
 require_once __DIR__.'/review-query.php';
 require_once __DIR__.'/review-photos.php';
+require_once __DIR__.'/review-replies.php';
 require_once __DIR__.'/navigation.php';
 
 $reviewFilters=review_filters($_GET);
@@ -23,6 +24,7 @@ $eligible=$currentUser&&one("SELECT o.id FROM orders o JOIN order_items i ON i.o
 $reviewQuery=review_public_query($pid,$reviewFilters);
 
 $reviews=all($reviewQuery['sql'],$reviewQuery['params']);
+$replies=review_replies_for($reviews);
 $reviewPhotos=review_photo_tokens($own?array_merge($reviews,[$own]):$reviews);
 $ownPhoto=$reviewPhotos[$own['id']??0]??null;
 
@@ -62,8 +64,20 @@ foreach(($variants??[]) as $reviewVariant){
 
 <?php foreach($reviews as $r):?><article class="review"><strong><?=e($r['name'])?></strong><span><?=str_repeat('★',(int)$r['rating'])?></span><p><?=e($r['comment'])?></p>
 <?php if(isset($reviewPhotos[$r['id']])):$photoUrl=review_photo_url($reviewPhotos[$r['id']]);?>
-<img class="review-photo-thumb" src="<?=e($photoUrl)?>" alt="Review photo by <?=e($r['name'])?>" width="96" height="96" loading="lazy">
+<a class="review-photo-link" href="<?=e($photoUrl)?>" data-review-photo-open aria-label="Enlarge review photo by <?=e($r['name'])?>">
+    <img class="review-photo-thumb" src="<?=e($photoUrl)?>" alt="Review photo by <?=e($r['name'])?>" width="96" height="96" loading="lazy">
+</a>
+<?php endif;?>
+<?php if(isset($replies[$r['id']])):?>
+<div class="review-reply"><strong>HIFIVE reply</strong><p><?=e($replies[$r['id']])?></p></div>
 <?php endif;?></article><?php endforeach;?>
+
+<?php if(array_intersect_key($reviewPhotos,array_flip(array_column($reviews,'id')))):?>
+<dialog class="review-photo-dialog" data-review-photo-dialog aria-label="Review photo">
+    <form method="dialog"><button type="submit" aria-label="Close review photo" autofocus>&times;</button></form>
+    <img alt="">
+</dialog>
+<?php endif;?>
 
 <?php if($eligible):?>
 
