@@ -9,10 +9,15 @@ function afield(string $name,string $label,$value='',string $type='text',bool $r
  $examples=['name'=>'e.g. Relaxed Linen Shirt','price'=>'e.g. 129.90','description'=>'e.g. A relaxed fit with a button front and breathable fabric.','material'=>'e.g. 100% cotton. Machine wash cold.','style'=>'e.g. minimalist, smart casual','occasion'=>'e.g. work, dinner','color'=>'e.g. Clay','sku'=>'e.g. HF-W-SHIRT-CLAY-M','minimum_stock_level'=>'e.g. 5','email'=>'e.g. customer@example.com','phone'=>'e.g. 0123456789','title'=>'e.g. The everyday edit','subtitle'=>'e.g. Considered pieces for every day.','link'=>'e.g. index.php?page=catalog','button_text'=>'e.g. Explore the collection','image_alt'=>'e.g. Model wearing a clay linen shirt'];
  if($name==='name'&&str_contains($label,'Customer'))$examples['name']='e.g. Aina Tan';
  if($name==='name'&&str_contains($label,'Category'))$examples['name']='e.g. Shirts';
+ if($name==='price')$type='number';
+ $limits=['name'=>str_contains($label,'Customer')||str_contains($label,'Category')?100:150,'email'=>190,'description'=>10000,'material'=>255,'style'=>255,'occasion'=>255,'sku'=>100,'title'=>150,'subtitle'=>255,'link'=>255,'button_text'=>100,'image_alt'=>255];
+ $maxLength=isset($limits[$name])?' maxlength="'.$limits[$name].'"':'';
+ $numberAttrs=$name==='price'?' min="0.01" max="999999.99" step="0.01"':($type==='number'?' min="0" step="1"':'');
  $placeholder=isset($examples[$name])&&!in_array($type,['file','color','password'],true)?' placeholder="'.e($examples[$name]).'"':'';
+ if($name==='phone'){require_once __DIR__.'/phone.php';echo '<label>'.e($label);phone_input($name,(string)$value,$required);echo '</label>';return;}
  echo '<label>'.e($label);
- if($type==='textarea')echo '<textarea name="'.e($name).'"'.$placeholder.' '.($required?'required':'').'>'.e($value).'</textarea>';
- else echo '<input name="'.e($name).'" type="'.e($type).'"'.$placeholder.' '.($type==='file'?'accept="image/jpeg,image/png,image/webp"':'value="'.e($value).'"').' '.($required?'required':'').($type==='number'?' min="0" step="1"':'').($name==='price'?' inputmode="decimal"':'').($type==='password'?' autocomplete="new-password"':'').'>';
+ if($type==='textarea')echo '<textarea name="'.e($name).'"'.$placeholder.$maxLength.' '.($required?'required':'').'>'.e($value).'</textarea>';
+ else echo '<input name="'.e($name).'" type="'.e($type).'"'.$placeholder.$maxLength.' '.($type==='file'?'accept="image/jpeg,image/png,image/webp"':'value="'.e($value).'"').' '.($required?'required':'').$numberAttrs.($name==='price'?' inputmode="decimal"':'').($type==='password'?' autocomplete="new-password" minlength="15" maxlength="72"':'').'>';
  echo '</label>';
 }
 function aselect(string $name,string $label,array $options,$value=''): void {global $old;if(!empty($GLOBALS['admin_form_restore']))$value=$old[$name]??$value;echo '<label>'.e($label).'<select name="'.e($name).'" required>';foreach($options as $key=>$text)echo '<option value="'.e($key).'" '.((string)$value===(string)$key?'selected':'').'>'.e($text).'</option>';echo '</select></label>';}

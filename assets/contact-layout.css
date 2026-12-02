@@ -106,7 +106,7 @@ body .service-strip.service-promises { display:grid; grid-template-columns:repea
 .service-promises .service-promise { display:flex; align-items:center; justify-content:center; padding:0 16px; min-width:0; }
 .service-promises h3 { font:500 14px/1.5 var(--sans); margin:0 0 5px; letter-spacing:0; }
 .service-promises p { font:400 12px/1.7 var(--sans); margin:0; color:#656a65; }
-body .site-footer { --paper:#eae7e1; --ink:#292d2b; --muted:#656a65; --line:#292d2b24; background:#eae7e1; color:var(--ink); border-top:0; }
+body .site-footer { --paper:#eae7e1; --ink:#292d2b; --muted:#656a65; --line:#292d2b24; background:linear-gradient(180deg,#f7f6f2 0%,#eae7e1 55%,#ded9d0 100%); color:var(--ink); border-top:0; }
 body .site-footer p,body .site-footer small,body .site-footer .footer-bottom { color:var(--muted); }
 body .site-footer h3,body .site-footer .brand-name { color:var(--ink); }
 body .site-footer a[href]:not(.wordmark):not(:has(img,svg)),body .site-footer a[href]:not(.wordmark):not(:has(img,svg)):hover { color:var(--muted); }

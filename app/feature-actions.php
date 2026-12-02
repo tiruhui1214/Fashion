@@ -1,9 +1,21 @@
 <?php
 // Included only after login_required() and check_csrf() in actions.php.
+if($action==='profile_password_reset'){
+    if($u['role']!=='customer')throw new RuntimeException('Use the customer password recovery flow.');
+    $destination=email_request_reset(['email'=>$u['email'],'return_to'=>url('account',['tab'=>'details'])]);
+    $challenge=$_SESSION['email_challenge'];$_SESSION=['email_challenge'=>$challenge];session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));
+    flash('Reset code requested. Check your account email.','info');header('Location: '.$destination);exit;
+}
 if($action==='profile'){
     $name=text_input('name',100);$email=strtolower(text_input('email',190));$phone=validated_phone(scalar_value($_POST,'phone'),true);
     if(!filter_var($email,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Enter a valid email address.');
     if(one('SELECT id FROM users WHERE email=? AND id<>?',[$email,$uid]))throw new RuntimeException('Email is already in use.');
+    if(strcasecmp($email,$u['email'])!==0){
+        if(strcasecmp(scalar_value($_POST,'confirm_email'),$email)!==0)throw new FormValidationException('Confirm your new email address.',['confirm_email'=>'Enter the same new email address.']);
+        $account=one('SELECT password_hash FROM users WHERE id=?',[$uid]);
+        if(!$account||!password_verify(is_string($_POST['current_password']??null)?$_POST['current_password']:'',$account['password_hash']))throw new FormValidationException('Confirm your current password to change email.',['current_password'=>'Your current password is incorrect.']);
+        if(email_schema_ready())query('UPDATE auth_security SET email_verified_at=NULL WHERE user_id=?',[$uid]);
+    }
     query('UPDATE users SET name=?,email=?,phone=? WHERE id=?',[$name,$email,$phone,$uid]);flash('Profile updated.');go('account',['tab'=>'details']);
 }
 if($action==='address_save'){

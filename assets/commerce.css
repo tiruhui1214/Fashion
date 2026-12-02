@@ -44,3 +44,13 @@
 .email-resend { display:flex; justify-content:center; margin-top:20px; }
 .email-resend .text-button { min-height:44px; padding:8px 16px; }
 .email-resend .text-button:disabled { opacity:.6; cursor:wait; }
+
+/* Shared geometry prevents customer/admin forms from resizing the photograph. */
+.auth-editorial.auth-layout { align-items:start; }
+.auth-editorial .auth-art { height:760px; min-height:760px; }
+.auth-editorial .auth-panel { min-height:760px; display:flex; align-items:center; }
+.auth-editorial .auth-form-wrap { width:100%; }
+.google-signin-button { display:grid; grid-template-columns:20px minmax(0,1fr) 20px; gap:10px; padding-inline:16px; }
+.google-signin-button:after { content:''; width:20px; }
+.google-signin-button>img { display:block; width:20px; height:20px; object-fit:contain; }
+@media(max-width:700px) { .auth-editorial .auth-art { height:300px; min-height:300px; }.auth-editorial .auth-panel { min-height:0; } }

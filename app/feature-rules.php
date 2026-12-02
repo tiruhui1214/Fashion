@@ -23,10 +23,12 @@ function checkout_fingerprint(array $rows,array $quote): string {
 }
 function size_options(): array {return ['XS','S','M','L','XL','XXL','3-4Y','5-6Y','7-8Y','9-10Y'];}
 function malaysia_states(): array {return ['Johor','Kedah','Kelantan','Kuala Lumpur','Labuan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Putrajaya','Sabah','Sarawak','Selangor','Terengganu'];}
+require_once __DIR__.'/phone.php';
 function validated_phone(string $phone,bool $optional=false): string {
-    if($optional&&$phone==='')return '';
-    if(!preg_match('/^[+0-9 ()-]{8,30}$/D',$phone)||strlen(preg_replace('/\D/','',$phone))<8)throw new FormValidationException('Enter a valid phone number.',['phone'=>'Enter a valid phone number.']);
-    return $phone;
+    if($optional&&trim($phone)==='')return '';
+    $national=phone_national($phone);
+    if(!preg_match('/^[1-9][0-9]{7,9}$/D',$national))throw new FormValidationException('Enter a valid Malaysian phone number.',['phone'=>'Enter 8–10 digits after +60, without the leading 0.']);
+    return '+60'.$national;
 }
 function address_values(array $input): array {
     $result=[];
@@ -35,7 +37,7 @@ function address_values(array $input): array {
         if(($v===''&&$key!=='line2')||mb_strlen($v)>$limit)throw new FormValidationException('Enter a valid '.str_replace('_',' ',$key).'.',[$key=>'Enter a valid '.str_replace('_',' ',$key).'.']);
         $result[$key]=$v;
     }
-    validated_phone($result['phone']);
+    $result['phone']=validated_phone($result['phone']);
     if(!preg_match('/^\d{5}$/D',$result['postcode']))throw new FormValidationException('Enter a five-digit Malaysian postcode.',['postcode'=>'Enter a five-digit Malaysian postcode.']);
     if(!in_array($result['state'],malaysia_states(),true)||$result['country']!=='Malaysia')throw new FormValidationException('Choose a Malaysian state. Delivery is within Malaysia.',['state'=>'Choose a Malaysian state.']);
     $result['is_default']=scalar_value($input,'is_default')==='1'?1:0;

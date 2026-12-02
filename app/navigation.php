@@ -7,7 +7,7 @@ function navigation_target(mixed $raw,string $role='customer'):?string {
  if(!in_array($path,['','index.php',$script],true))return null;
  parse_str($parts['query']??'',$query);$page=$query['page']??'';
  $routes=['home'=>['chat'],'catalog'=>['department','search','category','color','size','max_price','sort','list_page'],'product'=>['id','from','stars','sort','variant_id','color'],'newin'=>[],'search'=>['q','search'],'wishlist'=>['list_page'],'cart'=>[],'checkout'=>[],'orders'=>['list_page'],'order'=>['id'],'account'=>['tab','address','new_address'],'about'=>[],'help'=>['topic'],'payment'=>['order']];
- if($role==='admin')$routes['admin']=['section','search','status','visibility','product_id','edit','view','restock','list_page','range','add'];
+ if($role==='admin')$routes['admin']=['section','search','status','visibility','product_id','edit','view','restock','list_page','range','add','gallery_edit'];
  if(!is_string($page)||!array_key_exists($page,$routes))return null;
  $safe=['page'=>$page];foreach($routes[$page] as $key){if(isset($query[$key])&&is_scalar($query[$key])&&strlen((string)$query[$key])<=1200)$safe[$key]=(string)$query[$key];}
  $fragment=$parts['fragment']??'';$fragment=preg_match('/^[a-zA-Z0-9_-]{1,80}$/D',$fragment)?'#'.$fragment:'';

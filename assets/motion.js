@@ -33,17 +33,22 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   // Position every flash/AJAX toast below the currently visible navigation.
-  const navigation = document.querySelector('.site-header') || document.querySelector('.admin-top');
+  let navigation = document.querySelector('.site-header') || document.querySelector('.admin-top');
   let navFrame = 0;
   const positionNotices = () => {
     navFrame = 0;
+    navigation = document.querySelector('.site-header') || document.querySelector('.admin-top');
     let bottom = navigation?.getBoundingClientRect().bottom || 0;
+    const accountPanel=document.querySelector('.admin-account-panel:not([hidden])');
+    if(accountPanel)bottom=Math.max(bottom,accountPanel.getBoundingClientRect().bottom);
     const menu = navigation?.querySelector('.main-nav.open');
     if (menu) bottom = Math.max(bottom, menu.getBoundingClientRect().bottom);
     document.documentElement.style.setProperty('--notification-top', `${Math.max(0,bottom)+12}px`);
   };
   const scheduleNotices = () => { if (!navFrame) navFrame = requestAnimationFrame(positionNotices); };
   positionNotices();
+  document.addEventListener('DOMContentLoaded',scheduleNotices);
+  if('MutationObserver' in window)new MutationObserver(records=>{if(records.some(record=>record.type==='attributes'?record.target.matches('.admin-account-panel,.admin-account-trigger'):[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches('.admin-top,.notice.toast')||node.querySelector?.('.admin-top,.notice.toast')))))scheduleNotices();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-expanded']});
   window.addEventListener('scroll', scheduleNotices, { passive:true });
   window.addEventListener('resize', scheduleNotices, { passive:true });
   window.addEventListener('pageshow', scheduleNotices);

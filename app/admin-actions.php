@@ -42,10 +42,14 @@ elseif($action==='admin_category_save'){
  $values=[$dep,text_input('name',80),upload('image',$old['image']??'',true)];
  if($id)query('UPDATE categories SET department=?,name=?,image=? WHERE id=?',array_merge($values,[$id]));else query('INSERT INTO categories(department,name,image) VALUES(?,?,?)',$values);$section='categories';
 }elseif($action==='admin_category_delete'){query('DELETE FROM categories WHERE id=?',[$id]);$section='categories';}
-elseif($action==='admin_gallery_add'){
- $product=integer_input('product_id',1);if(!one('SELECT id FROM products WHERE id=?',[$product]))throw new RuntimeException('Product not found.');
- query('INSERT INTO product_images(product_id,color,image) VALUES(?,?,?)',[$product,text_input('color',60),upload('image','',true)]);$section='inventory';
-}elseif($action==='admin_gallery_delete'){query('DELETE FROM product_images WHERE id=?',[$id]);$section='inventory';}
+elseif(in_array($action,['admin_gallery_add','admin_gallery_save'],true)){
+ require_once __DIR__.'/gallery-service.php';$product=integer_input('product_id',1);
+ save_product_photo($product,$action==='admin_gallery_save'?$id:0,scalar_value($_POST,'color'));
+ flash($action==='admin_gallery_save'?'Product photo updated.':'Product photo added.');go('admin',admin_list_return('inventory',['product_id'=>$product]));
+}elseif($action==='admin_gallery_delete'){
+ $photo=one('SELECT product_id FROM product_images WHERE id=?',[$id]);if(!$photo)throw new RuntimeException('Photo not found.');
+ query('DELETE FROM product_images WHERE id=?',[$id]);flash('Product photo removed.');go('admin',admin_list_return('inventory',['product_id'=>(int)$photo['product_id']]));
+}
 elseif($action==='admin_order_delete'){
  db()->beginTransaction();$order=one('SELECT * FROM orders WHERE id=? FOR UPDATE',[$id]);
  if(($order['payment_provider']??'')==='stripe')throw new RuntimeException('Stripe test orders are retained for payment audit.');

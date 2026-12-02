@@ -14,6 +14,8 @@ $requestedProductId = filter_var($_GET['product_id'] ?? null, FILTER_VALIDATE_IN
 $productId = (int)($restocking['product_id'] ?? $requestedProductId ?? $editing['product_id'] ?? array_key_first($products) ?? 0);
 $variantPaging=admin_page_window((int)(one('SELECT COUNT(*) n FROM variants WHERE product_id=?',[$productId])['n']??0),$_GET['list_page']??1);
 $inventoryUrl = url('admin', ['section' => 'inventory', 'product_id' => $productId]);
+$galleryId=max(0,(int)scalar_value($_GET,'gallery_edit','0'));
+$galleryEditing=$galleryId?one('SELECT * FROM product_images WHERE id=? AND product_id=?',[$galleryId,$productId]):null;
 ?>
 <?php $workspaceProduct=$productId?one('SELECT id,name FROM products WHERE id=?',[$productId]):null;
 if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
@@ -110,24 +112,28 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
             </table>
         </div>
         <?php admin_page_links($variantPaging);?>
-        <details class="admin-gallery-editor" <?=($old['action']??'')==='admin_gallery_add'?'open':''?>><summary>Product gallery · model / detail photos</summary><div class="admin-editor-content">
+        <details class="admin-gallery-editor" <?=($galleryEditing||in_array($old['action']??'',['admin_gallery_add','admin_gallery_save'],true))?'open':''?>><summary>Product gallery · model / detail photos</summary><div class="admin-editor-content">
         <div class="gallery-admin">
             <?php foreach (all('SELECT * FROM product_images WHERE product_id=?', [$productId]) as $image): ?>
                 <article>
                     <img src="<?=e(safe_image($image['image']))?>" alt="<?=e($image['color'])?>">
                     <p><?=e($image['color'])?></p>
-                    <?php delete_form('admin_gallery_delete', 'inventory', (int)$image['id']); ?>
+                    <div class="gallery-photo-actions"><a class="text-link" href="<?=e(url('admin',['section'=>'inventory','product_id'=>$productId,'gallery_edit'=>$image['id'],'list_page'=>$variantPaging['page']]))?>">Edit photo</a><?php delete_form('admin_gallery_delete', 'inventory', (int)$image['id']); ?></div>
                 </article>
             <?php endforeach; ?>
         </div>
         <form method="post" enctype="multipart/form-data" class="form-grid">
-            <?php admin_hidden('admin_gallery_add', 'inventory'); ?>
+            <?php if($galleryId&&!$galleryEditing):?><p class="notice error">Photo not found for this product.</p><?php endif;?>
+            <h3><?=$galleryEditing?'Edit detail photo':'Add detail photo'?></h3>
+            <?php admin_hidden($galleryEditing?'admin_gallery_save':'admin_gallery_add', 'inventory',(int)($galleryEditing['id']??0)); ?>
             <input type="hidden" name="product_id" value="<?=$productId?>">
             <?php
-            afield('color', 'Exact colour name');
-            afield('image', 'Additional image', '', 'file');
+            afield('color', 'Exact colour name',$galleryEditing['color']??'');
+            afield('image', $galleryEditing?'Replace photo (optional)':'Additional image', '', 'file',!$galleryEditing);
             ?>
-            <button class="btn btn-outline">Add gallery photo</button>
+            <?php if($galleryEditing):?><img class="gallery-current-photo" src="<?=e(safe_image($galleryEditing['image']))?>" alt="Current product detail photo"><small>Leave the file field empty to keep this photo.</small><?php endif;?>
+            <button class="btn btn-outline"><?=$galleryEditing?'Save photo':'Add gallery photo'?></button>
+            <?php if($galleryEditing):?><a class="text-link" href="<?=e($inventoryUrl)?>">Cancel editing / add another photo</a><?php endif;?>
         </form>
     </div></details></section>
 

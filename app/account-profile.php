@@ -53,12 +53,10 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                 <h2>My details</h2>
                 <form method="post" class="form-grid account-details-form"><?= token() ?><input type="hidden" name="action"
                         value="profile">
-                    <?php foreach (['name' => 'Full name', 'email' => 'Email address', 'phone' => 'Phone (optional)'] as $key => $label): ?><label><?= e($label) ?><input
-                                name="<?= e($key) ?>" type="<?= $key === 'email' ? 'email' : ($key === 'phone' ? 'tel' : 'text') ?>"
-                                value="<?= old($key, $currentUser[$key] ?? '') ?>"
-                                maxlength="<?= $key === 'email' ? 190 : ($key === 'phone' ? 30 : 100) ?>"
-                                <?= $key === 'phone' ? '' : 'required' ?>></label><?php endforeach; ?><button class="btn">Save
-                        details</button></form>
+                    <label>Full name<input name="name" value="<?=old('name',$currentUser['name'])?>" maxlength="100" autocomplete="name" required></label>
+                    <label>Email address<input name="email" type="email" value="<?=old('email',$currentUser['email'])?>" maxlength="190" autocomplete="email" data-profile-email="<?=e($currentUser['email'])?>" required></label>
+                    <div class="profile-email-proof"><p>Changing your email? Confirm the new address and your current password.</p><label>Confirm new email<input type="email" name="confirm_email" maxlength="190" autocomplete="off" value="<?=old('confirm_email')?>"></label><label>Current password<input type="password" name="current_password" autocomplete="current-password"></label></div>
+                    <label>Phone (optional)<?php require_once __DIR__.'/phone.php';phone_input('phone',old('phone',$currentUser['phone']??''),false);?></label><button class="btn">Save details</button></form>
             <?php elseif ($accountTab === 'addresses'): ?>
                 <div class="account-section-heading">
                     <h2>Saved addresses</h2><?php if (!$showAddressForm): ?><a class="btn secondary"
@@ -131,9 +129,12 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                         </div>
                     </article><?php endforeach; ?>
             <?php endif; ?>
-<?php if($accountTab==='details'&&$currentUser['role']==='customer'):require_once __DIR__.'/google-auth.php';if(google_ready()):$googleLinked=one('SELECT user_id FROM auth_google_identities WHERE user_id=?',[(int)$currentUser['id']]);?>
-<section class="account-summary google-account-link"><h3>Google sign-in</h3>
-<?php if($googleLinked):?><p>Your Google account is linked. You can use Continue with Google to sign in.</p>
-<?php else:?><p>Confirm your current password, then choose the Google account you want to link.</p><form method="post" class="form-grid"><?=token()?><input type="hidden" name="action" value="google_start"><input type="hidden" name="google_mode" value="link"><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><button class="btn btn-outline" type="submit">Link Google account</button></form><?php endif;?></section>
-<?php endif;endif;?>
+<?php if($accountTab==='details'&&$currentUser['role']==='customer'):require_once __DIR__.'/google-auth.php';$googleAvailable=google_ready();$googleLinked=google_schema_ready()?one('SELECT user_id FROM auth_google_identities WHERE user_id=?',[(int)$currentUser['id']]):null;?>
+<section class="account-summary account-security"><h3>Account security</h3><div class="account-security-item"><h4>Google sign-in</h4>
+<?php if($googleLinked):?><p>Your Google account is linked. Use Continue with Google to sign in.</p>
+<?php elseif($googleAvailable):?><p>Confirm your current password, then choose a Google account to link.</p><form method="post" class="form-grid"><?=token()?><input type="hidden" name="action" value="google_start"><input type="hidden" name="google_mode" value="link"><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><button class="btn btn-outline" type="submit">Link Google account</button></form>
+<?php else:?><p>Google sign-in is currently unavailable.</p><button class="btn btn-outline" type="button" disabled>Link Google account</button><?php endif;?></div>
+<div class="account-security-item"><h4>Password</h4><p>Forgot your password? Request a verification code at your account email to choose a new one.</p>
+<form method="post" data-confirm="We will request a reset code for your account email and sign you out to continue." data-confirm-title="Reset your password?" data-confirm-label="Request code" data-confirm-cancel-label="Keep account open"><?=token()?><input type="hidden" name="action" value="profile_password_reset"><button class="btn btn-outline" type="submit">Reset password</button></form></div></section>
+<?php endif;?>
 <?php require __DIR__ . '/account-shell-end.php'; ?>

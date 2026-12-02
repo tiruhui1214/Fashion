@@ -976,3 +976,20 @@
 
 ## 2026-12-02 — Email setup diagnostics
 - Added a CLI-only, read-only mail configuration check with masked PASS/FAIL output and environment-override hints; no credentials or raw errors are displayed.
+
+## 2026-12-02 — Account UI, input validation and saved items
+
+- Added Google's official logo to Continue with Google and consistent customer/admin auth photo geometry.
+- Fixed notification header measurement when admin markup loads after the motion script.
+- Added fixed +60 phone controls and canonical server-side storage across customer/admin/address forms.
+- Unified new-password confirmation and stronger length rules, added admin-customer password confirmation and protected profile email changes.
+- Made Google binding status and confirmed password recovery available from account details.
+- Removed unrelated account sidebar from the standalone Wishlist page; retained async saved-item interactions.
+
+## 2026-12-02 — Navigation text and editable detail photos
+
+- Increased desktop navigation to 14 px without shrinking mobile drawer links.
+- Added Edit photo to the product detail gallery, optional replacement uploads, product-bound validation and context-preserving saves/deletes.
+- Corrected native file-button height/padding across customer and admin upload fields.
+
+- Updated the footer to a restrained top-to-bottom warm-white/stone gradient, retaining the existing text, layout and link interactions.

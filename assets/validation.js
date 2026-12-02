@@ -15,9 +15,25 @@
   });
   if(first){for(let parent=first.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;requestAnimationFrame(()=>first.focus({preventScroll:false}));}
  };
- window.hifiveValidation={show,clear};
+ const normalPhone=value=>{let national=value.trim().replace(/[\s()-]+/g,'');if(national.startsWith('0060'))national=national.slice(4);else if(national.startsWith('+60'))national=national.slice(3);else if(national.startsWith('60')&&national.length>=10)national=national.slice(2);if(national.startsWith('0'))national=national.slice(1);return national;};
+ const enhance=(scope=document)=>{
+  scope.querySelectorAll('[data-my-phone]').forEach(input=>{if(input.dataset.phoneReady)return;input.dataset.phoneReady='1';const normalize=()=>{const next=normalPhone(input.value);if(next!==input.value)input.value=next;};input.addEventListener('input',normalize);input.addEventListener('change',normalize);normalize();});
+  scope.querySelectorAll('[data-profile-email]').forEach(input=>{if(input.dataset.emailProofReady)return;input.dataset.emailProofReady='1';const proof=input.form.querySelector('.profile-email-proof');if(!proof)return;const update=()=>{const changed=input.value.trim().toLowerCase()!==input.dataset.profileEmail.toLowerCase();proof.hidden=!changed;proof.querySelectorAll('input').forEach(field=>{field.disabled=!changed;field.required=changed;});};input.addEventListener('input',update);update();});
+ };
+ enhance();new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)enhance(node.parentElement||node);}))).observe(document.body,{childList:true,subtree:true});
+ window.hifiveValidation={show,clear,enhance};
  document.addEventListener('submit',event=>{
   const form=event.target;if(!(form instanceof HTMLFormElement))return;clear(form);
+  const action=form.elements.namedItem('action')?.value;
+  const common={};
+  form.querySelectorAll('[data-my-phone]').forEach(input=>{input.dispatchEvent(new Event('change'));if(input.value&&!/^[1-9][0-9]{7,9}$/.test(input.value))common[input.name]='Enter 8–10 digits after +60, without the leading 0.';});
+  if(['register','email_reset','admin_customer_save'].includes(action)){
+   const password=form.elements.namedItem('password'),confirm=form.elements.namedItem('confirm_password');
+   if(password){if([...password.value].length<15)common.password='Use at least 15 characters.';else if(new TextEncoder().encode(password.value).length>72)common.password='Password is too long. Use fewer characters.';if(confirm&&password.value!==confirm.value)common.confirm_password='Enter the same password again.';}
+  }
+  const email=form.querySelector('[data-profile-email]');
+  if(email&&email.value.trim().toLowerCase()!==email.dataset.profileEmail.toLowerCase()&&form.elements.namedItem('confirm_email')?.value.trim().toLowerCase()!==email.value.trim().toLowerCase())common.confirm_email='Enter the same new email address.';
+  if(Object.keys(common).length){event.preventDefault();show(form,common);return;}
   if(!document.body.classList.contains('page-admin'))return;
   const errors={};
   form.querySelectorAll('input[type="file"]').forEach(input=>{

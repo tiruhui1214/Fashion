@@ -334,3 +334,30 @@ html:has(.admin-restock-modal[open]) { overflow:hidden; }
 @media(max-width:900px) { .admin-product-page-grid { grid-template-columns:minmax(0,1fr); }.admin-product-options { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .admin-product-options,.admin-product-fields { grid-template-columns:minmax(0,1fr); }.admin-product-save>.btn { flex:1; }.admin-restock-body { padding:20px; } }
 @media(prefers-reduced-motion:reduce) { .admin-restock-modal[open] { animation:none; } }
+
+/* One Malaysian country prefix, shared across profile, address and admin forms. */
+body .phone-control { display:flex; align-items:center; min-width:0; width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; overflow:hidden; }
+body .phone-prefix { flex:none; padding:0 14px; color:var(--ink); border-right:1px solid var(--line); line-height:24px; font-size:14px; }
+body .phone-control>input,.page-admin .admin-main .phone-control>input { flex:1; min-width:0; width:100%; max-width:100%; border:0; border-radius:0; background:transparent; box-shadow:none; margin:0; min-height:48px; padding:10px 12px; }
+body .phone-control:focus-within { outline:2px solid var(--ink); outline-offset:2px; }
+body .phone-control>input:focus { outline:0; }
+.profile-email-proof { display:grid; gap:20px; grid-column:1/-1; padding:20px; border:1px solid var(--line); border-radius:10px; }
+.profile-email-proof[hidden] { display:none; }
+.profile-email-proof>p { font-size:13px; line-height:1.6; margin:0; }
+.account-security-item+.account-security-item { margin-top:28px; padding-top:24px; border-top:1px solid var(--line); }
+.account-security-item h4 { font:500 16px/1.5 var(--sans); margin:0 0 12px; }
+.account-security-item p { color:var(--muted); font-size:14px; line-height:1.7; }
+.account-security-item form { max-width:420px; }
+.wishlist-space .product-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media(max-width:700px) { .wishlist-space .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 16px; } }
+body.page-admin .notice.toast { left:auto; right:24px; max-width:min(560px,calc(100vw - 48px)); }
+
+/* Readable storefront navigation; keep the larger drawer navigation on mobile. */
+@media(min-width:1101px) { body .site-header .main-nav a { font-size:14px; letter-spacing:.02em; } }
+/* Native upload controls need room for their own button plus the field padding. */
+body input[type=file],.page-admin .admin-main input[type=file] { width:100%; max-width:100%; min-width:0; height:auto; min-height:68px; padding:10px; box-sizing:border-box; line-height:1.5; }
+body input[type=file]::file-selector-button { min-height:44px; padding:10px 14px; margin:0 12px 0 0; border:1px solid var(--line); border-radius:6px; box-sizing:border-box; font:500 13px/1.4 var(--sans); vertical-align:middle; }
+body input[type=file]::file-selector-button:hover { background:var(--surface); border-color:var(--ink); }
+.gallery-photo-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; }
+.gallery-photo-actions>a,.gallery-photo-actions button { min-height:44px; display:inline-flex; align-items:center; }
+.gallery-current-photo { grid-column:1/-1; width:100%; max-height:240px; object-fit:contain; border:1px solid var(--line); border-radius:8px; padding:8px; }

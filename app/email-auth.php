@@ -41,9 +41,7 @@ function email_rate(string $name,int $window,int $maximum,string $secret,int $no
     query('UPDATE auth_email_limits SET requests=requests+1 WHERE rate_key=?',[$key]);
 }
 function email_password(string $password,string $confirm): string {
-    if(strlen($password)<8||strlen($password)>72)throw new FormValidationException('Use a password between 8 and 72 characters.',['password'=>'Use 8–72 characters.']);
-    if($password!==$confirm)throw new FormValidationException('Passwords do not match.',['confirm_password'=>'Enter the same password.']);
-    return password_hash($password,PASSWORD_DEFAULT);
+    return new_password_hash($password,$confirm);
 }
 function email_address(mixed $raw): string {
     $email=is_string($raw)?strtolower(trim($raw)):'';
@@ -74,7 +72,7 @@ function email_request_registration(array $data): string {
     email_settings();$email=email_address($data['email']??null);$name=is_string($data['name']??null)?trim($data['name']):'';
     if($name===''||mb_strlen($name)>100)throw new FormValidationException('Enter your full name.',['name'=>'Use 1–100 characters.']);
     $hash=email_password((string)($data['password']??''),(string)($data['confirm_password']??''));
-    if(one('SELECT id FROM users WHERE email=?',[$email]))throw new RuntimeException('This email is already registered. Please sign in.');
+    if(one('SELECT id FROM users WHERE email=?',[$email]))throw new FormValidationException('This email is already registered. Please sign in.',['email'=>'This email is already registered.']);
     return email_issue('register',$email,['name'=>$name,'password_hash'=>$hash,'return_to'=>navigation_target($data['return_to']??null)],true);
 }
 function email_fingerprint(array $user,string $secret): string {return hash_hmac('sha256',$user['id'].':'.$user['email'].':'.$user['password_hash'],$secret);}
@@ -110,7 +108,7 @@ function email_verify(string $code): string {
         if(!preg_match('/^[0-9]{6}$/D',$code)||!hash_equals($row['code_hash'],email_code_hash($row['id'],$row['purpose'],$code,$secret))){db()->commit();throw new FormValidationException('The verification code is incorrect.',['code'=>'Enter the latest six-digit code.']);}
         $payload=email_open($row['payload'],$secret);
         if($row['purpose']==='register'){
-            if(one('SELECT id FROM users WHERE email=? FOR UPDATE',[$row['email']]))throw new RuntimeException('This email is already registered. Please sign in.');
+            if(one('SELECT id FROM users WHERE email=? FOR UPDATE',[$row['email']]))throw new FormValidationException('This email is already registered. Please sign in.',['email'=>'This email is already registered.']);
             query("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'customer')",[$payload['name'],$row['email'],$payload['password_hash']]);
             $uid=(int)db()->lastInsertId();query('INSERT INTO auth_security(user_id,session_version,email_verified_at) VALUES(?,0,?)',[$uid,$now]);
         }else{
@@ -139,6 +137,7 @@ function email_reset_password(array $data): string {
     try{
         $account=one("SELECT * FROM users WHERE id=? AND active=1 AND role='customer' FOR UPDATE",[$grant['user_id']]);
         if(!$account||!hash_equals(email_fingerprint($account,$c['email_secret']),$grant['fingerprint']))throw new RuntimeException('Your reset session is no longer valid.');
+        if(password_verify((string)$data['password'],$account['password_hash']))throw new FormValidationException('Choose a password different from your current password.',['password'=>'Use a different new password.']);
         query('UPDATE users SET password_hash=? WHERE id=?',[$hash,$account['id']]);
         query('INSERT IGNORE INTO auth_security(user_id,session_version,email_verified_at) VALUES(?,0,NULL)',[$account['id']]);
         query('UPDATE auth_security SET session_version=session_version+1 WHERE user_id=?',[$account['id']]);

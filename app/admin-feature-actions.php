@@ -7,7 +7,7 @@ if($action==='admin_customer_save'){
     if($id&&!one("SELECT id FROM users WHERE id=? AND role='customer'",[$id]))throw new RuntimeException('Customer not found.');
     if(one('SELECT id FROM users WHERE email=? AND id<>?',[$email,$id]))throw new FormValidationException('Email is already registered.',['email'=>'This email is already registered.']);
     if($id)query("UPDATE users SET name=?,email=?,phone=?,active=? WHERE id=? AND role='customer'",[$name,$email,$phone,$enabled,$id]);
-    else{$password=scalar_value($_POST,'password');if(strlen($password)<8||strlen($password)>72)throw new FormValidationException('Use a password between 8 and 72 characters.',['password'=>'Use 8–72 characters.']);query('INSERT INTO users(name,email,phone,active,password_hash) VALUES(?,?,?,?,?)',[$name,$email,$phone,$enabled,password_hash($password,PASSWORD_DEFAULT)]);}
+    else{$hash=new_password_hash(is_string($_POST['password']??null)?$_POST['password']:'',is_string($_POST['confirm_password']??null)?$_POST['confirm_password']:'');query('INSERT INTO users(name,email,phone,active,password_hash) VALUES(?,?,?,?,?)',[$name,$email,$phone,$enabled,$hash]);}
     flash('Customer saved.');go('admin',admin_list_return('customers'));
 }
 if($action==='admin_product_save'){

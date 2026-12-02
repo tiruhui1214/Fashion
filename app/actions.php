@@ -43,17 +43,14 @@ try {
     if (in_array($action, ['register', 'login'], true)) {
         $email = strtolower(text_input('email', 190));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL))
-            throw new RuntimeException('Enter a valid email address.');
+            throw new FormValidationException('Enter a valid email address.',['email'=>'Enter a valid email address.']);
         $password = (string) ($_POST['password'] ?? '');
         if ($action === 'register') {
             $name = text_input('name', 100);
-            if (strlen($password) < 8 || strlen($password) > 72)
-                throw new RuntimeException('Use a password between 8 and 72 characters.');
-            if ($password !== ($_POST['confirm_password'] ?? ''))
-                throw new RuntimeException('Passwords do not match.');
+            $newHash=new_password_hash($password,(string)($_POST['confirm_password']??''));
             if (one('SELECT id FROM users WHERE email=?', [$email]))
                 throw new RuntimeException('This email is already registered. Please sign in.');
-            query("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'customer')", [$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+            query("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'customer')", [$name, $email, $newHash]);
             $u = ['id' => db()->lastInsertId()];
         } else {
             $loginRole = ($_GET['page'] ?? 'login') === 'adminlogin' ? 'admin' : 'customer';
