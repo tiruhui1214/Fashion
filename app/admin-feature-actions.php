@@ -88,6 +88,25 @@ if($action==='admin_review_moderate'){
     $hidden=integer_input('hidden',0,1);if(!one('SELECT id FROM reviews WHERE id=?',[$id]))throw new RuntimeException('Review not found.');
     query('UPDATE reviews SET is_hidden=?,moderated_by_admin_id=?,moderated_at=? WHERE id=?',[$hidden,(int)$u['id'],date('Y-m-d H:i:s'),$id]);flash('Review moderation saved.');go('admin',admin_list_return('reviews'));
 }
+if (in_array($action, ['admin_review_reply_save', 'admin_review_reply_delete'], true)) {
+    require_once __DIR__.'/review-replies.php';
+    if (!review_replies_available()) throw new RuntimeException('Review replies are not enabled yet.');
+    $remove = $action === 'admin_review_reply_delete';
+    $reply = $remove ? null : text_input('reply', 1500);
+    db()->beginTransaction();
+    $review = one('SELECT id,is_hidden,customer_deleted FROM reviews WHERE id=? FOR UPDATE', [$id]);
+    if (!$review || $review['customer_deleted'] || (!$remove && $review['is_hidden'])) {
+        throw new RuntimeException('Only published reviews can receive a reply.');
+    }
+    if ($remove) {
+        query('DELETE FROM review_replies WHERE review_id=?', [$id]);
+    } else {
+        query('INSERT INTO review_replies(review_id,reply) VALUES(?,?) ON DUPLICATE KEY UPDATE reply=VALUES(reply)', [$id,$reply]);
+    }
+    db()->commit();
+    flash($remove ? 'Reply removed.' : 'Reply published.');
+    go('admin', admin_list_return('reviews'));
+}
 if($action==='admin_order_status'){
     $target=text_input('status',30);db()->beginTransaction();$o=one('SELECT * FROM orders WHERE id=? FOR UPDATE',[$id]);
     if(($o['payment_provider']??'')==='stripe'&&$o['payment_status']!=='Paid')throw new RuntimeException('Only verified paid Stripe orders can enter fulfillment.');

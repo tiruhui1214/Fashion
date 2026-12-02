@@ -120,14 +120,19 @@ try {
         go($u['role'] === 'admin' ? 'admin' : 'orders', $u['role'] === 'admin' ? ['section' => 'orders'] : []);
     } elseif ($action === 'review_delete') {
         require_once __DIR__.'/review-photos.php';
+        require_once __DIR__.'/review-replies.php';
         $productId = integer_input('product_id', 1);
         $withPhotoTable = review_photo_available();
-        if ($withPhotoTable) db()->beginTransaction();
+        $withReplyTable = review_replies_available();
+        if ($withPhotoTable || $withReplyTable) db()->beginTransaction();
         query('UPDATE reviews SET customer_deleted=1 WHERE user_id=? AND product_id=?', [$uid, $productId]);
         if ($withPhotoTable) {
             query('DELETE rp FROM review_photos rp JOIN reviews r ON r.id=rp.review_id WHERE r.user_id=? AND r.product_id=?', [$uid, $productId]);
-            db()->commit();
         }
+        if ($withReplyTable) {
+            query('DELETE rr FROM review_replies rr JOIN reviews r ON r.id=rr.review_id WHERE r.user_id=? AND r.product_id=?', [$uid, $productId]);
+        }
+        if ($withPhotoTable || $withReplyTable) db()->commit();
         flash('Review removed.');
         if (($_GET['page'] ?? '') === 'account')
             go('account', ['tab' => 'reviews']);
