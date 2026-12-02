@@ -1,6 +1,6 @@
 <?php $isAdminLogin=$page==='adminlogin';$isRegister=$page==='register';$authReturn=navigation_target($_GET['return_to']??null,$isAdminLogin?'admin':'customer');$authParams=$authReturn?['return_to'=>$authReturn]:[];$authBrowse=$authReturn;if($authBrowse){parse_str(parse_url($authBrowse,PHP_URL_QUERY)??'',$authBrowseQuery);if(!in_array($authBrowseQuery['page']??'', ['home','catalog','product','newin','search','about','help'],true))$authBrowse=null;} ?>
 <section class="auth-layout auth-editorial">
- <div class="auth-art"><img src="assets/hero-sage.svg" alt="HIFIVE everyday collection illustration"><div><h2>Make room<br>for what matters.</h2></div></div>
+ <div class="auth-art"><img src="assets/auth-editorial.jpg" width="735" height="454" alt="Models wearing autumn tailoring in a fashion studio" decoding="async"><div><h2>Make room<br>for what matters.</h2></div></div>
  <div class="auth-panel"><div class="auth-form-wrap">
   <h1><?=$isAdminLogin?'Admin sign in.':($isRegister?'Make yourself at home.':'Welcome back.')?></h1>
   <!-- Future Google sign-in belongs here, once the real OAuth flow is configured. -->

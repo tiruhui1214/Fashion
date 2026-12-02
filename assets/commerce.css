@@ -21,3 +21,6 @@
 @media(max-width:370px) { .checkout-address-fields { grid-template-columns:minmax(0,1fr); }.checkout-page .checkout-address-option { padding:14px; } }
 
 .field-error { display:block; color:#8b3038; font-size:11px; line-height:1.7; margin-top:6px; }[aria-invalid=true] { border-color:#8b3038 !important; }
+
+/* Centre the supplied studio photograph within the responsive auth panel. */
+.auth-editorial .auth-art img { object-position:50% 45%; }

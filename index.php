@@ -246,9 +246,17 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
         ?>
     </main>
     <?php if ($page !== 'admin'): ?>
+        <?php if($page==='home'): ?>
+        <section class="service-strip service-promises" aria-label="Shopping with HIFIVE">
+            <div class="service-promise"><div><h3>Thoughtfully selected</h3><p>Pieces chosen with care.</p></div></div>
+            <div class="service-promise"><div><h3>Complimentary delivery</h3><p>Across Malaysia on orders of RM 200 or more.</p></div></div>
+            <div class="service-promise"><div><h3>Everyday favourites</h3><p>Made for everyday moments.</p></div></div>
+        </section>
+        <?php else: ?>
         <section class="service-strip"><span>Thoughtfully selected</span><span>Free Malaysia delivery over RM
                 200</span><span>Made for everyday moments</span></section>
-        <footer class="site-footer" data-color-reveal>
+        <?php endif; ?>
+        <footer class="site-footer">
             <div><a class="wordmark footer-brand" href="index.php"><img class="brand-symbol"
                         src="<?= e(brand_asset('brand')) ?>" width="96" height="96" loading="lazy" alt=""><span
                         class="brand-name"><?= e(setting('brand_name', 'HIFIVE')) ?></span></a>

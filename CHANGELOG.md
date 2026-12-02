@@ -940,3 +940,21 @@
 - Standardised top-level admin search/select toolbars, input widths and Search/Clear heights across pages.
 - Aligned Add product with the desktop filter controls; used a deliberate stacked mobile layout.
 - Preserved automatic product/banner selectors and inline list editors.
+
+## 2026-12-02 — Authentication photography
+
+- Replaced the shared sign-in/registration illustration with the supplied studio photograph. Preserved typography, overlay and responsive layout; centred the image crop.
+
+## 2026-12-02 — Service section and footer hierarchy
+
+- Added a warm grey homepage service section with three line icons, concise headings and supporting text.
+- Changed the shared footer to charcoal with readable off-white text while preserving its link layout and underline interactions.
+- Added restrained one-time service entry motion with reduced-motion support and a stacked mobile layout.
+
+## 2026-12-02 — Light footer refinement
+
+- Removed service icons and separators; centred three text-only promises with spacing between them.
+- Used pale warm grey for services and warm white for the shared footer, with charcoal headings and readable grey supporting text.
+- Preserved footer links, underline feedback, entry motion and mobile stacking.
+
+- Swapped the two backgrounds: warm-white service section (#F7F6F2), pale warm-grey footer (#EAE7E1); layout and motion retained.

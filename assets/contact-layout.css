@@ -100,3 +100,17 @@ body .site-footer .footer-utility>a { display:inline-flex; align-items:center; m
 /* Floating action stays on the right and is positioned around the live assistant bounds. */
 .back-top-floating { left:auto; right:24px; bottom:24px; border-radius:50%; width:44px; height:44px; padding:0; }
 @media(max-width:700px) { .back-top-floating { left:auto; right:16px; bottom:16px; } }
+
+/* Quiet text-only service promises above the warm-white footer. */
+body .service-strip.service-promises { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; background:#f7f6f2; color:#292d2b; padding:40px var(--gutter); border:0; text-align:center; }
+.service-promises .service-promise { display:flex; align-items:center; justify-content:center; padding:0 16px; min-width:0; }
+.service-promises h3 { font:500 14px/1.5 var(--sans); margin:0 0 5px; letter-spacing:0; }
+.service-promises p { font:400 12px/1.7 var(--sans); margin:0; color:#656a65; }
+body .site-footer { --paper:#eae7e1; --ink:#292d2b; --muted:#656a65; --line:#292d2b24; background:#eae7e1; color:var(--ink); border-top:0; }
+body .site-footer p,body .site-footer small,body .site-footer .footer-bottom { color:var(--muted); }
+body .site-footer h3,body .site-footer .brand-name { color:var(--ink); }
+body .site-footer a[href]:not(.wordmark):not(:has(img,svg)),body .site-footer a[href]:not(.wordmark):not(:has(img,svg)):hover { color:var(--muted); }
+@media(max-width:700px) {
+ body .service-strip.service-promises { grid-template-columns:minmax(0,1fr); gap:28px; padding:40px var(--gutter); }
+ .service-promises .service-promise { padding:0; }
+}

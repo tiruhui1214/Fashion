@@ -46,6 +46,19 @@
     window.visualViewport?.addEventListener('resize',schedule);
   }
   if (!('IntersectionObserver' in window) || reduced.matches) return;
+  const promises=document.querySelector('.service-promises');
+  if(promises){
+    const services=new IntersectionObserver(entries=>{
+      if(!entries.some(entry=>entry.isIntersecting))return;
+      services.disconnect();if(reduced.matches)return;
+      promises.querySelectorAll('.service-promise').forEach((item,index)=>item.animate?.(
+        [{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],
+        {duration:320,delay:index*90,easing:'ease-out',fill:'backwards'}));
+    },{threshold:.15});
+    services.observe(promises);
+    reduced.addEventListener('change',()=>{if(reduced.matches){services.disconnect();promises.querySelectorAll('.service-promise').forEach(item=>item.getAnimations().forEach(animation=>animation.cancel()));}});
+  }
+
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;

@@ -203,3 +203,5 @@ Admin Add/Edit forms (variants, gallery, categories, homepage banners, promotion
 Admin account actions are grouped under the user icon/name at the top right. View store and confirmed logout are available there. Sidebar groups may remain open together; changing modules opens the current group without collapsing other groups. Expand/collapse uses the shared reduced-motion-aware transition.
 
 Admin filter toolbars use aligned 48 px inputs, Search/Clear actions and the product creation action. Search fields have a bounded desktop width. Small screens stack fields above the actions; automatic selectors retain their immediate-update behaviour.
+
+The homepage service section uses a warm-white background and three text-only service promises above the shared pale warm-grey footer. Mobile stacks the promises vertically. Entry motion runs once and respects reduced motion; footer links retain underline feedback and stable text colour.
