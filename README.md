@@ -269,3 +269,6 @@ Email setup diagnostics: run php database/check-auth-config.php from the project
 - Wishlist is a standalone saved-items page without account navigation. Admin notifications are measured against the rendered header so they do not obscure the account menu.
 
 Desktop top navigation uses 14 px text. Product-detail photos can be replaced under Products → Colours, images & stock: use Variant Edit for the main colour image, or Product gallery → Edit photo for model/detail images. Gallery edits retain the existing photo if no replacement file is selected and return to the same product; JPG/PNG/WebP and 5 MB validation remains. Native upload fields now include enough internal spacing for a 44 px file button on all pages.
+
+
+Customer orders use status tabs. To pay resumes pending checkout; successful payment stays In progress until fulfilment is completed. Cancelled includes cancelled, expired and failed payments, with the exact status shown in each row. During pending payment the bag remains visible read-only; manage or cancel the pending payment before editing it.

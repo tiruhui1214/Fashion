@@ -993,3 +993,6 @@
 - Corrected native file-button height/padding across customer and admin upload fields.
 
 - Updated the footer to a restrained top-to-bottom warm-white/stone gradient, retaining the existing text, layout and link interactions.
+
+
+Orders: add All / To pay / In progress / Completed / Cancelled categories with counts and pagination. Pending-payment bags remain visible read-only; existing payment and inventory guards are retained.

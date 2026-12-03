@@ -1,0 +1,1 @@
+<aside class="notice info cart-payment-notice" aria-label="Pending payment"><strong>Payment pending</strong><p>Your bag is read-only until this payment is completed or cancelled.</p><a class="text-link" href="<?=e(url('payment',['order'=>$pendingPayment['id']]))?>">Manage payment ↗</a></aside>

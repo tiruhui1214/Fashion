@@ -101,6 +101,7 @@ check(one('SELECT status FROM orders')['status']==='PendingPayment'&&one('SELECT
 // Render the actual pending checkout/payment/drawer templates with isolated records.
 function e($value):string{return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
 function token():string{return '<input name="csrf" value="fixture" type="hidden">';}
+function safe_image($value):string{return (string)$value;}
 reset_fixture();$result=$start();$currentUser=['id'=>1];$_GET=['order'=>$result['order_id']];$page='checkout';
 ob_start();require $codeRoot.'/app/shop-checkout.php';$html=ob_get_clean();
 check(str_contains($html,'Continue payment')&&!str_contains($html,'checkout-form'),'pending checkout offers resume rather than second checkout');
@@ -108,4 +109,5 @@ ob_start();require $codeRoot.'/app/payment.php';$html=ob_get_clean();
 check(str_contains($html,'stripe_resume')&&str_contains($html,'stripe_cancel')&&str_contains($html,'data-payment-page'),'payment view exposes protected resume/cancel and status polling');
 require $codeRoot.'/app/cart-drawer.php';$payload=cart_drawer_payload(1);
 check(str_contains($payload['html'],'Continue payment')&&!str_contains($payload['html'],'cart_update'),'reserved bag is read-only with resume link');
+check(str_contains($payload['html'],'data-cart-item=')&&!str_contains($payload['html'],'cart_delete')&&!str_contains($payload['html'],'cart_variant_edit')&&!str_contains($payload['html'],'cart_select'),'pending drawer displays products without mutation controls');
 echo $checks." Stripe payment transaction checks passed.\n";
