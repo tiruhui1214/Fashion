@@ -1,23 +1,35 @@
 'use strict';
 (() => {
-  const dialog = document.querySelector('[data-review-photo-dialog]');
-  if (!dialog?.showModal) return;
-  const image = dialog.querySelector('img');
-  let opener;
-  for (const link of document.querySelectorAll('[data-review-photo-open]')) {
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.addEventListener('click', event => {
-      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      opener = link;
-      image.alt = link.querySelector('img').alt;
-      image.src = link.href;
-      dialog.showModal();
-    });
-  }
-  dialog.addEventListener('close', () => {
-    image.removeAttribute('src');
-    opener?.focus({ preventScroll: true });
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('[data-review-photo-open]');
+    if (!link) return;
+    const dialog = document.querySelector('[data-review-photo-dialog]');
+    if (!dialog?.showModal) return;
+    event.preventDefault();
+    const image = dialog.querySelector('img');
+    image.alt = link.querySelector('img').alt;
+    image.src = link.href;
+    dialog.showModal();
+    dialog.addEventListener('close', () => {
+      image.removeAttribute('src');
+      link.focus({ preventScroll: true });
+    }, { once: true });
+  });
+})();
+
+(() => {
+  const editor = document.querySelector('[data-review-editor]');
+  if (!editor) return;
+  const cancel = editor.querySelector('[data-review-edit-cancel]');
+  const form = editor.querySelector('form');
+  cancel.hidden = false;
+  cancel.addEventListener('click', () => {
+    form.reset();
+    form.querySelector('[name="review_photo"]')?.dispatchEvent(new Event('change'));
+    window.hifiveValidation?.clear(form);
+    editor.open = false;
+    editor.querySelector('summary').focus({ preventScroll: true });
   });
 })();
 

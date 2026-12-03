@@ -141,7 +141,6 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <?php endif; ?><?php if ($page === 'product'): ?>
         <link rel="stylesheet" href="assets/product-detail.css?v=<?= filemtime(__DIR__ . '/assets/product-detail.css') ?>">
         <script src="assets/product-detail.js?v=<?= filemtime(__DIR__ . '/assets/product-detail.js') ?>" defer></script>
-        <script src="assets/review-photos.js?v=<?= filemtime(__DIR__ . '/assets/review-photos.js') ?>" defer></script>
     <?php endif; ?><?php if (in_array($page, ['about', 'help'], true)): ?>
         <link rel="stylesheet" href="assets/information.css?v=<?= filemtime(__DIR__ . '/assets/information.css') ?>">
     <?php endif; ?><?php if ($page === 'payment'): ?>
@@ -153,8 +152,10 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <?php endif; ?><?php if ($page !== 'admin'): ?>
         <link rel="stylesheet" href="assets/search.css?v=<?= filemtime(__DIR__ . '/assets/search.css') ?>">
         <script src="assets/search.js?v=<?= filemtime(__DIR__ . '/assets/search.js') ?>" defer></script>
-    <?php endif; ?><?php if ($page === 'product'): ?>
-        <link rel="stylesheet" href="assets/reviews.css?v=<?= filemtime(__DIR__ . '/assets/reviews.css') ?>"><?php endif; ?>
+    <?php endif; ?><?php if (in_array($page, ['product', 'admin'], true)): ?>
+        <link rel="stylesheet" href="assets/reviews.css?v=<?= filemtime(__DIR__ . '/assets/reviews.css') ?>">
+        <script src="assets/review-photos.js?v=<?= filemtime(__DIR__ . '/assets/review-photos.js') ?>" defer></script>
+    <?php endif; ?>
     <link rel="stylesheet" href="assets/validation.css?v=<?= filemtime(__DIR__ . '/assets/validation.css') ?>">
     <script src="assets/validation.js?v=<?= filemtime(__DIR__ . '/assets/validation.js') ?>" defer></script>
     <link rel="stylesheet" href="assets/responsive.css?v=<?= filemtime(__DIR__ . '/assets/responsive.css') ?>">

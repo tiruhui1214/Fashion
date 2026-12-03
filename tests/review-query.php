@@ -32,8 +32,8 @@ function one($sql,$params=[]){
 }
 function e($value){return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
 function url($page,$params=[]){return 'index.php?'.http_build_query(['page'=>$page]+$params);}
-function render_reviews($query,$count=7){
-    $_GET=$query;$p=['id'=>8];$productRating=['average_rating'=>3.4,'review_count'=>$count];$currentUser=null;
+function render_reviews($query,$count=7,$currentUser=null,$old=[]){
+    $_GET=$query;$p=['id'=>8];$productRating=['average_rating'=>3.4,'review_count'=>$count];
     $variants=[['id'=>12,'color'=>'Sage']];
     ob_start();require __DIR__.'/../app/product-reviews.php';return ob_get_clean();
 }
@@ -57,3 +57,18 @@ $db->exec('UPDATE reviews SET is_hidden=1 WHERE product_id=8');
 $html=render_reviews([],0);check(str_contains($html,'No published reviews yet.'),'empty publication message');
 check(!str_contains($html,'data-review-photo-dialog'),'no enlargement dialog without published photos');
 echo "PASS: real review component GET, context, summary and empty-state rendering\n";
+
+function token(){return '<input name="csrf">';}
+function old($key,$default=''){return e($default);}
+$db->exec("INSERT INTO users VALUES(2,'Owner'); UPDATE reviews SET user_id=2,is_hidden=0 WHERE id=5;
+    CREATE TABLE orders(id INTEGER,user_id INTEGER,status TEXT); INSERT INTO orders VALUES(1,2,'Completed');
+    CREATE TABLE order_items(order_id INTEGER,product_id INTEGER); INSERT INTO order_items VALUES(1,8);");
+$html=render_reviews([],1,['id'=>2]);
+check(substr_count($html,'data-review-editor')===1&&str_contains($html,'<details class="review-editor" data-review-editor >'),'posted review shows one collapsed editor');
+check(strpos($html,'data-review-editor')<strpos($html,'</article>'),'editor sits within the posted review');
+$html=render_reviews(['stars'=>'1'],1,['id'=>2]);
+check(str_contains($html,'Your review</h3>')&&str_contains($html,'Edit review</summary>'),'filtered owner can still edit from summary');
+$db->exec('UPDATE reviews SET is_hidden=1 WHERE id=5');
+$html=render_reviews([],0,['id'=>2],['action'=>'review','product_id'=>8]);
+check(str_contains($html,'hidden by moderation')&&str_contains($html,'data-review-editor open'),'hidden review stays editable and failed submissions reopen editor');
+echo "PASS: owner review editor placement and fallback visibility\n";
