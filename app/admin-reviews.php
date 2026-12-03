@@ -1,4 +1,16 @@
 <?php
+$showReviewReport=scalar_value($_GET,'view')==='report';
+?>
+<nav class="admin-review-tabs" aria-label="Reviews and ratings views">
+    <a href="<?=e(url('admin',['section'=>'reviews']))?>" <?=$showReviewReport?'':'aria-current="page"'?>>Review moderation</a>
+    <a href="<?=e(url('admin',['section'=>'reviews','view'=>'report']))?>" <?=$showReviewReport?'aria-current="page"':''?>>Review report</a>
+</nav>
+<?php
+if($showReviewReport){
+    require __DIR__.'/admin-review-report.php';
+    return;
+}
+
 require_once __DIR__.'/review-photos.php';
 require_once __DIR__.'/review-replies.php';
 $search=scalar_value($_GET,'search');$visibility=scalar_value($_GET,'visibility');$where=[];$params=[];
@@ -16,10 +28,11 @@ $reviewReplies=review_replies_for($reviews);
     <h2>Review moderation</h2>
     <?php if(!$reviews):?><p>No reviews found.</p><?php endif;?>
     <?php foreach($reviews as $r):?>
-    <article class="address-card">
+    <article class="address-card admin-review-card">
         <h3><?=e($r['product_name'])?> · <?=$r['rating']?> / 5</h3>
-        <p><?=e($r['customer_name'])?> · <?=$r['customer_deleted']?'Removed by customer':($r['is_hidden']?'Hidden':'Visible')?></p>
-        <p><?=e($r['comment'])?></p>
+        <p class="admin-review-meta"><?=e($r['customer_name'])?> · <?=$r['customer_deleted']?'Removed by customer':($r['is_hidden']?'Hidden':'Visible')?></p>
+        <p class="admin-review-comment"><?=e($r['comment'])?></p>
+        <div class="admin-review-moderation">
         <?php if(isset($reviewPhotos[$r['id']])):$photoUrl=review_photo_url($reviewPhotos[$r['id']]);?>
         <a class="admin-review-photo" href="<?=e($photoUrl)?>" data-review-photo-open aria-label="Enlarge review photo by <?=e($r['customer_name'])?>"><img src="<?=e($photoUrl)?>" alt="Review photo by <?=e($r['customer_name'])?>" width="96" height="96" loading="lazy"></a>
         <?php endif;?>
@@ -31,6 +44,7 @@ $reviewReplies=review_replies_for($reviews);
             <input type="hidden" name="hidden" value="<?=$r['is_hidden']?0:1?>">
             <button class="btn btn-outline"><?=$r['is_hidden']?'Restore review':'Hide review'?></button>
         </form>
+        </div>
         <?php if($repliesAvailable && !$r['customer_deleted']):
             $reply=$reviewReplies[$r['id']]??null;
             $restoreReply=($old['action']??'')==='admin_review_reply_save' && (int)($old['id']??0)===(int)$r['id'];
@@ -38,7 +52,7 @@ $reviewReplies=review_replies_for($reviews);
             <?php if($reply!==null):?><p><strong>HIFIVE reply</strong><br><?=nl2br(e($reply))?></p><?php endif;?>
             <?php if(!$r['is_hidden']):?>
             <details <?=$restoreReply?'open':''?>>
-                <summary><?=$reply===null?'Reply':'Edit reply'?></summary>
+                <summary class="admin-review-reply-link"><?=$reply===null?'Reply':'Edit reply'?></summary>
                 <form method="post" class="form-grid">
                     <?php admin_hidden('admin_review_reply_save','reviews',(int)$r['id']);?>
                     <label>Public reply<textarea name="reply" rows="3" maxlength="1500" required><?=e($restoreReply?($old['reply']??''):($reply??''))?></textarea></label>

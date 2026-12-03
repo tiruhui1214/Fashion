@@ -26,7 +26,7 @@
             <?php endforeach;?>
         </select>
     </label>
-    <button type="submit" class="btn btn-outline">Apply</button>
+    <noscript><button type="submit" class="btn btn-outline">Apply</button></noscript>
 </form>
 <?php if(!$orders):?>
 <div class="empty-state">

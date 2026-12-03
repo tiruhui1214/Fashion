@@ -77,7 +77,10 @@ if(in_array($action,['stripe_resume','stripe_refresh','stripe_cancel'],true)){
   if($paymentOrder['status']==='PendingPayment'&&($session['status']??'')==='open'){header('Location: '.stripe_checkout_url($session),true,303);exit;}
  }else $paymentOrder=stripe_reconcile_order($oid,$action==='stripe_cancel');
  flash($paymentOrder['payment_status']==='Paid'?'Test payment confirmed.':'Payment status: '.$paymentOrder['status'].'.');
- if(($u['role']??'')==='admin')go('admin',['section'=>'orders','view'=>$oid]);
+ if(($u['role']??'')==='admin'){
+  require_once __DIR__.'/admin-pagination.php';
+  go('admin',admin_list_return('orders',['view'=>$oid]));
+ }
  go($paymentOrder['payment_status']==='Paid'?'order':'payment',[($paymentOrder['payment_status']==='Paid'?'id':'order')=>$oid]);
 }
 if($action==='checkout'&&stripe_enabled()){
