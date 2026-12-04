@@ -43,7 +43,7 @@ function upload(string $field,string $existing='',bool $required=false): string 
  $path='uploads/'.bin2hex(random_bytes(16)).'.'.$types[$mime];
  if(!move_uploaded_file($f['tmp_name'],ROOT.'/'.$path))throw new FormValidationException('Cannot save image. Check uploads folder permissions.',[$field=>'Cannot save image. Check uploads folder permissions.']);return $path;
 }
-function cart_rows(int $uid,bool $lock=false): array { return all('SELECT c.id,c.quantity,c.is_selected,v.id variant_id,v.stock,v.color,v.size,v.image,p.id product_id,p.name,p.price,(p.active AND v.active) active,cat.name category,cat.department FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id JOIN categories cat ON cat.id=p.category_id WHERE c.user_id=? ORDER BY v.id'.($lock?' FOR UPDATE':''),[$uid]); }
+function cart_rows(int $uid,bool $lock=false): array { return all('SELECT c.id,c.quantity,c.is_selected,v.id variant_id,v.stock,v.minimum_stock_level,v.color,v.size,v.image,p.id product_id,p.name,p.price,(p.active AND v.active) active,cat.name category,cat.department FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id JOIN categories cat ON cat.id=p.category_id WHERE c.user_id=? ORDER BY c.id DESC'.($lock?' FOR UPDATE':''),[$uid]); }
 function cart_subtotal(array $rows): int { $sum=0;foreach($rows as $r)$sum+=to_cents((string)$r['price'])*(int)$r['quantity'];return $sum; }
 function cancel_order(int $id,int $uid,bool $admin=false): void {
  $stripeOrder=one('SELECT * FROM orders WHERE id=?',[$id]);

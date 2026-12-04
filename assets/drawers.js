@@ -78,8 +78,8 @@
     },300);
   };
   cart.addEventListener('close',cancelRecommendations);
-  const request = async (form = null) => {
-    if (busy) return;
+  const request = async (form = null, passive = false) => {
+    if (busy || (passive && (quantityTimers.size || content.contains(document.activeElement) && document.activeElement.matches('input,select,textarea')))) return;
     cancelRecommendations();busy = true; content.querySelectorAll('[data-cart-error]').forEach(node=>node.remove());content.inert = true; content.setAttribute('aria-busy', 'true'); status.textContent = 'Updating your bag…';
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 15000);
     try {
@@ -92,6 +92,7 @@
       const data = await response.json();
       if (!response.ok || !data.ok) {
         if (data.login_url && response.status === 401) { if(window.hifiveNavigation)window.hifiveNavigation.signIn(data.login_url);else location.assign(data.login_url); return; }
+        if(form?.matches('[data-auto-quantity]'))needsRefresh=true;
         window.hifiveValidation?.show(form,data.errors);
         const item=data.item_id?content.querySelector(`[data-cart-item="${Number(data.item_id)}"]`):null;if(item){const note=document.createElement('p');note.className='error-text';note.dataset.cartError='';note.setAttribute('role','alert');note.textContent=data.message;item.querySelector('.bag-item-info').append(note);}
         throw new Error(data.message || 'Could not update your bag.');
@@ -102,13 +103,14 @@
       content.inert = false;
       document.querySelectorAll('.bag-link').forEach(link => { link.querySelector('span').textContent = data.count; link.setAttribute('aria-label', `Shopping bag, ${data.count} items`); });
       const suggestions=content.querySelector('[data-cart-recommendations]');if(suggestions)suggestions.innerHTML=data.recommendations_html||'';
-      if(data.refine_recommendations&&suggestions)refineRecommendations(data.selection_key);
+      if(!passive&&data.refine_recommendations&&suggestions)refineRecommendations(data.selection_key);
       status.textContent = form ? data.message : 'Your bag is up to date.';
       if (form) { notify(data.message || 'Bag updated.'); if (cart.open) (content.querySelector(`[data-cart-item="${focusKey}"] input`) || cart.querySelector('[data-drawer-close]')).focus({ preventScroll: true }); }
       if (form?.elements.action?.value === 'cart_add') open(cart);
     } catch (error) {
       const message = error.name === 'AbortError' ? 'Request timed out. Reopen your bag to check its contents before trying again.' : error.message;
-      status.textContent = message; notify(message, true);
+      if(form?.matches('[data-auto-quantity]')){const input=form.querySelector('[name="quantity"]');if(input)input.value=input.dataset.savedQuantity;}
+      status.textContent = message; if(!passive)notify(message, true);
     } finally {
       clearTimeout(timer); busy = false; content.inert = false; content.removeAttribute('aria-busy');
       if (needsRefresh && cart.open) { needsRefresh = false; request(); }
@@ -128,6 +130,17 @@
     if (action !== 'cart_add' && !cart.contains(form)) return;
     event.preventDefault(); if (busy) { notify('Your bag is still updating. Please try again in a moment.', true); return; } request(form);
   });
+  const quantityTimers=new Map();
+  cart.addEventListener('input',event=>{
+    const input=event.target, form=input.closest('[data-auto-quantity]');if(!form)return;
+    clearTimeout(quantityTimers.get(form));quantityTimers.delete(form);
+    if(!input.checkValidity())return;
+    quantityTimers.set(form,setTimeout(()=>{quantityTimers.delete(form);if(form.isConnected&&!busy)form.requestSubmit();},450));
+  });
+  cart.addEventListener('close',()=>{quantityTimers.forEach(clearTimeout);quantityTimers.clear();});
+  setInterval(()=>{if(cart.open&&!document.hidden&&!busy)request(null,true);},30000);
+  window.addEventListener('focus',()=>{if(cart.open)request(null,true);});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cart.open)request(null,true);});
   cart.addEventListener('change', event => {
     if (!event.target.matches('[data-drawer-select-all],[data-drawer-selected]') || busy) return;
     if (event.target.matches('[data-drawer-select-all]')) content.querySelectorAll('[data-drawer-selected]').forEach(input => { input.checked = event.target.checked; });

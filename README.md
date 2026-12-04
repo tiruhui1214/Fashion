@@ -272,3 +272,6 @@ Desktop top navigation uses 14 px text. Product-detail photos can be replaced un
 
 
 Customer orders use status tabs. To pay resumes pending checkout; successful payment stays In progress until fulfilment is completed. Cancelled includes cancelled, expired and failed payments, with the exact status shown in each row. During pending payment the bag remains visible read-only; manage or cancel the pending payment before editing it.
+
+
+Store interaction rules: necessary-cookie notice is remembered per browser for one year; no optional tracking is enabled. Status badges retain text with semantic colours. Admin stock bell refreshes every 60 seconds while visible and after admin navigation. Low-stock thresholds come from each active variant. Cart initially added rows show newest first (quantity changes or repeat additions to an existing row keep its position); quantities save automatically after 450 ms, with server validation and rollback on failure. Stock refreshes every 30 seconds while the bag is open and idle, and on returning to the tab. Adding to the bag does not reserve stock. Combined search filters need Search / Apply; standalone selectors update immediately. Only one admin navigation category expands at a time.

@@ -63,6 +63,7 @@
         window.hifiveValidation.show(form, data.errors);
       } catch (_) {}
     }
+    document.dispatchEvent(new CustomEvent('hifive:admin-updated'));
     return !!source;
   };
   const closeNavigation = async () => {

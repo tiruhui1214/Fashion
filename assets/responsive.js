@@ -14,6 +14,7 @@
  const accountNav=document.querySelector('.account-sidebar nav');
  if(accountNav){const revealCurrent=()=>{const current=accountNav.querySelector('[aria-current="page"]');if(current&&accountNav.scrollWidth>accountNav.clientWidth)accountNav.scrollLeft+=current.getBoundingClientRect().left-accountNav.getBoundingClientRect().left-(accountNav.clientWidth-current.offsetWidth)/2;};requestAnimationFrame(revealCurrent);window.addEventListener('resize',revealCurrent);}
  window.hifiveAutoFilters=(scope=document)=>scope.querySelectorAll('form[data-auto-filter]').forEach(form=>{
+  if(form.querySelector('input:not([type=hidden]):not([type=submit]):not([type=button])')){form.removeAttribute('data-auto-filter');return;}
   if(form.dataset.autoReady)return;form.dataset.autoReady='1';
   form.querySelectorAll('button:not([type="button"]),input[type="submit"]').forEach(button=>{button.hidden=true;});
  });
@@ -29,6 +30,7 @@
  const nav=sidebar.querySelector('nav');if(links.has('dashboard'))nav.append(links.get('dashboard'));
  const groups=[];for(const [label,keys] of [['Catalogue',['products','inventory','categories']],['Commerce',['orders','promotions']],['Customers',['customers','reviews']],['Website content',['content','catalog','settings']],['Help',['guide']]]){const group=document.createElement('details');group.className='admin-nav-group';const summary=document.createElement('summary');summary.textContent=label;group.append(summary);for(const key of keys){const link=links.get(key);if(link){group.append(link);if(link.classList.contains('active'))group.open=true;}}group.dataset.current=String(group.open);nav.append(group);groups.push(group);}
 
+ nav.addEventListener('click',event=>{const summary=event.target.closest('.admin-nav-group>summary');if(!summary)return;const target=summary.parentElement;groups.forEach(group=>{if(group!==target&&group.open){if(window.hifiveMotion?.setDetails)window.hifiveMotion.setDetails(group,false);else group.open=false;}});},true);
  const scrollCues=()=>{nav.dataset.scrollTop=String(nav.scrollTop>2);nav.dataset.scrollBottom=String(nav.scrollHeight-nav.clientHeight-nav.scrollTop>2);};
  nav.addEventListener('scroll',scrollCues,{passive:true});sidebar.addEventListener('toggle',()=>requestAnimationFrame(scrollCues),true);window.addEventListener('resize',scrollCues);if('ResizeObserver' in window)new ResizeObserver(scrollCues).observe(nav);requestAnimationFrame(scrollCues);
  document.body.classList.add('admin-responsive-ready');
@@ -42,7 +44,7 @@
  };
  window.hifiveResponsive={enhanceTables,setAdminSection:key=>{
   links.forEach((link,value)=>{const active=value===key;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-  groups.forEach(group=>{const current=!!group.querySelector('a.active');group.dataset.current=String(current);if(current){if(window.hifiveMotion?.setDetails)window.hifiveMotion.setDetails(group,true);else group.open=true;}});requestAnimationFrame(scrollCues);
+  groups.forEach(group=>{const current=!!group.querySelector('a.active');group.dataset.current=String(current);if(window.hifiveMotion?.setDetails)window.hifiveMotion.setDetails(group,current);else group.open=current;});requestAnimationFrame(scrollCues);
  }};
  enhanceTables(main);
 

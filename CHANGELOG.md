@@ -996,3 +996,6 @@
 
 
 Orders: add All / To pay / In progress / Completed / Cancelled categories with counts and pagination. Pending-payment bags remain visible read-only; existing payment and inventory guards are retained.
+
+
+2026-12-04 — Add first-visit necessary-storage notice, semantic status badges, protected admin stock notification bell, single-category sidebar collapse, newest-first bag rows, debounced quantity saving, live stock warnings and idle refresh. Preserve checkout stock locks and pending-payment read-only bag.

@@ -50,6 +50,13 @@ if ($page === 'payment_status') {
     }
     exit;
 }
+if ($page === 'stock_alerts') {
+    header('Content-Type: application/json; charset=utf-8');header('Cache-Control: private, no-store');header('Vary: Cookie');
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {http_response_code(405);header('Allow: GET');echo json_encode(['ok'=>false]);exit;}
+    if (!$currentUser || $currentUser['role'] !== 'admin') {http_response_code(403);echo json_encode(['ok'=>false]);exit;}
+    try {require_once __DIR__.'/app/stock-alerts.php';$alerts=admin_stock_alerts();ob_start();render_stock_alert_items($alerts);$html=ob_get_clean();echo json_encode(['ok'=>true,'count'=>$alerts['count'],'html'=>$html],JSON_INVALID_UTF8_SUBSTITUTE);}
+    catch(Throwable $ex){error_log($ex->getMessage());http_response_code(500);echo json_encode(['ok'=>false]);}exit;
+}
 if ($page === 'search_api') {
     require __DIR__ . '/app/search-api.php';
     exit;
@@ -159,6 +166,8 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <link rel="stylesheet" href="assets/validation.css?v=<?= filemtime(__DIR__ . '/assets/validation.css') ?>">
     <script src="assets/validation.js?v=<?= filemtime(__DIR__ . '/assets/validation.js') ?>" defer></script>
     <link rel="stylesheet" href="assets/responsive.css?v=<?= filemtime(__DIR__ . '/assets/responsive.css') ?>">
+    <link rel="stylesheet" href="assets/store-feedback.css?v=<?=filemtime(__DIR__.'/assets/store-feedback.css')?>">
+    <script src="assets/store-feedback.js?v=<?=filemtime(__DIR__.'/assets/store-feedback.js')?>" defer></script>
     <script src="assets/responsive.js?v=<?= filemtime(__DIR__ . '/assets/responsive.js') ?>" defer></script>
     <?php if ($page === 'admin'): ?><link rel="stylesheet" href="assets/dashboard.css?v=<?= filemtime(__DIR__ . '/assets/dashboard.css') ?>"><script src="assets/dashboard.js?v=<?= filemtime(__DIR__ . '/assets/dashboard.js') ?>" defer></script><script src="assets/admin-editors.js?v=<?= filemtime(__DIR__ . '/assets/admin-editors.js') ?>" defer></script><script src="assets/admin-navigation.js?v=<?= filemtime(__DIR__ . '/assets/admin-navigation.js') ?>" defer></script><?php endif; ?>
     <link rel="stylesheet" href="assets/interactions.css?v=<?= filemtime(__DIR__ . '/assets/interactions.css') ?>">
