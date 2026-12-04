@@ -57,7 +57,7 @@ $paymentMessage = $isStripe ? match ($detail['status']) {
 <section class="admin-card admin-order-section admin-order-payment" aria-labelledby="admin-order-payment-title">
     <h3 id="admin-order-payment-title">Payment record</h3>
     <?php if ($payment): ?>
-        <p><strong><?=e($paymentPending?'Payment pending':$payment['payment_status'])?> · <?=money($payment['amount'])?></strong></p>
+        <p><strong><span class="badge"><?=e($paymentPending?'Pending payment':$payment['payment_status'])?></span> · <?=money($payment['amount'])?></strong></p>
         <p><?=e($payment['payment_method'])?></p>
         <details class="admin-order-disclosure">
             <summary>Payment details</summary>

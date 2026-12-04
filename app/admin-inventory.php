@@ -98,8 +98,7 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
                             </td>
                             <td>
                                 <?=(int)$variant['stock']?> / min <?=(int)$variant['minimum_stock_level']?>
-                                <?=$variant['active'] ? '' : ' · Disabled'?>
-                                <?=$variant['active'] && $variant['stock'] <= $variant['minimum_stock_level'] ? ' · Low' : ''?>
+                                <?php if(!$variant['active']):?><span class="badge">Disabled</span><?php elseif((int)$variant['stock']===0):?><span class="badge">Out of stock</span><?php elseif($variant['stock'] <= $variant['minimum_stock_level']):?><span class="badge">Low stock</span><?php endif;?>
                             </td>
                             <td>
                                 <a href="<?=e(url('admin', ['section' => 'inventory', 'product_id' => $productId, 'restock' => $variant['id'], 'list_page'=>$variantPaging['page']]))?>">Add Stock</a>

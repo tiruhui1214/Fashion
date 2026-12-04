@@ -999,3 +999,6 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 
 
 2026-12-04 — Add first-visit necessary-storage notice, semantic status badges, protected admin stock notification bell, single-category sidebar collapse, newest-first bag rows, debounced quantity saving, live stock warnings and idle refresh. Preserve checkout stock locks and pending-payment read-only bag.
+
+
+2026-12-04 — Centre the cookie notice at the bottom; suppress it on its information page without recording acknowledgement. Extend status badges to catalogue, inventory, reviews, customer history and payment records; display readable payment-status labels.

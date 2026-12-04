@@ -30,7 +30,7 @@ $reviewReplies=review_replies_for($reviews);
     <?php foreach($reviews as $r):?>
     <article class="address-card admin-review-card">
         <h3><?=e($r['product_name'])?> · <?=$r['rating']?> / 5</h3>
-        <p class="admin-review-meta"><?=e($r['customer_name'])?> · <?=$r['customer_deleted']?'Removed by customer':($r['is_hidden']?'Hidden':'Visible')?></p>
+        <p class="admin-review-meta"><?=e($r['customer_name'])?> · <span class="badge"><?=$r['customer_deleted']?'Removed by customer':($r['is_hidden']?'Hidden':'Visible')?></span></p>
         <p class="admin-review-comment"><?=e($r['comment'])?></p>
         <div class="admin-review-moderation">
         <?php if(isset($reviewPhotos[$r['id']])):$photoUrl=review_photo_url($reviewPhotos[$r['id']]);?>
