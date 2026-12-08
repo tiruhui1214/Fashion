@@ -116,6 +116,7 @@ CREATE TABLE IF NOT EXISTS orders (
  CONSTRAINT orders_promotion_fk FOREIGN KEY(promotion_id) REFERENCES promotions(id) ON DELETE SET NULL,
  status VARCHAR(40) NOT NULL DEFAULT 'Confirmed',
  payment_status VARCHAR(40) NOT NULL DEFAULT 'Simulated paid',
+ stripe_payment_methods VARCHAR(64) DEFAULT NULL,
  checkout_key VARCHAR(64) NOT NULL UNIQUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;

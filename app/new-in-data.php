@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/feature-rules.php';
 /** Build bounded, per-product variant groups without additional database queries. */
 function new_in_presenters(array $products,array $variants): array {
     $grouped=[];
@@ -10,7 +11,7 @@ function new_in_presenters(array $products,array $variants): array {
     }
     $items=[];
     foreach(array_slice($products,0,8) as $product){
-        $rows=$grouped[(int)$product['id']]??[];$selected=null;$colors=[];
+        $rows=sort_variants_by_colour_and_size($grouped[(int)$product['id']]??[]);$selected=null;$colors=[];
         foreach($rows as $variant){
             $colors[$variant['color']]??=$variant;
             if($selected===null&&$variant['stock']>0)$selected=$variant;

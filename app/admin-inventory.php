@@ -90,7 +90,7 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
             <table>
                 <thead><tr><th>Photo</th><th>Variant / SKU</th><th>Stock</th><th>Actions</th></tr></thead>
                 <tbody>
-                    <?php foreach (all('SELECT * FROM variants WHERE product_id=? ORDER BY color,id LIMIT '.$variantPaging['size'].' OFFSET '.$variantPaging['offset'], [$productId]) as $variant): ?>
+                    <?php foreach (sort_variants_by_colour_and_size(all('SELECT * FROM variants WHERE product_id=? ORDER BY color,id LIMIT '.$variantPaging['size'].' OFFSET '.$variantPaging['offset'], [$productId])) as $variant): ?>
                         <tr>
                             <td><img class="table-thumb" src="<?=e(safe_image($variant['image']))?>" alt="<?=e($variant['color'])?>"></td>
                             <td><span class="color-dot" style="background:<?=e($variant['hex'])?>"></span>

@@ -1002,3 +1002,6 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 
 
 2026-12-04 — Centre the cookie notice at the bottom; suppress it on its information page without recording acknowledgement. Extend status badges to catalogue, inventory, reviews, customer history and payment records; display readable payment-status labels.
+
+
+2026-12-07 — Add Card + FPX support for new Stripe test orders after an additive database migration. Snapshot the allowed methods on each order so legacy pending retries stay card-only. Preserve payment verification, stock reservations, cancellation and idempotency. Update checkout wording and setup steps; courier integration unchanged.

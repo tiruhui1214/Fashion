@@ -30,7 +30,7 @@ $address=null;foreach($addresses as $a)if((int)$a['id']===$addressId)$address=$a
     </fieldset><p class="checkout-address-hint">Complete these fields when choosing a new address. Saved addresses remain in your account.</p></details>
    </form>
   </section>
-  <section class="checkout-section checkout-payment"><h2>Payment</h2><p><?=$stripeMode?'Complete your test card payment on Stripe’s hosted checkout.':'This checkout uses a local payment demonstration.'?></p>
+  <section class="checkout-section checkout-payment"><h2>Payment</h2><p><?=$stripeMode?(stripe_multi_method_ready()?'Choose an available card or FPX option on Stripe’s secure test checkout.':'Complete your test card payment on Stripe’s secure checkout.'):'This checkout uses a local payment demonstration.'?></p>
    <?php if(!$stripeMode):?><label>Demo payment result<select name="payment_result" form="checkout-form"><option value="success">Approve demo payment</option><option value="failure">Decline demo payment</option></select></label><?php endif;?>
    <button class="btn full checkout-submit" type="submit" form="checkout-form" <?=($quoteError||$paymentSetupError)?'disabled':''?>><?=$stripeMode?'Continue to test payment':'Place demo order'?><span><?=money($quote['total']/100)?> ↗</span></button><p class="checkout-test-note">Test checkout only · No real money is collected.</p>
   </section>

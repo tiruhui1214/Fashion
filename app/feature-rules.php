@@ -22,6 +22,23 @@ function checkout_fingerprint(array $rows,array $quote): string {
     return hash('sha256',json_encode([$items,$quote['subtotal'],$quote['discount'],$quote['shipping'],$quote['total'],$quote['code']],JSON_THROW_ON_ERROR));
 }
 function size_options(): array {return ['XS','S','M','L','XL','XXL','3-4Y','5-6Y','7-8Y','9-10Y'];}
+function ordered_size_values(array $sizes): array {
+    $sizes=array_values(array_unique(array_map(static fn($size)=>trim((string)$size),$sizes)));
+    $rank=array_flip(size_options());
+    usort($sizes,static fn($a,$b)=>($rank[$a]??PHP_INT_MAX)<=>($rank[$b]??PHP_INT_MAX) ?: strnatcasecmp($a,$b));
+    return $sizes;
+}
+function sort_variants_by_colour_and_size(array $variants): array {
+    $sizes=array_flip(size_options());
+    usort($variants,static function($a,$b) use($sizes): int {
+        $colour=strnatcasecmp((string)($a['color']??''),(string)($b['color']??''));
+        if($colour!==0)return $colour;
+        $size=(string)($a['size']??'');$other=(string)($b['size']??'');
+        $rank=($sizes[$size]??PHP_INT_MAX)<=>($sizes[$other]??PHP_INT_MAX);
+        return $rank!==0?$rank:(strnatcasecmp($size,$other)?:((int)($a['id']??0)<=>(int)($b['id']??0)));
+    });
+    return $variants;
+}
 function malaysia_states(): array {return ['Johor','Kedah','Kelantan','Kuala Lumpur','Labuan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Putrajaya','Sabah','Sarawak','Selangor','Terengganu'];}
 require_once __DIR__.'/phone.php';
 function validated_phone(string $phone,bool $optional=false): string {

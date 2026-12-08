@@ -1,10 +1,10 @@
 <?php
 $p=one('SELECT p.*,c.name category,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND p.active=1',[(int)($_GET['id']??0)]);
 if(!$p){http_response_code(404);echo '<section class="container empty-state"><h1>Product unavailable.</h1><a href="index.php?page=catalog">Explore the collection</a></section>';return;}
-$variants=all('SELECT * FROM variants WHERE product_id=? AND active=1 ORDER BY id',[$p['id']]);
+$variants=sort_variants_by_colour_and_size(all('SELECT * FROM variants WHERE product_id=? AND active=1 ORDER BY id',[$p['id']]));
 $images=all('SELECT * FROM product_images WHERE product_id=? ORDER BY id',[$p['id']]);
 $selected=null;$colors=[];foreach($variants as $variant){$colors[$variant['color']]??=$variant;if($selected===null&&(int)$variant['stock']>0)$selected=$variant;}$selected??=$variants[0]??null;
-$color=$selected['color']??'';$sizeLabels=array_values(array_unique(array_column($variants,'size')));
+$color=$selected['color']??'';$sizeLabels=ordered_size_values(array_column($variants,'size'));
 $productRating=review_summary((int)$p['id']);$saved=isset(wishlist_product_ids()[(int)$p['id']]);
 ?>
 <?php $catalogReturn=navigation_target($_GET['from']??null);if($catalogReturn){parse_str(parse_url($catalogReturn,PHP_URL_QUERY)??'',$catalogReturnQuery);if(($catalogReturnQuery['page']??'')!=='catalog')$catalogReturn=null;}?>

@@ -278,3 +278,11 @@ Store interaction rules: necessary-cookie notice is remembered per browser for o
 
 
 The necessary-storage notice is centred at the bottom and hidden on the Cookies & storage information page. Reading that page does not acknowledge the notice. Status colours also cover product visibility, featured products, variant disabled/low/out-of-stock states, review publication, customer order history and payment records.
+
+
+### Card and FPX test checkout
+1. In phpMyAdmin select the website database, then import `database/migrations/20261207_payment_methods.sql`. It adds one nullable snapshot field and preserves existing orders. Fresh installations already include this field in schema.sql.
+2. Upload/deploy the new public code. Existing payment.local.php and Stripe keys stay unchanged. Without the migration, checkout safely stays card-only.
+3. In the correct Stripe sandbox open https://dashboard.stripe.com/settings/payment_methods and enable eligible Card / FPX options. Stripe decides which enabled methods are eligible for the MYR checkout. Apple Pay / Google Pay depend on Stripe settings, account, browser and device; the website does not promise they will appear.
+4. Start a new checkout. Existing sessions/orders keep their original method set; create a fresh order to test new options. Use the FPX sandbox approval/rejection flow rather than real bank credentials. Confirm approved payment moves the order to Confirmed and removes only purchased cart items; an unpaid or abandoned return must remain unpaid. Verify duplicate callbacks do not deduct stock twice.
+5. Stripe verified session/payment status remains authoritative. The payment record identifies the provider as Stripe test; it does not claim which specific bank/card/wallet was used. Live payments are still rejected. No courier API or shipping behaviour is changed.

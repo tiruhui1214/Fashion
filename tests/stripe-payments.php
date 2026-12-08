@@ -14,7 +14,7 @@ CREATE TABLE settings(setting_key TEXT PRIMARY KEY,setting_value TEXT);
 INSERT INTO settings VALUES('payments_version','20261201');
 CREATE TABLE variants(id INTEGER PRIMARY KEY,stock INTEGER,active INTEGER);
 CREATE TABLE cart_items(id INTEGER PRIMARY KEY,user_id INTEGER,variant_id INTEGER,quantity INTEGER,is_selected INTEGER);
-CREATE TABLE orders(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER,reference TEXT UNIQUE,recipient TEXT,phone TEXT,address TEXT,subtotal TEXT,shipping TEXT,total TEXT,checkout_key TEXT UNIQUE,promotion_id INTEGER,promo_code_used TEXT,discount_amount TEXT,shipping_address_id INTEGER,status TEXT,payment_status TEXT,payment_provider TEXT,stripe_session_id TEXT UNIQUE,stripe_payment_intent TEXT,reserved_until TEXT,stock_reserved INTEGER DEFAULT 0,paid_at TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE orders(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER,reference TEXT UNIQUE,recipient TEXT,phone TEXT,address TEXT,subtotal TEXT,shipping TEXT,total TEXT,checkout_key TEXT UNIQUE,promotion_id INTEGER,promo_code_used TEXT,discount_amount TEXT,shipping_address_id INTEGER,status TEXT,payment_status TEXT,payment_provider TEXT,stripe_session_id TEXT UNIQUE,stripe_payment_intent TEXT,reserved_until TEXT,stock_reserved INTEGER DEFAULT 0,stripe_payment_methods TEXT,paid_at TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE order_items(id INTEGER PRIMARY KEY,order_id INTEGER,variant_id INTEGER,product_id INTEGER,name TEXT,color TEXT,size TEXT,image TEXT,unit_price TEXT,quantity INTEGER);
 CREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER UNIQUE,payment_method TEXT,amount TEXT,payment_status TEXT,payment_reference TEXT UNIQUE,paid_at TEXT);
 CREATE TABLE stripe_cart_items(order_id INTEGER,cart_item_id INTEGER,variant_id INTEGER,quantity INTEGER,PRIMARY KEY(order_id,cart_item_id));
@@ -48,7 +48,7 @@ $sessions=[];$calls=0;
 $remote=static function(string $method,string $path,array $params=[],string $key='')use(&$sessions,&$calls):array {
  check(!db()->inTransaction(),'Remote API never runs inside DB transaction');$calls++;
  if($method==='POST'&&$path==='/checkout/sessions'){
-  check(!array_key_exists('payment_method_types',$params)&&($params['allowed_payment_method_types']??null)===['card'],'Endive creation uses supported allowed payment methods parameter');
+  check(!array_key_exists('payment_method_types',$params)&&($params['allowed_payment_method_types']??null)===['card','fpx'],'Endive creation uses snapshotted Card and FPX options');
   $id='cs_test_fixture'.$params['metadata']['order_id'];
   return $sessions[$id]??=$params+['id'=>$id,'object'=>'checkout.session','livemode'=>false,'status'=>'open','payment_status'=>'unpaid','amount_total'=>$params['line_items'][0]['price_data']['unit_amount'],'currency'=>'myr','url'=>'https://checkout.stripe.com/c/pay/'.$id,'payment_intent'=>'pi_fixture'];
  }
@@ -98,6 +98,19 @@ reset_fixture();$rows=selected_cart(1);$signature=quote_signature($rows,checkout
 fails(fn()=>stripe_begin_checkout(1,$key,$address,$signature,$ambiguous),'first request unknown');
 fails(fn()=>stripe_begin_checkout(1,$key,$address,$signature,$rejected),'later request definitively rejected');
 check(one('SELECT status FROM orders')['status']==='PendingPayment'&&one('SELECT stock FROM variants WHERE id=10')['stock']===3,'definitive retry cannot release earlier unknown session reservation');
+// An unpaid completion never fulfils a new payment method prematurely.
+reset_fixture();$result=$start();$oid=$result['order_id'];$sid=one('SELECT stripe_session_id FROM orders WHERE id=?',[$oid])['stripe_session_id'];
+check(one('SELECT stripe_payment_methods FROM orders WHERE id=?',[$oid])['stripe_payment_methods']==='["card","fpx"]','new order snapshots method configuration');
+$sessions[$sid]['status']='complete';$sessions[$sid]['payment_status']='unpaid';stripe_apply_session($sessions[$sid]);
+check(one('SELECT status FROM orders')['status']==='PendingPayment'&&one('SELECT stock_reserved FROM orders')['stock_reserved']===1,'unpaid completion remains reserved without fulfilment');
+check((int)one('SELECT COUNT(*) n FROM cart_items WHERE user_id=1')['n']===2,'unpaid redirect leaves cart untouched');
+$sessions[$sid]['payment_status']='paid';$event=['id'=>'evt_fpxpaid','type'=>'checkout.session.async_payment_succeeded','livemode'=>false,'data'=>['object'=>$sessions[$sid]]];
+stripe_handle_event($event,$remote);check(one('SELECT status FROM orders')['status']==='Confirmed','authoritative later success confirms order');
+check(stripe_handle_event($event,$remote)==='duplicate','later success idempotent');
+// Existing unresolved legacy order recreates the same card-only request.
+reset_fixture();$result=$start();$oid=$result['order_id'];query('UPDATE orders SET stripe_payment_methods=NULL,stripe_session_id=NULL WHERE id=?',[$oid]);
+$legacy=static function($method,$path,$params=[],$key='')use($remote){if($method==='POST'&&$path==='/checkout/sessions'){check($params['allowed_payment_method_types']===['card'],'legacy retry preserves original request methods');$params['allowed_payment_method_types']=['card','fpx'];}return $remote($method,$path,$params,$key);};
+stripe_session_for_order($oid,$legacy);
 // Render the actual pending checkout/payment/drawer templates with isolated records.
 function e($value):string{return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
 function token():string{return '<input name="csrf" value="fixture" type="hidden">';}

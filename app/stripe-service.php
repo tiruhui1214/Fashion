@@ -2,6 +2,19 @@
 declare(strict_types=1);
 require_once __DIR__.'/stripe-api.php';
 
+/** New orders snapshot their method set; legacy retries keep their original card request. */
+function stripe_multi_method_ready():bool {
+ static $ready;if($ready!==null)return $ready;
+ foreach(all('SELECT TABLE_NAME,COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()') as $column)if($column['TABLE_NAME']==='orders'&&$column['COLUMN_NAME']==='stripe_payment_methods')return $ready=true;
+ return $ready=false;
+}
+function stripe_order_payment_methods(array $order):array {
+ if(($order['stripe_payment_methods']??null)===null)return ['card'];
+ $methods=json_decode((string)$order['stripe_payment_methods'],true);
+ if(!is_array($methods)||!array_is_list($methods)||!$methods||count($methods)!==count(array_unique($methods,SORT_REGULAR)))throw new InvalidArgumentException('Invalid stored payment methods.');
+ foreach($methods as $method)if(!is_string($method)||!in_array($method,['card','fpx'],true))throw new InvalidArgumentException('Invalid stored payment methods.');
+ return $methods;
+}
 function stripe_enabled():bool {return stripe_settings()['enabled'];}
 function stripe_schema_ready():bool {
  static $ready;if($ready!==null)return $ready;
@@ -81,7 +94,7 @@ function stripe_session_for_order(int $id,?callable $request=null):array {
   query('UPDATE payments SET payment_status=? WHERE order_id=?',[($payment['payment_status']==='Pending'?'Creating':'Recovering'),$id]);
   db()->commit();
  }catch(Throwable $e){if(db()->inTransaction())db()->rollBack();throw $e;}
- $params=['mode'=>'payment','allowed_payment_method_types'=>['card'],'client_reference_id'=>(string)$id,
+ $params=['mode'=>'payment','allowed_payment_method_types'=>stripe_order_payment_methods($order),'client_reference_id'=>(string)$id,
   'metadata'=>['app'=>'hifive','order_id'=>(string)$id,'order_reference'=>$order['reference']],
   'success_url'=>$settings['public_url'].'/index.php?page=payment&order='.$id.'&return=1',
   'cancel_url'=>$settings['public_url'].'/index.php?page=payment&order='.$id,
@@ -157,6 +170,7 @@ function stripe_begin_checkout(int $uid,string $key,array $address,string $signa
    $reference='HF-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(6)));$until=date('Y-m-d H:i:s',time()+1860);
    query("INSERT INTO orders(user_id,reference,recipient,phone,address,subtotal,shipping,total,checkout_key,promotion_id,promo_code_used,discount_amount,shipping_address_id,status,payment_status,payment_provider,reserved_until,stock_reserved) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'PendingPayment','Pending','stripe',?,1)",[$uid,$reference,$address['recipient'],$address['phone'],address_snapshot($address),from_cents($quote['subtotal']),from_cents($quote['shipping']),from_cents($quote['total']),$key,$quote['promotion_id'],$quote['code']?:null,from_cents($quote['discount']),$address['id'],$until]);
    $id=(int)db()->lastInsertId();
+   if(stripe_multi_method_ready())query('UPDATE orders SET stripe_payment_methods=? WHERE id=?',[json_encode(['card','fpx']),$id]);
    foreach($rows as $r){
     query('INSERT INTO order_items(order_id,variant_id,product_id,name,color,size,image,unit_price,quantity) VALUES(?,?,?,?,?,?,?,?,?)',[$id,$r['variant_id'],$r['product_id'],$r['name'],$r['color'],$r['size'],$r['image'],$r['price'],$r['quantity']]);
     query('UPDATE variants SET stock=stock-? WHERE id=?',[$r['quantity'],$r['variant_id']]);
