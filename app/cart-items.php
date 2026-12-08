@@ -1,4 +1,6 @@
-<?php $cartLocked=$cartLocked??false;foreach($allRows as $r):$available=(bool)$r['active']&&(int)$r['stock']>0;$itemUnavailable=!$available||(int)$r['quantity']>(int)$r['stock']; ?>
+<?php
+require_once __DIR__.'/feature-rules.php';
+$cartLocked=$cartLocked??false;foreach($allRows as $r):$available=(bool)$r['active']&&(int)$r['stock']>0;$itemUnavailable=!$available||(int)$r['quantity']>(int)$r['stock']; ?>
 <article class="bag-item <?=$cartLocked?'bag-item-locked':''?>" data-cart-item="<?=(int)$r['id']?>">
  <?php if(!$cartLocked):?><label class="bag-item-check"><input type="checkbox" name="selected[]" form="<?=e($cartSelectionId)?>" value="<?=(int)$r['id']?>" <?=$r['is_selected']?'checked':''?> <?=$isDrawer?'data-drawer-selected':'data-cart-selected'?> aria-label="<?=e('Select '.$r['name'].' / '.$r['color'].' / '.$r['size'])?>"><span class="sr-only">Select item</span></label><?php endif;?>
  <a class="bag-item-photo" href="<?=e(url('product',['id'=>$r['product_id']]))?>"><img src="<?=e(safe_image($r['image']))?>" alt="<?=e($r['name'])?>" width="80" height="108"></a>

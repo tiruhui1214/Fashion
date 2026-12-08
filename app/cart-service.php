@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/validation.php';
+require_once __DIR__.'/feature-rules.php';
 function cart_variant_options(array $rows):array {
  $ids=array_values(array_unique(array_map('intval',array_column($rows,'product_id'))));if(!$ids)return [];
  $out=[];foreach(all('SELECT id,product_id,color,size,stock,active FROM variants WHERE product_id IN ('.implode(',',array_fill(0,count($ids),'?')).') ORDER BY product_id,color,id',$ids) as $v)$out[(int)$v['product_id']][]=$v;foreach($out as $id=>$variants)$out[$id]=sort_variants_by_colour_and_size($variants);return $out;
