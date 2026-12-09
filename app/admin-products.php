@@ -24,7 +24,10 @@ $cats=[];foreach(all('SELECT * FROM categories ORDER BY department,name') as $c)
     </section>
     <section class="admin-card"><h3>Recommendation tags</h3><div class="admin-product-fields"><?php afield('style','Style tags',$editing['style']??'','text',false);afield('occasion','Occasion tags',$editing['occasion']??'','text',false);?></div></section>
    </div>
-   <aside class="admin-product-options"><section class="admin-card"><h3>Organisation & price</h3><?php aselect('category_id','Category',$cats,$editing['category_id']??'');afield('price','Price · RM',$editing['price']??'');?></section><section class="admin-card"><h3>Visibility</h3><?php acheck('active','Publish product',(bool)($editing['active']??true));acheck('featured','Show in homepage featured edit',(bool)($editing['featured']??false));?></section></aside>
+   <aside class="admin-product-options"><section class="admin-card"><h3>Organisation & price</h3><?php aselect('category_id','Category',$cats,$editing['category_id']??'');afield('price','Price · RM',$editing['price']??'');?></section><section class="admin-card"><h3>Visibility</h3><?php acheck('active','Publish product',(bool)($editing['active']??true));acheck('featured','Show in homepage featured edit',(bool)($editing['featured']??false));
+   require_once __DIR__.'/new-in-selection.php';
+   if(new_in_selection_available())acheck('show_in_new_in','Show in New In',!empty($editing['new_in_at']));
+   else echo '<p>Apply the New In database migration to curate this page.</p>';?></section></aside>
   </div>
   <footer class="admin-product-save"><a class="btn btn-outline" href="<?=e($returnUrl)?>">Cancel</a><button class="btn"><?=$editing?'Save product':'Save & add images / variants'?></button></footer>
  </form>

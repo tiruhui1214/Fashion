@@ -286,7 +286,7 @@
     const page = event.target.closest('[data-chat-history-page]');
     if (page) { request(null, 'history=1&history_page=' + encodeURIComponent(page.dataset.chatHistoryPage)); return; }
     const entry = event.target.closest('[data-chat-history-id]');
-    if (entry) request(null, 'conversation=' + encodeURIComponent(entry.dataset.chatHistoryId));
+    if (entry) request({action:'resume',resume_id:entry.dataset.chatHistoryId});
     else if (event.target.closest('[data-chat-current]')) request();
   });
   retry.addEventListener('click', () => request());

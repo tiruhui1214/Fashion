@@ -1,169 +1,133 @@
-# HIFIVE 使用与安装指南
+# HIFIVE User and Installation Guide
 
-HIFIVE 是服装店课程项目，支持商品浏览、购物车、订单、评论及服饰推荐。付款使用模拟流程或 Stripe 测试模式，不收取真实款项。
+HIFIVE is a fashion storefront course project with product browsing, a shopping cart, orders, reviews, and outfit recommendations. Checkout uses simulated payments or Stripe test mode.
 
-- **直接使用网站**：[hifive.alwaysdata.net](https://hifive.alwaysdata.net/) — 无需安装 XAMPP。
-- **本地运行**：按下面的安装步骤设置。
-- **查看修改记录**：[CHANGELOG.md](CHANGELOG.md)。
+- **Visit the store** at [hifive.alwaysdata.net](https://hifive.alwaysdata.net/).
+- **Run locally** with the instructions below.
+- See the [changelog](CHANGELOG.md), [design guidelines](DESIGN.md), and [code walkthrough](docs/CODE-WALKTHROUGH.md).
 
-## 1. 网站怎么用
+## 1. Using the store
 
-### 顾客
+### Customers
 
-1. 注册或登录顾客账号。
-2. 在 **Shop all** 浏览／搜索商品，选择颜色、尺码和数量。
-3. 加入购物车，勾选需要购买的商品，再进入 Checkout。
-4. 选择送货地址、输入优惠码（如有），核对金额并完成测试付款。
-5. 在 **My orders** 查看订单及付款记录；完成购买后可提交评论，并可附上一张 JPG、PNG 或 WebP 照片（最多 5 MB、1600 万像素）。
+1. Register or sign in.
+2. Open **Shop all**, find a product, and choose its colour, size, and quantity.
+3. Add it to the bag, select the items to purchase, and open **Checkout**.
+4. Choose a delivery address, enter any promotion code, review the total, and complete a test payment.
+5. Check orders and payments under **My orders**. After a completed purchase, submit a review with an optional JPG, PNG, or WebP photo up to 5 MB and 16 megapixels.
 
-爱心用于收藏商品。登录后，右下角 **Style assistant** 可提供服饰推荐；购物车中的搭配推荐需要先勾选商品。
+Use the heart to save products. After signing in, open **Style assistant** from the bottom-right corner. Select items in the bag to see complementary product recommendations.
 
-### 管理员
+### Administrators
 
-从登录页的 **Admin** 入口登录后台。
+Use the **Admin** entry on the sign-in page.
 
-| 后台页面 | 用途 |
-|---|---|
-| Products | 新增／编辑商品、搜索、发布／隐藏。新增后继续添加款式和图片。 |
-| Colours, images & stock | 管理颜色、尺码、SKU、商品图片及库存；用 **Add Stock** 补货。 |
-| Promotions | 创建及管理优惠码、有效日期和最低消费。 |
-| Customers | 查看顾客资料、地址及订单，管理账号状态。 |
-| Orders | 查询订单、查看付款记录及更新处理状态。 |
-| Reviews & ratings | 查询、隐藏或恢复评论。 |
-| Homepage content／Categories／Banners | 修改首页、分类和横幅内容。 |
-| Brand settings | 修改品牌及联系资料。 |
+| Screen | Purpose |
+| --- | --- |
+| Products | Create, edit, search, publish, or hide products. Add variants and images after creating a product. |
+| Colours, images & stock | Manage colours, sizes, SKUs, photos, and inventory. Use **Add Stock** to replenish inventory. |
+| Promotions | Manage promotion codes, valid dates, and minimum spend. |
+| Customers | View profiles, addresses, and orders, and manage account status. |
+| Orders | Search orders, view payment records, and update order status. |
+| Reviews & ratings | Search, hide, or restore reviews. |
+| Homepage content, Categories, and Banners | Manage homepage, category, and banner content. |
+| Brand settings | Update brand and contact details. |
 
-上传图片支持 **JPG、PNG、WebP，单张最多 5 MB**。有购买历史的商品／款式应停用；有订单的顾客不能直接删除。
+Image uploads accept JPG, PNG, and WebP up to 5 MB per image. Deactivate products or variants with purchase history. Customer accounts with orders cannot be deleted directly.
 
-## 2. 本地安装
+## 2. Local installation
 
-需要 **PHP 8.2+、MariaDB 10.4+（兼容 MySQL）**。可使用 [XAMPP](https://www.apachefriends.org/)；本项目不需要 npm 或 Composer。
+Use PHP 8.2+ and MariaDB 10.4+ (MySQL compatible), for example through [XAMPP](https://www.apachefriends.org/). npm and Composer are not required.
 
-**以下步骤只适用于新安装。已有数据库请看第 6 节，不要重新运行 setup。**
+1. Place the project in `C:\xampp\htdocs\Fashion`. It should contain `index.php` directly.
+2. Start **Apache** and **MySQL** in XAMPP.
+3. Copy `config.example.php` to `config.local.php` and enter the database connection details. Typical local values are host `127.0.0.1`, port `3306`, and username `root`. Use a new database name for a fresh installation and enter the actual password if one is set.
+4. For a fresh installation, open `http://localhost/Fashion/setup.php` and create an administrator with a 10–72 character password.
+5. Open `http://localhost/Fashion/` and register a separate customer account to try shopping.
 
-1. 将项目放到 `C:\xampp\htdocs\Fashion`，确认该目录直接包含 `index.php`。
-2. 在 XAMPP 启动 **Apache** 和 **MySQL**。
-3. 复制 `config.example.php`，改名为 `config.local.php`，填写数据库连接。例如本地默认设置：
+Setup creates tables, sample records, and the `.installed` marker. Serve PHP through Apache. For an existing installation, follow section 6.
 
-   ```php
-   <?php
-   return [
-       'host' => '127.0.0.1',
-       'port' => 3306,
-       'database' => 'hifive',
-       'username' => 'root',
-       'password' => '',
-   ];
-   ```
+## 3. Configuration files
 
-   使用新的数据库名称，避免覆盖已有资料。数据库有设置密码时，填写实际密码。
+| Template | Private copy | Purpose |
+| --- | --- | --- |
+| `config.example.php` | `config.local.php` | Database connection. Required. |
+| `ai.example.php` | `ai.local.php` | External AI. Optional. |
+| `payment.example.php` | `payment.local.php` | Stripe test checkout. Optional. |
 
-4. 浏览器打开 `http://localhost/Fashion/setup.php`，创建管理员账号，密码长度为 **10–72 个字符**。
-5. 安装成功后，打开 `http://localhost/Fashion/`。另外注册顾客账号测试购物流程。
+Configure local and hosted copies independently. Keep `.local.php` files and secrets outside Git. In expressions such as `getenv('FASHION_AI_KEY')`, the argument is the environment variable name. Set the value in the environment or in the private configuration file.
 
-安装会建立数据表、示例资料和 `.installed` 安装锁。不要双击 PHP 文件，也不要使用 VS Code Live Server 运行项目。
+## 4. AI setup
 
-## 3. 配置文件
+1. Copy `ai.example.php` to `ai.local.php`.
+2. Set `enabled` to `true` and enter the provider's `endpoint`, `api_key`, and `model`.
+3. Set `cart_ai_enabled` to `true` if the cart should use the model.
+4. Enable PHP `curl` and verify the feature with a customer account.
 
-`.example.php` 是模板；复制为 `.local.php` 后，填写当前环境的真实设置。
+Use a Chat Completions compatible HTTPS endpoint and a model supporting the project's request parameters and JSON output. Publish in-stock products with accurate categories and tags. The **Catalogue rules** label indicates the fallback, which works without a successful model call.
 
-| 模板 → 私人配置 | 用途 |
-|---|---|
-| `config.example.php` → `config.local.php` | 数据库连接，必须配置。 |
-| `ai.example.php` → `ai.local.php` | 外部 AI，按需配置。 |
-| `payment.example.php` → `payment.local.php` | Stripe 测试付款，按需配置。 |
+## 5. Stripe test checkout setup
 
-**不要提交 `.local.php` 或密钥到 GitHub。** 本地和线上分别设置；队友拉取代码后，需要自己的配置。访问同一个线上网站则使用服务器上的配置。
-
-如果保留 `getenv('FASHION_AI_KEY')` 等写法，括号里是环境变量名称；密钥要在对应环境变量中设置。也可以在私人 `.local.php` 中直接填写密钥。
-
-## 4. 启用 AI（可选）
-
-1. 复制 `ai.example.php` 为 `ai.local.php`。
-2. 将 `enabled` 设为 `true`，填写服务商提供的 `endpoint`、`api_key` 和 `model`。
-3. 如需购物车使用模型推荐，将 `cart_ai_enabled` 设为 `true`。
-4. 确认 PHP 已启用 `curl`，然后用顾客账号登录测试。
-
-`endpoint` 必须是兼容 Chat Completions 的 HTTPS API 地址，不是服务商首页；模型需支持项目使用的 JSON 输出及请求参数。
-
-未配置或调用失败时，系统可使用商品规则推荐。**Catalogue rules 不代表 AI 模型连接成功。** 请先准备已发布、有库存、分类和标签准确的商品。
-
-## 5. 启用 Stripe 测试付款（可选）
-
-未启用 Stripe 时使用模拟付款。启用步骤：
-
-1. 在 [Stripe Dashboard](https://dashboard.stripe.com/) 使用 Sandbox／测试环境，取得服务端测试密钥；不要使用 live key。
-2. 创建 Webhook，地址为 `https://你的域名/stripe-webhook.php`，订阅：
+1. Get a server-side test key from the [Stripe Dashboard](https://dashboard.stripe.com/) in Sandbox.
+2. Set up a webhook at `https://your-domain/stripe-webhook.php` for these events:
    - `checkout.session.completed`
    - `checkout.session.expired`
    - `checkout.session.async_payment_succeeded`
    - `checkout.session.async_payment_failed`
-3. 复制 `payment.example.php` 为 `payment.local.php`：将 `enabled` 设为 `true`；`api_key` 填服务端测试密钥；`webhook_secret` 填该 Webhook 的 `whsec_...`；`public_url` 填网站根地址。
-4. 在主机设置每 5 分钟执行的定时任务，用于核对过期付款及库存预留：
+3. Copy `payment.example.php` to `payment.local.php`. Set `enabled` to `true`, put the test key in `api_key`, enter the webhook's `whsec_...` value in `webhook_secret`, and set `public_url` to the site root.
+4. Schedule payment reconciliation every five minutes. Adjust the path for your deployment.
 
    ```sh
    php /home/hifive/www/fashion/app/tasks/reconcile-payments.php
    ```
 
-   路径按实际部署位置修改。
+5. Complete a test payment and check the order and payment status in **My orders**. See [Stripe test data](https://docs.stripe.com/testing).
 
-5. 完成一次测试付款，再检查 **My orders** 中的订单及付款状态。[Stripe 测试资料](https://docs.stripe.com/testing)
+Webhooks require a public HTTPS endpoint. Local testing requires forwarding. Apply the relevant migrations to older databases. The application retains paid Stripe orders and has no Stripe refund workflow. It uses simulated checkout when Stripe is disabled.
 
-Webhook 需要公开 HTTPS 地址；本地测试需要转发工具。已有旧数据库时先完成对应升级。已付款 Stripe 订单保留记录，本项目未实现 Stripe 退款。
+## 6. Updates, deployment, and backups
 
-## 6. 更新、部署与备份
+Back up the database, `uploads/`, private configuration, and the `.installed` marker. Preserve these during updates. Apply only migrations needed by the target database. Use `database/schema.sql` and setup for fresh installs.
 
-### 更新已有安装
+| Update | How to apply |
+| --- | --- |
+| Core features and promotions | Run `database/migrations/20261120_features.php` with PHP CLI. |
+| Stock replenishment | Import `database/migrations/20261129_inventory_restocks.sql`. |
+| Stripe payments | After the core features migration, run `database/migrations/20261201_payments.php` with PHP CLI. |
+| Review photos | Run `database/migrations/20261201_review_photos.php` with PHP CLI and enable PHP GD with JPEG, PNG, and WebP support, plus Fileinfo. Photos are stored in the database and follow review visibility. |
+| Admin review replies | Import `database/review-replies.sql` via phpMyAdmin. Each public review can have one optional HIFIVE reply. |
+| Chat history | Run `database/migrations/20261201_assistant_history.php` with PHP CLI. |
 
-- 更新前备份 **数据库、uploads 图片、私人配置及 `.installed`**。
-- 更新代码时保留服务器上的 `config.local.php`、`ai.local.php`、`payment.local.php`、`.installed` 和 `uploads/`。
-- 不要重新导入 `database/schema.sql` 或重跑 setup；界面修改通常不需要数据库升级。
-- 只有缺少功能表／字段时，才在备份后执行对应升级，先确认配置连接的是目标数据库：
+Run CLI commands from the project root. Example: `C:\xampp\php\php.exe database/migrations/20261201_payments.php`.
 
-  | 升级内容 | 文件／执行方式 |
-  |---|---|
-  | 基础功能及优惠 | PHP CLI 执行 `database/migrations/20261120_features.php` |
-  | 补货记录 | 在目标数据库导入 `database/migrations/20261129_inventory_restocks.sql` |
-  | Stripe 付款 | PHP CLI 执行 `database/migrations/20261201_payments.php`（需先有基础功能表） |
-  | 评论照片 | PHP CLI 执行 `database/migrations/20261201_review_photos.php`，并为站点启用 PHP GD（支持 JPEG、PNG、WebP）及 Fileinfo。图片存在数据库中，审核隐藏评论也会隐藏其照片。 |
-  | 管理员回复评论 | 在现有站点数据库通过 phpMyAdmin 导入 `database/review-replies.sql`。每条公开评论可有一条可选的 HIFIVE 回复。 |
-  | 聊天历史 | PHP CLI 执行 `database/migrations/20261201_assistant_history.php` |
+### Deploy to alwaysdata
 
-  在项目根目录执行。本地 PHP CLI 示例：`C:\xampp\php\php.exe database/migrations/20261201_payments.php`。新版全新安装已包含这些表。
+1. Create a database in the [alwaysdata admin panel](https://admin.alwaysdata.com/) and configure `config.local.php` on the server.
+2. Connect with FileZilla over SFTP, port 22. Use the host and username in the SSH/SFTP settings.
+3. Upload the application to the site directory, such as `/home/hifive/www/fashion/`, including `app/`, `assets/`, `database/`, root PHP files, and `.htaccess`. When migrating a store, copy uploads, private configuration, and `.installed` as well.
+4. Under **Web → Sites**, choose PHP, set the root directory to the folder containing `index.php`, and enable HTTPS.
+5. Enable `pdo_mysql`, `curl`, `mbstring`, and `fileinfo`. Set `upload_max_filesize = 5M` and `post_max_size = 16M` or higher.
+6. Verify sign-in, images, and checkout at the live URL.
 
-### 部署到 alwaysdata
+### Automatic deployment from GitHub
 
-1. 在 [alwaysdata 后台](https://admin.alwaysdata.com/) 建立数据库，并在服务器的 `config.local.php` 填写云端连接资料。
-2. 用 FileZilla 通过 **SFTP、端口 22** 连接；Host 和账号使用后台 SSH/SFTP 显示的资料。
-3. 将应用文件上传到网站目录，例如 `/home/hifive/www/fashion/`，包括 `app/`、`assets/`、`database/`、根目录 PHP 文件及 `.htaccess`。迁移已有网站时，另外复制上传图片、私人配置和安装锁。
-4. 在 **Web → Sites** 将网站设为 PHP，Root directory 指向直接包含 `index.php` 的目录，并启用 HTTPS。
-5. 确认 PHP 支持 `pdo_mysql`、`curl`、`mbstring`、`fileinfo`。上传配置建议至少为 `upload_max_filesize = 5M`、`post_max_size = 16M`。
-6. 打开线上网址，检查登录、图片和结账；新安装才运行 setup，已有网站使用原账号登录。
+Push or merge to `main` to trigger deployment. Configure the repository's Actions secrets `ALWAYSDATA_HOST`, `ALWAYSDATA_USER`, `ALWAYSDATA_PASSWORD`, `ALWAYSDATA_PATH`, and `ALWAYSDATA_KNOWN_HOSTS` (the verified server host key). Check the run in GitHub **Actions**. Apply database migrations separately in the target database. Private configuration and uploaded images stay on the server.
 
-### GitHub 自动部署
+## 7. Troubleshooting
 
-当前 workflow 在 **push／合并到 `main`** 后部署；本地保存或只 commit 不会上线。仓库负责人需先配置 Actions Secrets：`ALWAYSDATA_HOST`、`ALWAYSDATA_USER`、`ALWAYSDATA_PASSWORD`、`ALWAYSDATA_PATH`、`ALWAYSDATA_KNOWN_HOSTS`（已核对的服务器主机公钥）。
+| Issue | Action |
+| --- | --- |
+| Local site does not open | Start Apache and check the project path and URL. |
+| Database connection fails | Start MySQL locally and verify `config.local.php`. Use the hosted database details on alwaysdata. |
+| Setup reports an existing administrator | Connect to the original database and restore `.installed`. |
+| Database upgrade required | Back up the database and apply the relevant migration. |
+| Default welcome page or 404 | Check which folder contains `index.php` and whether a default `index.html` takes precedence. |
+| Changes are missing online | Check the upload or Actions run for `main`, then hard refresh. |
+| Image upload fails | Check file type and the 5 MB limit, upload directory permissions, and PHP limits. |
+| AI gives no model results | Check the enabled flag, endpoint, key, model access, provider quota, and eligible stock. |
+| Payment stays Pending | Check test keys, webhook, and reconciliation schedule. Use **Refresh payment status** before trying again. |
 
-在 GitHub **Actions** 查看部署结果。自动部署不上传私人配置或上传图片，也不执行数据库升级。**GitHub 同步代码，不同步数据库资料。**
-
-## 7. 常见问题
-
-| 问题 | 处理方法 |
-|---|---|
-| localhost 打不开 | 启动 Apache；确认项目目录及网址正确。 |
-| 无法连接数据库 | 本地启动 MySQL，核对 `config.local.php`；线上使用云端数据库资料。 |
-| `An administrator already exists`／一直进入 setup | 不要重装。确认连接到原数据库，并恢复原 `.installed` 安装锁。 |
-| `Database upgrade required` | 备份后执行对应 migration，不要导入新安装用的 schema。 |
-| 线上显示默认欢迎页／404 | 检查网站根目录是否直接包含 `index.php`，以及是否存在默认 `index.html`。 |
-| 修改后线上没有变化 | 确认已上传，或 `main` 的 Actions 部署成功，再强制刷新浏览器。 |
-| 图片上传失败 | 使用 JPG／PNG／WebP，单张不超过 5 MB；检查 uploads 写入权限和 PHP 限制。 |
-| AI 没有模型推荐 | 核对 enabled、API 地址、密钥、模型权限及服务商额度；检查是否有符合条件的库存商品。 |
-| 付款一直 Pending | 检查测试密钥、Webhook 和定时任务；先用 Refresh payment status 核对，不要重复建立订单。 |
-
-详细修改历史见 [CHANGELOG.md](CHANGELOG.md)；需要了解代码结构时，可阅读 [代码说明](docs/CODE-WALKTHROUGH.md)。
-
-
-### Dashboard overview and visualisation（2026-12-01）
+### Dashboard overview and visualisation (2026-12-01)
 - Overview uses four summary cards, a sales trend chart, current fulfilment tasks, the latest five orders and the five lowest-stock variants. Existing HIFIVE fonts, palette, navigation and administrative editors are retained.
 - Sales periods: last 7 days, last 30 days (default), year to date. Sales include Paid / Simulated paid test orders, excluding Cancelled, Expired and PaymentFailed. Payment date is used where available, with order date as a legacy fallback. Totals include the stored order total, including shipping/discount effects; this is not profit. No expenses, visitor counts, growth percentages or targets are fabricated.
 - Sales chart uses server-aggregated records and fills missing dates with zero. Hover/focus/click and a touch-accessible range control explore individual dates; arrow keys and a collapsible data table provide alternatives. Empty periods show an honest no-data state.
@@ -171,15 +135,15 @@ Webhook 需要公开 HTTPS 地址；本地测试需要转发工具。已有旧�
 - Charts and cards use restrained entry motion, with reduced-motion support. Date range changes work with partial admin navigation and do not require external chart libraries or image downloads. Dashboard does not alter database records or payment processing.
 
 
-### Reduced motion、危险操作与分页（2026-12-01）
-- 检查 CSS、Hero/New In 自动轮播、滚动、光标、Drawer、弹窗、聊天等待和 Dashboard 动效。CSS 已有 reduced-motion 规则，主要 JavaScript 动画在创建前检查偏好；补充运行时切换为 reduce 时完成当前 Web Animations，避免动画继续播放。功能和反馈文字仍保留。
-- 删除记录、移除项目、取消订单/未付款 checkout、恢复默认等危险操作使用深红色；确认弹窗的安全返回与危险确认分开，后台操作列及付款操作区增加分隔。普通取消编辑/关闭窗口保持中性；停用顾客仅在确认停用时采用危险确认颜色。
-- 顾客 Catalogue 每页 12 件；后台 Products、Variants、Customers、Orders、Reviews、Promotions、Categories、Homepage banners 每页 20 条。使用 COUNT 和 LIMIT/OFFSET，底部显示页码、当前页、上一页/下一页及范围。首页/推荐/搜索建议仍是有意限制数量的预览，不增加无意义分页。
-- 分页保留对应筛选/排序；更改 catalogue 排序或提交新筛选回第一页。非法/超范围页码安全修正；删除最后一页的记录后重新计算页数。后台常见写入返回保留分页/查询上下文。
-- 测试使用隔离数据；不会通过这些界面测试删除真实顾客、商品或订单。没有新增数据库结构、外部依赖或真实付款。
+### Reduced motion, destructive actions, and pagination (2026-12-01)
 
+- Site animations respect reduced-motion preferences. Switching the preference at runtime finishes active Web Animations while keeping controls and feedback available.
+- Destructive confirmations use dark red and separate the safe return action from confirmation. Cancel editing and close controls stay neutral.
+- The catalogue shows 12 products per page. Admin product, inventory, customer, order, review, promotion, category, and homepage banner lists show 20 records per page.
+- Pagination retains filters and sorting. A new catalogue sort or filter returns to page one. Invalid page numbers are corrected, and pages are recalculated after deletion.
+- Checks used isolated data. This update added no schema changes, external dependencies, or live payments.
 
-### Navigation, authentication return and shopping state（2026-12-01）
+### Navigation, authentication return and shopping state (2026-12-01)
 - Normal customer sign-in still goes home; a sign-in required by a protected screen or shopping action returns to its validated internal destination. Registration/login switching preserves the customer return target. Admin authentication uses an administrator-validated target. External URLs, setup/API/auth loops and customer returns into admin screens are rejected.
 - Product details and New In keep variant/colour/size/quantity (and product photograph where applicable) in per-tab sessionStorage for 30 minutes. Restored selections are checked against currently rendered stock and quantities are bounded; changed availability produces a review notice. Login never automatically repeats wishlist/cart/order/payment writes.
 - Native browser page history is retained. Frontend history entries remember scroll position; admin pushState/popstate behaviour is kept. Catalogue product links include the originating filters/page, enabling Back to results as well as browser Back. Applied filters/sorts/pagination remain encoded in URLs.

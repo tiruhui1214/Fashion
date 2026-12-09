@@ -1,7 +1,7 @@
 /* Shared admin composition; public storefront styles are deliberately scoped out. */
-.page-admin .admin-content { --admin-space:24px; }
+.page-admin .admin-content { --admin-space:var(--space-6); }
 .page-admin .admin-top { margin-bottom:28px; align-items:center; }
-.page-admin .admin-card { padding:24px; margin-bottom:24px; }
+.page-admin .admin-card { padding:var(--admin-space); margin-bottom:var(--admin-space); border-radius:var(--radius-panel); }
 .page-admin .admin-card :is(h2,h3) { margin-top:0; margin-bottom:20px; }
 .page-admin .admin-description { max-width:78ch; margin:0 0 24px; line-height:1.65; }
 .page-admin .admin-split { gap:24px; align-items:start; }
@@ -146,4 +146,38 @@
  .page-admin .admin-main .admin-filter-bar>.inline-form>:is(button,a) { width:100%; }
  .page-admin .admin-main .admin-filter-bar>.admin-editor-launch { justify-self:stretch; width:100%; }
  .page-admin .admin-main .admin-filter-bar>.admin-editor-launch>.btn { width:100%; }
+}
+
+/* Admin tables and dashboard metrics */
+.page-admin .dash-metric { background: #f4f5f1; }
+.page-admin .dash-metric:nth-child(2) { background: #eef2f6; }
+.page-admin .dash-metric:nth-child(3) { background: #faf2e6; }
+.page-admin .dash-metric:nth-child(4) { background: #f3eef4; }
+.page-admin .dash-metric > strong { font-variant-numeric: tabular-nums; }
+.page-admin .dash-trend.is-up { color: #28613b; }
+.page-admin .dash-trend.is-down { color: #922f2a; }
+.page-admin .dash-period label { display: inline-flex; align-items: center; gap: 6px; }
+.page-admin .stock-alert-trigger [data-stock-count] { min-width: 20px; width: auto; padding-inline: 4px; }
+.page-admin .table-wrap {
+  max-block-size: min(65vh, 42rem);
+  overflow: auto;
+}
+.page-admin .table-wrap table { border-collapse: separate; border-spacing: 0; }
+.page-admin .table-wrap thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #e9eae6;
+}
+.page-admin .table-wrap tbody tr { --admin-row: #fff; }
+.page-admin .table-wrap tbody tr:nth-child(even) { --admin-row: #f6f6f3; }
+.page-admin .table-wrap tbody tr:is(:hover, :focus-within) { --admin-row: #eeefea; }
+.page-admin .table-wrap tbody tr > :is(td, th) { background: var(--admin-row); }
+@media (min-width: 540px) {
+  .page-admin .table-wrap tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+  }
+  .page-admin .table-wrap thead tr > :first-child { z-index: 3; }
 }

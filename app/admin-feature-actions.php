@@ -18,7 +18,13 @@ if($action==='admin_product_save'){
     foreach(['style'=>$style,'occasion'=>$occasion] as $field=>$value)if(mb_strlen($value)>255)throw new FormValidationException('Tags must be at most 255 characters.',[$field=>'Use at most 255 characters.']);
     if($id){if(!one('SELECT id FROM products WHERE id=?',[$id]))throw new RuntimeException('Product not found.');query('UPDATE products SET category_id=?,name=?,price=?,description=?,material=?,featured=?,active=?,style=?,occasion=? WHERE id=?',array_merge($values,[$style,$occasion,$id]));}
     else query('INSERT INTO products(category_id,name,price,description,material,featured,active,style,occasion,created_by_admin_id) VALUES(?,?,?,?,?,?,?,?,?,?)',array_merge($values,[$style,$occasion,(int)$u['id']]));
-    if(!$id){$createdProductId=(int)db()->lastInsertId();flash('Product saved. Add its first colour, size, image and stock.');go('admin',['section'=>'inventory','product_id'=>$createdProductId,'add'=>'1']);}
+    $createdProductId=$id ?: (int)db()->lastInsertId();
+    require_once __DIR__.'/new-in-selection.php';
+    if(new_in_selection_available()){
+        if(isset($_POST['show_in_new_in']))query('UPDATE products SET new_in_at=COALESCE(new_in_at,CURRENT_TIMESTAMP) WHERE id=?',[$createdProductId]);
+        else query('UPDATE products SET new_in_at=NULL WHERE id=?',[$createdProductId]);
+    }
+    if(!$id){flash('Product saved. Add its first colour, size, image and stock.');go('admin',['section'=>'inventory','product_id'=>$createdProductId,'add'=>'1']);}
     flash('Product saved.');go('admin',['section'=>'products','list_page'=>max(1,(int)scalar_value($_POST,'list_page','1')),'search'=>mb_substr(scalar_value($_POST,'list_search'),0,100)]);
 }
 if($action==='admin_product_delete'){

@@ -17,7 +17,7 @@
 .product-size-enhancement[hidden],.product-native-size[hidden] { display:none !important; }
 .product-quantity { display:flex; align-items:center; justify-content:space-between; gap:20px; font-size:12px; margin-bottom:12px; }.product-quantity input { width:80px; min-height:42px; border-radius:0; padding:8px 12px; }
 .product-editorial .stock-note { min-height:20px; font-size:11px; margin:12px 0 16px; }
-.product-add { width:100%; display:flex; align-items:center; justify-content:space-between; min-height:54px; padding:16px 20px; border:1px solid var(--accent); background:var(--accent); color:var(--paper); font:600 11px var(--sans); letter-spacing:.08em; text-transform:uppercase; }.product-add:disabled { opacity:.4; cursor:not-allowed; }
+
 .product-wishlist-form { margin-top:12px; }.product-save { display:flex; justify-content:center; align-items:center; gap:10px; width:100%; min-height:46px; border:1px solid var(--line); font-size:12px; }.product-save svg { width:18px; height:18px; }.product-save.is-saved { color:#8a293e; }.product-save.is-saved svg { fill:currentColor; }
 .product-editorial .delivery-note { font-size:11px; line-height:1.7; margin:22px 0 0; }
 .product-details-folds { margin-top:26px; }.product-details-folds details { padding-block:18px; }.product-details-folds summary { font-size:12px; }.product-details-folds details p { font-size:13px; line-height:1.75; }

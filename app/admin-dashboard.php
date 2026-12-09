@@ -5,6 +5,22 @@ $period=dashboard_period($_GET['range']??'30');
 $paid="payment_status IN ('Paid','Simulated paid') AND status NOT IN ('Cancelled','Expired','PaymentFailed')";
 $stamp='COALESCE(paid_at,created_at)';$bounds=[$period['start'],$period['end']];
 $sales=one("SELECT COALESCE(SUM(total),0) amount,COUNT(*) paid_orders FROM orders WHERE $paid AND $stamp>=? AND $stamp<?",$bounds)??['amount'=>0,'paid_orders'=>0];
+// Compare the selected interval with the immediately preceding interval of equal length.
+$startDate = new DateTimeImmutable($period['start']);
+$endDate = new DateTimeImmutable($period['end']);
+$previousStart = $startDate->sub($startDate->diff($endDate))->format('Y-m-d H:i:s');
+$previousBounds = [$previousStart, $period['start']];
+$previousSales = one("SELECT COALESCE(SUM(total),0) amount FROM orders WHERE $paid AND $stamp>=? AND $stamp<?", $previousBounds);
+$previousCustomers = one("SELECT COUNT(*) total FROM users WHERE role='customer' AND created_at>=? AND created_at<?", $previousBounds);
+$renderTrend = static function (float $current, float $previous): void {
+    if ($previous <= 0 || $current === $previous) {
+        return;
+    }
+    $change = ($current - $previous) / $previous * 100;
+    $up = $change > 0;
+    $label = ($up ? '+' : '−') . number_format(abs($change), 1) . '%';
+    echo '<small class="dash-trend ' . ($up ? 'is-up' : 'is-down') . '"><span aria-hidden="true">' . ($up ? '↑' : '↓') . '</span> ' . e($label) . ' vs previous period</small>';
+};
 $format=$period['monthly']?"DATE_FORMAT($stamp,'%Y-%m')":"DATE($stamp)";
 $series=dashboard_series($period['buckets'],all("SELECT $format bucket,SUM(total) amount FROM orders WHERE $paid AND $stamp>=? AND $stamp<? GROUP BY bucket ORDER BY bucket",$bounds));$plot=dashboard_plot($series);
 $pipeline=one("SELECT COALESCE(SUM(CASE WHEN status='Confirmed' THEN 1 ELSE 0 END),0) confirmed,COALESCE(SUM(CASE WHEN status='Processing' THEN 1 ELSE 0 END),0) processing,COALESCE(SUM(CASE WHEN status='Shipped' THEN 1 ELSE 0 END),0) shipped FROM orders")??[];
@@ -15,12 +31,12 @@ $recent=all('SELECT o.id,o.reference,o.total,o.status,o.created_at,u.name custom
 $low=all('SELECT v.id,v.product_id,v.color,v.size,v.stock,v.minimum_stock_level,v.image,p.name FROM variants v JOIN products p ON p.id=v.product_id WHERE v.active=1 AND p.active=1 AND v.stock<=v.minimum_stock_level ORDER BY v.stock,v.id LIMIT 5');
 ?>
 <section class="dashboard-overview" data-dashboard>
- <div class="dash-toolbar"><div><h2>Store performance</h2><p><?=e($period['dates'])?> · Malaysia time</p></div><form method="get" data-auto-filter class="dash-period"><input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="dashboard"><label for="dash-range">Sales period</label><select id="dash-range" name="range"><?php foreach(['7'=>'Last 7 days','30'=>'Last 30 days','year'=>'Year to date'] as $value=>$label):?><option value="<?=e($value)?>" <?=$period['range']===(string)$value?'selected':''?>><?=e($label)?></option><?php endforeach;?></select><button class="btn btn-outline">Apply</button></form></div>
+ <div class="dash-toolbar"><div><h2>Store performance</h2><p><?=e($period['dates'])?> · Malaysia time</p></div><form method="get" data-auto-filter class="dash-period"><input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="dashboard"><label for="dash-range"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>Sales period</label><select id="dash-range" name="range"><?php foreach(['7'=>'Last 7 days','30'=>'Last 30 days','year'=>'Year to date'] as $value=>$label):?><option value="<?=e($value)?>" <?=$period['range']===(string)$value?'selected':''?>><?=e($label)?></option><?php endforeach;?></select><button class="btn btn-outline">Apply</button></form></div>
  <div class="dash-metrics">
- <a class="dash-metric" href="<?=e(url('admin',['section'=>'orders']))?>"><div><span>Paid sales · test</span><span aria-hidden="true">↗</span></div><strong><?=money($sales['amount'])?></strong><small><?=(int)$sales['paid_orders']?> paid orders · <?=e(strtolower($period['label']))?></small></a>
- <a class="dash-metric" href="<?=e(url('admin',['section'=>'orders']))?>"><div><span>Orders to prepare</span><span aria-hidden="true">↗</span></div><strong><?=$pending?></strong><small><?=$confirmed?> confirmed · <?=$processing?> processing</small></a>
- <a class="dash-metric" href="#dashboard-low-stock"><div><span>Low-stock variants</span><span aria-hidden="true">↓</span></div><strong><?=$lowCount?></strong><small>At or below their stock threshold</small></a>
- <a class="dash-metric" href="<?=e(url('admin',['section'=>'customers']))?>"><div><span>Customers</span><span aria-hidden="true">↗</span></div><strong><?=(int)$customers['total']?></strong><small><?=(int)$customers['added']?> registered in this period</small></a>
+ <a class="dash-metric" href="<?=e(url('admin',['section'=>'orders']))?>"><div><span>Paid sales · test</span><span aria-hidden="true">↗</span></div><strong data-dash-count="<?=e($sales['amount'])?>" data-dash-currency><?=money($sales['amount'])?></strong><?php $renderTrend((float)$sales['amount'], (float)($previousSales['amount'] ?? 0)); ?><small><?=(int)$sales['paid_orders']?> paid orders · <?=e(strtolower($period['label']))?></small></a>
+ <a class="dash-metric" href="<?=e(url('admin',['section'=>'orders']))?>"><div><span>Orders to prepare</span><span aria-hidden="true">↗</span></div><strong data-dash-count="<?=$pending?>"><?=$pending?></strong><small><?=$confirmed?> confirmed · <?=$processing?> processing</small></a>
+ <a class="dash-metric" href="#dashboard-low-stock"><div><span>Low-stock variants</span><span aria-hidden="true">↓</span></div><strong data-dash-count="<?=$lowCount?>"><?=$lowCount?></strong><small>At or below their stock threshold</small></a>
+ <a class="dash-metric" href="<?=e(url('admin',['section'=>'customers']))?>"><div><span>Customers</span><span aria-hidden="true">↗</span></div><strong data-dash-count="<?=(int)$customers['total']?>"><?=(int)$customers['total']?></strong><?php $renderTrend((float)$customers['added'], (float)($previousCustomers['total'] ?? 0)); ?><small><?=(int)$customers['added']?> registered in this period</small></a>
  </div>
  <div class="dash-grid">
  <section class="dash-card dash-sales"><header class="dash-card-heading"><div><h3>Sales overview</h3><p>Paid test orders · MYR</p></div><span class="dash-legend"><i aria-hidden="true"></i>Sales</span></header>
@@ -28,7 +44,7 @@ $low=all('SELECT v.id,v.product_id,v.color,v.size,v.stock,v.minimum_stock_level,
  <?php if((int)$sales['paid_orders']===0):?><div class="dash-empty-chart"><span aria-hidden="true">↗</span><p>No paid test sales in this period.</p><a href="<?=e(url('admin',['section'=>'orders']))?>">View orders →</a></div><?php else:?>
  <svg class="dash-chart" viewBox="0 0 740 275" role="group" aria-labelledby="dash-chart-title dash-chart-description"><title id="dash-chart-title">Paid test sales · <?=e($period['label'])?></title><desc id="dash-chart-description">Use left and right arrow keys to explore sales points. A data table is available below.</desc>
  <?php for($tick=0;$tick<=4;$tick++):$y=44+$tick*46;?><line class="dash-gridline" x1="62" x2="704" y1="<?=$y?>" y2="<?=$y?>"/><text class="dash-axis" x="48" y="<?=$y+4?>" text-anchor="end"><?=e(number_format(($plot['ceiling']*(4-$tick)/4)/100,0))?></text><?php endfor;?>
- <polygon class="dash-chart-area" points="<?=e($plot['area'])?>"/><polyline class="dash-chart-line" points="<?=e($plot['line'])?>"/>
+ <polygon class="dash-chart-area" points="<?=e($plot['area'])?>"/><polyline class="dash-chart-line" pathLength="1" points="<?=e($plot['line'])?>"/>
  <?php $stride=max(1,(int)ceil(count($series)/6));foreach($series as $i=>$point):$xy=$plot['points'][$i];?>
  <g class="dash-chart-point" role="button" tabindex="<?=$i===0?'0':'-1'?>" aria-label="<?=e($point['label'].', '.money($point['cents']/100))?>" data-dash-point data-label="<?=e($point['label'])?>" data-value="<?=e(money($point['cents']/100))?>"><title><?=e($point['label'].' · '.money($point['cents']/100))?></title><circle class="dash-point-hit" cx="<?=$xy['x']?>" cy="<?=$xy['y']?>" r="12"/><circle class="dash-point-dot" cx="<?=$xy['x']?>" cy="<?=$xy['y']?>" r="4"/></g>
  <?php if($i%$stride===0||$i===count($series)-1):?><text class="dash-axis dash-x-label <?=($i===0||$i===count($series)-1||$i===$stride*(int)round((count($series)-1)/(2*$stride)))?'dash-x-key':''?>" x="<?=$xy['x']?>" y="258" text-anchor="middle"><?=e($point['short'])?></text><?php endif;endforeach;?></svg>

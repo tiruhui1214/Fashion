@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__.'/new-in-data.php';
-$newProducts=all('SELECT p.*,c.department,c.name category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 ORDER BY p.created_at DESC,p.id DESC');
+require_once __DIR__.'/new-in-selection.php';
+$curated = new_in_selection_available();
+$selection = $curated ? 'p.new_in_at IS NOT NULL ORDER BY p.new_in_at DESC,p.id DESC' : '1=1 ORDER BY p.created_at DESC,p.id DESC';
+$newProducts=all('SELECT p.*,c.department,c.name category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 AND '.$selection.' LIMIT 12');
 $queueProducts=array_slice($newProducts,0,8);$queueVariants=[];
 if($queueProducts){
     $ids=array_column($queueProducts,'id');
@@ -38,7 +41,7 @@ $queueItems=new_in_presenters($queueProducts,$queueVariants);
     <div data-queue-sizes hidden><div class="queue-size-heading"><span>Size · <strong data-queue-size-name><?=e($selected['size'])?></strong></span><a class="text-link" href="<?=e(url('help',['topic'=>'size']))?>">Size guide ↗</a></div><div class="queue-size-buttons" role="group" aria-label="Choose a size"><?php foreach(array_unique(array_column($item['variants'],'size')) as $size):?><button type="button" data-queue-size="<?=e($size)?>" aria-pressed="false"><?=e($size)?></button><?php endforeach;?></div></div>
     <div class="queue-purchase-meta"><label>Quantity<input type="number" name="quantity" min="1" max="<?=max(1,min(99,(int)$selected['stock']))?>" value="1" required data-queue-quantity></label></div>
     <p class="queue-stock" data-queue-stock aria-live="polite"><?=$item['available']?(int)$selected['stock'].' available in this size':'This colour / size is currently sold out.'?></p>
-    <button class="queue-add" data-queue-add <?=$item['available']?'':'disabled'?>><?=$item['available']?'Add to bag':'Sold out'?> <span aria-hidden="true">↗</span></button>
+    <button class="btn btn-purchase queue-add" data-queue-add <?=$item['available']?'':'disabled'?>><?=$item['available']?'Add to bag':'Sold out'?> <span aria-hidden="true">↗</span></button>
    </form>
    <?php else:?><p class="queue-stock">No available variants yet.</p><a class="queue-details-link" href="<?=e(url('product',['id'=>$item['id']]))?>">View product details ↗</a><?php endif;?>
   </article>

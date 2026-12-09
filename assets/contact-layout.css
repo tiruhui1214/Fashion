@@ -12,9 +12,7 @@ body .site-footer .footer-legal { display:flex; flex-wrap:wrap; gap:12px 20px; }
 /* One line for footer hover; the original light footer must retain dark contrast. */
 body .site-footer a[href]:not(.wordmark):not(:has(img,svg)),body .site-footer a[href]:not(.wordmark):not(:has(img,svg)):hover { color:var(--muted); }
 body .site-footer a[href]:not(.wordmark):not(:has(img,svg)):focus-visible { background-size:100% 1px; }
-body .product-info :is(.product-add,.product-save) { display:flex; align-items:center; justify-content:center; gap:12px; min-height:54px; width:100%; padding:16px 20px; font:600 11px/1.4 var(--sans); letter-spacing:.08em; text-transform:uppercase; }
-body .product-add>span[aria-hidden] { position:absolute; right:20px; }
-body .product-add { position:relative; }
+body .product-info .product-save { display:flex; align-items:center; justify-content:center; gap:12px; min-height:54px; width:100%; padding:16px 20px; font:600 11px/1.4 var(--sans); letter-spacing:.08em; text-transform:uppercase; }
 body .product-save { position:relative; }
 body .product-save svg { position:absolute; left:20px; flex:none; }
 body :is(.heart,.product-save) svg { transition:fill 240ms ease,color 240ms ease,stroke 240ms ease; fill:transparent; }

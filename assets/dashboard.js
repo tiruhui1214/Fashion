@@ -18,8 +18,40 @@
   });
   slider?.addEventListener('input',()=>choose(Number(slider.value)));
   if(!reduced.matches){
-   root.querySelectorAll('.dash-metric,.dash-card').forEach((card,i)=>card.animate?.([{opacity:.94,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,delay:Math.min(i*30,180),easing:'ease-out'}));
-   const line=root.querySelector('.dash-chart-line');if(line?.getTotalLength&&line.animate){const length=line.getTotalLength();line.style.strokeDasharray=String(length);const animation=line.animate([{strokeDashoffset:String(length)},{strokeDashoffset:'0'}],{duration:650,easing:'ease-out'});const clear=()=>{line.style.strokeDasharray='';};animation.finished.then(clear,clear);}
+   root.querySelectorAll('.dash-metric,.dash-card').forEach((card,i)=>card.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,delay:Math.min(i*45,315),easing:'ease-out',fill:'backwards'}));
+   const figures = [...root.querySelectorAll('[data-dash-count]')].map(element => ({
+    element, target: Number(element.dataset.dashCount), final: element.textContent
+   }));
+   const currency = new Intl.NumberFormat('en-MY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+   const integer = new Intl.NumberFormat('en-MY');
+   const start = performance.now();
+   const tick = now => {
+    if (!root.isConnected) return;
+    let running = false;
+    figures.forEach(({element, target, final}, index) => {
+     const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (now - start - index * 45) / 650));
+     const current = target * (1 - (1 - progress) ** 3);
+     element.textContent = progress === 1 ? final : element.hasAttribute('data-dash-currency')
+      ? 'RM ' + currency.format(current) : integer.format(Math.round(current));
+     running ||= progress < 1;
+    });
+    if (running) requestAnimationFrame(tick);
+   };
+   tick(start);
+   const line = root.querySelector('.dash-chart-line');
+   if (line?.animate) {
+    line.style.strokeDasharray = '1';
+    const animation = line.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {
+     duration: 750, delay: 180, easing: 'ease-out', fill: 'backwards'
+    });
+    const stopOnReduce = event => { if (event.matches) animation.cancel(); };
+    const clear = () => {
+     line.style.strokeDasharray = '';
+     reduced.removeEventListener('change', stopOnReduce);
+    };
+    reduced.addEventListener('change', stopOnReduce);
+    animation.finished.then(clear, clear);
+   }
   }
  };
  window.hifiveDashboard={init};init();

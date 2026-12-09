@@ -83,6 +83,7 @@
     status.textContent = write ? 'Saving changes…' : 'Loading…';
     main.querySelector('.admin-load-error')?.remove();
     const timeout = setTimeout(() => active.abort(), write ? 60000 : 30000);
+    const stopSkeleton = write ? () => {} : (window.hifiveSkeleton?.admin(content) ?? (() => {}));
     const drawerClosed = closeNavigation();
     try {
       const response = await fetch(url, { method, body, credentials: 'same-origin', cache: 'no-store', signal: active.signal,
@@ -91,6 +92,7 @@
       // Authentication redirects and intentional exits retain their normal navigation.
       if (!finalURL) { const next=new URL(response.url);if(['login','adminlogin'].includes(next.searchParams.get('page'))&&window.hifiveNavigation)window.hifiveNavigation.signIn(response.url);else location.assign(response.url); return; }
       if (!response.ok) throw new Error('server');
+      stopSkeleton();
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       const incoming = doc.querySelector('.admin-content'), title = doc.querySelector('.admin-top h1');
       if (!incoming || !title) throw new Error('invalid page');
@@ -159,6 +161,7 @@
       status.textContent = 'The view could not be updated.';
       showError(write ? 'Connection interrupted. Check the latest view before submitting again; changes may already be saved.' : 'The page could not load. Your current view is kept.', url);
     } finally {
+      stopSkeleton();
       clearTimeout(timeout);
       if (current === sequence) {
         writing = false; progress.hidden = true; content.removeAttribute('aria-busy');

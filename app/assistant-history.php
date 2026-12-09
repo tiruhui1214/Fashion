@@ -30,6 +30,23 @@ final class AssistantHistoryStore {
    $this->pdo->commit();return ['id'=>$id,'revision'=>$revision];
   }catch(Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}
  }
+ public function resume(int $uid, string $id): array {
+  $this->pdo->beginTransaction();
+  try {
+   $this->lockOwner($uid);
+   $target = $this->find($uid, $id);
+   if ($target['is_archived']) {
+    $this->run('UPDATE assistant_conversations SET is_archived=1,revision=revision+1 WHERE user_id=? AND is_archived=0', [$uid]);
+    $this->run('UPDATE assistant_conversations SET is_archived=0,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?', [$id,$uid]);
+    $target = $this->find($uid, $id);
+   }
+   $this->pdo->commit();
+   return $target;
+  } catch (Throwable $error) {
+   if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+   throw $error;
+  }
+ }
  public function archive(int $uid,string $id,int $revision):void{
   $this->pdo->beginTransaction();try{$this->lockOwner($uid);$s=$this->run('UPDATE assistant_conversations SET is_archived=1,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND revision=? AND is_archived=0',[$id,$uid,$revision]);if($s->rowCount()!==1)throw new AssistantHistoryConflict('Your conversation changed on another device. Refresh chat before restarting.');$this->pdo->commit();}catch(Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}
  }
