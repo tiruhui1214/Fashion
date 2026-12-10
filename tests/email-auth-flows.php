@@ -69,9 +69,9 @@ try{
  rejects(fn()=>email_reset_password($newPassword),'Signed-out session used a profile grant');
  $_SESSION['uid']=$uid;
  check(email_reset_password($newPassword)===url('login')&&!isset($_SESSION['uid']),'Profile reset did not require a new sign-in');
- foreach(['AbcdefG!x9','Abc defG!','abcdefg!','ABCDEFG!','AbcdefGh','Password!!','AbCdAbCd!'] as $invalid)
+ foreach(['AbcdefG99','Password123!','Abc defG!','abcdefg!','ABCDEFG!','AbcdefGh','Password!!','AbCdAbCd!'] as $invalid)
      rejects(fn()=>email_password($invalid,$invalid),'Invalid password accepted');
- foreach(['TwillAb!', 'TwillAb!'.str_repeat('z',64)] as $valid)
+ foreach(['TwillAb!', 'TwillAb9!', 'TwillAb!'.str_repeat('z',64)] as $valid)
      check(password_verify($valid,email_password($valid,$valid)),'Valid password rejected');
  echo "$checks email signup, recovery, resend and queue checks passed.\n";
 }finally{session_destroy();unlink($fixture.'/auth.local.php');if(is_file($fixture.'/worker.log'))unlink($fixture.'/worker.log');rmdir($fixture);}

@@ -8,7 +8,7 @@ Dates use Malaysia time. New entries should describe changes, affected files, ve
 
 ## 2026-12-11 - Password policy and visibility
 
-- Applied the revised password requirements when setting a password and added accessible password visibility buttons to password fields.
+- Allowed optional digits and applied the revised password requirements when setting a password and added accessible password visibility buttons to password fields.
 
 ## 2026-12-11 - Payment confirmation layout
 

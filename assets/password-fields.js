@@ -31,7 +31,7 @@
   const common = ['password','passwordpassword','qwerty','qwertyuiop','qwertyuiopasdfgh','letmein','letmeinletmeinletmein','welcome','admin','administrator','iloveyou','changeme','abc','abcdefgh','asdfgh','hifive'];
   const passwordChecks = [
     ['At least 8 characters', value => value.length >= 8],
-    ['English letters and symbols only', value => /^[!-~]+$/.test(value) && !/[0-9]/.test(value)],
+    ['English letters, numbers and symbols only', value => /^[!-~]+$/.test(value)],
     ['Uppercase and lowercase letters', value => /[A-Z]/.test(value) && /[a-z]/.test(value)],
     ['At least one symbol', value => /[^A-Za-z0-9\s]/.test(value)],
     ['Avoid common or repeated passwords', value => !/^(.+)\1+$/.test(value.toLowerCase()) &&

@@ -14,8 +14,8 @@ function new_password_hash(string $password,string $confirm): string {
  $error = null;
  if(strlen($password)<8) $error='At least 8 characters are required.';
  elseif(strlen($password)>72) $error='Use 72 characters or fewer.';
- elseif(!preg_match('/^[!-~]+$/D',$password)||preg_match('/[0-9]/',$password)) $error='Use English letters and symbols only, without numbers or spaces.';
- elseif(!preg_match('/[A-Z]/',$password)||!preg_match('/[a-z]/',$password)||!preg_match('/[^A-Za-z]/',$password)) $error='Include uppercase, lowercase and a symbol.';
+ elseif(!preg_match('/^[!-~]+$/D',$password)) $error='Use English letters, numbers and symbols only, without spaces.';
+ elseif(!preg_match('/[A-Z]/',$password)||!preg_match('/[a-z]/',$password)||!preg_match('/[^A-Za-z0-9]/',$password)) $error='Include uppercase, lowercase and a symbol.';
  else {
     $letters=strtolower(preg_replace('/[^A-Za-z]/','',$password));
     if(preg_match('/^(.+)\1+$/D',strtolower($password))||preg_match('/^(.+)\1+$/D',$letters)||
