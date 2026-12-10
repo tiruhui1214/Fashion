@@ -2,6 +2,10 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-10 - Storefront controls and dashboard export
+
+- Nested the sign-in image under website content, set the checkout promotion input to white, centered the product save and assistant icons, and restored square purchase buttons. Simplified Dashboard Export and removed the duplicate Open orders link.
+
 ## 2026-12-10 - Admin table density
 
 - Gave the promotions list more desktop width and stacked its editor at narrower sizes. Grouped row actions with wrapping and tightened the mobile cards for Products, Orders, and Promotions.

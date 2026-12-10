@@ -149,3 +149,7 @@
   .dash-period-tabs { width: 100%; }
   .dash-period-tabs a { flex: 1 1 0; min-height: 44px; }
 }
+
+.dashboard-overview .dash-toolbar-controls { width: 100%; }
+.dashboard-overview .dash-toolbar-actions { width: auto; margin-inline-start: auto; }
+.dashboard-overview .dash-toolbar-actions .btn { display: inline-flex; align-items: center; gap: 8px; }

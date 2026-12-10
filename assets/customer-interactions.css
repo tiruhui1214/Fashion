@@ -234,14 +234,14 @@ body .product-editorial .product-stage {
   aspect-ratio: 3 / 4; height: auto; min-height: 0; max-height: none;
 }
 .product-editorial .product-stage > img { object-fit: cover; }
-body :is(.btn.btn-purchase,.checkout-submit,.drawer-summary .btn,.payment-page .btn,.order-payment-actions .btn) { border-radius: var(--radius-sm); }
+body :is(.btn.btn-purchase,.checkout-submit,.drawer-summary .btn,.payment-page .btn,.order-payment-actions .btn) { border-radius: 0; }
 .auth-layout :is(.btn:not(.secondary, .btn-outline), .google-signin-button),
 .account-content button.btn:not(.secondary, .btn-outline),
 .filter-drawer button.btn:not(.secondary, .btn-outline) { border-radius: var(--radius-sm); }
 body .product-info .product-actions .product-save,
 body .fashion-chat .chat-launcher { display: grid; place-items: center; }
 body .product-info .product-actions .product-save svg,
-body .fashion-chat .chat-launcher svg { display: block; margin: auto; grid-area: 1 / 1; }
+body .fashion-chat .chat-launcher svg { position: static; display: block; margin: 0; grid-area: 1 / 1; place-self: center; }
 .checkout-submit.has-payment-slide { position: relative; padding-inline-start: 54px; touch-action: pan-y; }
 .payment-slide-indicator {
   position: absolute; inset: 4px auto 4px 4px; width: 38px; display: grid; place-items: center;
@@ -281,3 +281,6 @@ body .fashion-chat .chat-launcher svg { display: block; margin: auto; grid-area:
 @media (max-width: 767px) {
   .account-orders-summary td:first-child::before { display: none; }
 }
+
+.checkout-promotion input[name="promo_code"] { background: var(--white, #fff); }
+body .fashion-chat .chat-launcher { box-sizing: border-box; gap: 0; }
