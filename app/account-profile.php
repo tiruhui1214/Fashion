@@ -134,13 +134,13 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                     </article><?php endforeach; ?>
                 </section>
             <?php endif; ?>
-<?php if($accountTab==='details'&&$currentUser['role']==='customer'):require_once __DIR__.'/google-auth.php';$googleAvailable=google_ready();$googleLinked=google_schema_ready()?one('SELECT user_id FROM auth_google_identities WHERE user_id=?',[(int)$currentUser['id']]):null;?>
-<section class="account-summary account-security"><h3>Account security</h3>
+<?php if($accountTab==='details'&&$currentUser['role']==='customer'):require_once __DIR__.'/email-auth.php';$googleAvailable=google_ready();$googleLinked=google_schema_ready()?one('SELECT user_id FROM auth_google_identities WHERE user_id=?',[(int)$currentUser['id']]):null;?>
+<section class="account-summary account-security" id="account-security"><h3>Account security</h3>
 <details class="account-security-item" <?=($old['action']??'')==='google_start'?'open':''?>><summary>Google sign-in</summary>
 <div class="account-security-fields">
 <?php if($googleLinked):?><p>Your Google account is linked. Use Continue with Google to sign in.</p>
-<?php elseif($googleAvailable):?><p>Confirm your current password, then choose a Google account to link.</p><form method="post" class="form-grid"><?=token()?><input type="hidden" name="action" value="google_start"><input type="hidden" name="google_mode" value="link"><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><button class="btn btn-outline" type="submit">Link Google account</button></form>
-<?php else:?><p>Google sign-in is currently unavailable.</p><button class="btn btn-outline" type="button" disabled>Link Google account</button><?php endif;?></div></details>
+<?php elseif($googleAvailable):?><p>Confirm your current password, then choose a Google account to link.</p><form method="post" class="form-grid"><?=token()?><input type="hidden" name="action" value="google_start"><input type="hidden" name="google_mode" value="link"><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><button class="btn" type="submit">Link Google account</button></form>
+<?php else:?><p>Google sign-in is currently unavailable.</p><button class="btn" type="button" disabled>Link Google account</button><?php endif;?></div></details>
 <details class="account-security-item" <?=($old['action']??'')==='profile_password_change'?'open':''?>><summary>Change password</summary><div class="account-security-fields">
 <form method="post" class="form-grid">
     <?=token()?>
@@ -148,10 +148,15 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
     <label>Current password<input name="current_password" type="password" autocomplete="current-password" required></label>
     <label>New password<input name="password" type="password" autocomplete="new-password" minlength="15" maxlength="72" required></label>
     <label>Confirm new password<input name="confirm_password" type="password" autocomplete="new-password" minlength="15" maxlength="72" required></label>
-    <button class="btn btn-outline" type="submit">Change password</button>
+    <button class="btn" type="submit">Change password</button>
 </form></div></details>
-<details class="account-security-item"><summary>Forgot password?</summary>
-<p>To reset your password by email, sign out and select Forgot password on the sign-in page.</p>
+<details class="account-security-item" <?=($old['action']??'')==='profile_password_reset'?'open':''?>><summary>Forgot password?</summary>
+<div class="account-security-fields">
+<?php if(email_enabled()&&email_schema_ready()):?>
+<p>Request a verification code at your account email. After resetting your password, sign in again.</p>
+<form method="post" class="form-grid"><?=token()?><input type="hidden" name="action" value="profile_password_reset"><button class="btn" type="submit">Request reset code</button></form>
+<?php else:?><p>Email password reset is currently unavailable.</p><?php endif;?>
+</div>
 </details></section>
 <?php endif;?>
 <?php require __DIR__ . '/account-shell-end.php'; ?>

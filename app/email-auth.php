@@ -66,6 +66,7 @@ function email_issue(string $purpose,string $email,array $payload,bool $deliver)
         db()->commit();
     }catch(Throwable $e){if(db()->inTransaction())db()->rollBack();throw $e;}
     unset($_SESSION['reset_grant']);$_SESSION['email_challenge']=$id;
+    $_SESSION['email_profile_id']=$payload['profile_id']??null;
     return url('verify_email');
 }
 function email_request_registration(array $data): string {
@@ -76,10 +77,15 @@ function email_request_registration(array $data): string {
     return email_issue('register',$email,['name'=>$name,'password_hash'=>$hash,'return_to'=>navigation_target($data['return_to']??null)],true);
 }
 function email_fingerprint(array $user,string $secret): string {return hash_hmac('sha256',$user['id'].':'.$user['email'].':'.$user['password_hash'],$secret);}
-function email_request_reset(array $data): string {
+function email_flow_allowed(?int $profileId): bool {
+    $account=user();
+    return $profileId===null ? $account===null : ($account && $account['role']==='customer' && (int)$account['id']===$profileId);
+}
+function email_request_reset(array $data,?int $profileId=null): string {
     $c=email_settings();$email=email_address($data['email']??null);
     $account=one("SELECT * FROM users WHERE email=? AND active=1 AND role='customer'",[$email]);
-    return email_issue('reset',$email,['user_id'=>$account?(int)$account['id']:null,'fingerprint'=>$account?email_fingerprint($account,$c['email_secret']):null,'return_to'=>navigation_target($data['return_to']??null)],$account!==null);
+    if($profileId!==null&&(!email_flow_allowed($profileId)||!$account||(int)$account['id']!==$profileId))throw new RuntimeException('Your account email is no longer available.');
+    return email_issue('reset',$email,['profile_id'=>$profileId,'user_id'=>$account?(int)$account['id']:null,'fingerprint'=>$account?email_fingerprint($account,$c['email_secret']):null,'return_to'=>navigation_target($data['return_to']??null)],$account!==null);
 }
 function email_pending(): ?array {
     $id=$_SESSION['email_challenge']??null;
@@ -89,6 +95,7 @@ function email_resend(): string {
     $c=email_settings();$row=email_pending();
     if(!$row||$row['used_at']!==null||$row['revoked_at']!==null||time()-(int)$row['created_at']>1800)throw new RuntimeException('Start a new verification request.');
     $payload=email_open($row['payload'],$c['email_secret']);$deliver=true;
+    if(isset($payload['profile_id'])&&!email_flow_allowed($payload['profile_id']))throw new RuntimeException('Start a new verification request.');
     if($row['purpose']==='reset'){
         $account=one("SELECT * FROM users WHERE email=? AND active=1 AND role='customer'",[$row['email']]);
         $payload['user_id']=$account?(int)$account['id']:null;$payload['fingerprint']=$account?email_fingerprint($account,$c['email_secret']):null;$deliver=$account!==null;
@@ -107,6 +114,7 @@ function email_verify(string $code): string {
         query('UPDATE auth_email_challenges SET attempts=attempts+1 WHERE id=?',[$row['id']]);
         if(!preg_match('/^[0-9]{6}$/D',$code)||!hash_equals($row['code_hash'],email_code_hash($row['id'],$row['purpose'],$code,$secret))){db()->commit();throw new FormValidationException('The verification code is incorrect.',['code'=>'Enter the latest six-digit code.']);}
         $payload=email_open($row['payload'],$secret);
+        if(isset($payload['profile_id'])&&!email_flow_allowed($payload['profile_id']))throw new RuntimeException('Start a new verification request.');
         if($row['purpose']==='register'){
             if(one('SELECT id FROM users WHERE email=? FOR UPDATE',[$row['email']]))throw new FormValidationException('This email is already registered. Please sign in.',['email'=>'This email is already registered.']);
             query("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'customer')",[$payload['name'],$row['email'],$payload['password_hash']]);
@@ -120,7 +128,7 @@ function email_verify(string $code): string {
             google_complete_session(['id'=>$uid]);$_SESSION['auth_version']=0;flash('Email verified. Welcome to HIFIVE.');
             return navigation_target($payload['return_to']??null)??url('account');
         }
-        $_SESSION['reset_grant']=['user_id'=>(int)$account['id'],'email'=>$row['email'],'fingerprint'=>$payload['fingerprint'],'expires_at'=>$now+600,'return_to'=>$payload['return_to']??null];
+        $_SESSION['reset_grant']=['user_id'=>(int)$account['id'],'email'=>$row['email'],'fingerprint'=>$payload['fingerprint'],'profile_id'=>$payload['profile_id']??null,'expires_at'=>$now+600,'return_to'=>$payload['return_to']??null];
         session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));return url('reset_password');
     }catch(Throwable $e){if(db()->inTransaction())db()->rollBack();throw $e;}
 }
@@ -132,6 +140,7 @@ function email_current_version(int $uid): int {
 function email_reset_password(array $data): string {
     $c=email_settings();$grant=$_SESSION['reset_grant']??null;
     if(!is_array($grant)||(int)$grant['expires_at']<=time())throw new RuntimeException('Your reset session expired. Request another code.');
+    if(isset($grant['profile_id'])&&!email_flow_allowed($grant['profile_id']))throw new RuntimeException('Start a new verification request.');
     $hash=email_password((string)($data['password']??''),(string)($data['confirm_password']??''));$now=time();
     db()->beginTransaction();
     try{

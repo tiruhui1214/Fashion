@@ -31,17 +31,24 @@
   const reference = page.querySelector('[data-order-reference]');
   const feedback = page.querySelector('[data-copy-feedback]');
   button.hidden = false;
+  const copyIcon = button.querySelector('[data-copy-icon]');
+  const copiedIcon = button.querySelector('[data-copied-icon]');
   let reset;
+  const setCopied = copied => {
+    copyIcon.hidden = copied;
+    copiedIcon.hidden = !copied;
+    button.title = copied ? 'Order reference copied' : 'Copy order reference';
+  };
   button.addEventListener('click', async () => {
     clearTimeout(reset);
     try {
       await navigator.clipboard.writeText(reference.textContent);
-      button.textContent = 'Copied';
+      setCopied(true);
       feedback.textContent = 'Order reference copied.';
     } catch {
-      button.textContent = 'Select reference to copy';
+      setCopied(false);
       feedback.textContent = 'Copy unavailable. You can select and copy the order reference.';
     }
-    reset = setTimeout(() => { button.textContent = 'Copy reference'; feedback.textContent = ''; }, 2400);
+    reset = setTimeout(() => { setCopied(false); feedback.textContent = ''; }, 2400);
   });
 })();

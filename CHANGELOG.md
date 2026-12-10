@@ -2,6 +2,24 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-11 - Payment confirmation layout
+
+- Placed the copy action beside the order reference, simplified confirmation actions, and retained the test payment notice and receipt link.
+
+## 2026-12-11 - Administrator account settings
+
+- Added a responsive account settings page, authenticated password changes, and a server-operator recovery path from administrator sign-in.
+
+## 2026-12-11 - AI rate limit handling
+
+- Route straightforward catalogue searches locally and share a provider cooldown between chat and bag recommendations after HTTP 429. Preserve catalogue fallback and stock checks.
+
+## 2026-12-11 - Customer account security
+
+- Removed competing accordion animations, closed sibling sections when opening a new one, and styled account security actions as primary buttons.
+- Enabled email-code password recovery from customer profiles and added live password requirements to sign-up, password reset and password change forms.
+- Verified PHP and JavaScript syntax. Browser interaction and live email delivery remain unverified.
+
 ## 2026-12-11 - Bound AI recommendation requests
 
 - Limited the catalogue context and conversation excerpts sent to the model to prevent oversized requests. Kept full local catalogue matching and fallback.

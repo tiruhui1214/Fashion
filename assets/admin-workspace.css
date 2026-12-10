@@ -408,3 +408,21 @@
   .admin-review-visibility,.review-admin-actions { margin-inline-start:0; }
   .review-admin-body img { width:64px; height:64px; }
 }
+
+.page-admin .admin-account-trigger { align-items:center; }
+.page-admin .admin-account-trigger .admin-account-chevron { width:16px; height:16px; flex:none; align-self:center; }
+
+.page-admin .admin-account-settings { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:20px; align-items:start; max-width:1000px; }
+.page-admin .admin-account-settings h2 { margin:0 0 16px; }
+.page-admin .admin-account-settings dl { margin:0; display:grid; gap:6px; }
+.page-admin .admin-account-settings dt { font-weight:600; }
+.page-admin .admin-account-settings dd { margin:0 0 12px; overflow-wrap:anywhere; }
+.page-admin .admin-account-settings .form-grid { margin:0; }
+.page-admin .admin-account-settings .btn { justify-self:start; }
+.page-admin .admin-account-settings .password-checklist { margin:0; padding:0; list-style:none; font-size:.875rem; }
+.page-admin .admin-account-settings [data-valid="true"] { color:#28623c; }
+.page-admin .admin-account-settings [data-valid="false"] { color:#a12d2d; }
+@media(max-width:760px) {
+  .page-admin .admin-account-settings { grid-template-columns:minmax(0,1fr); }
+  .page-admin .admin-account-settings .btn { justify-self:stretch; }
+}

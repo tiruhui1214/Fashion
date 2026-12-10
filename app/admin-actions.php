@@ -2,6 +2,15 @@
 require_once __DIR__.'/admin-pagination.php';
 $section=(string)($_POST['section']??'dashboard');$id=(int)($_POST['id']??0);
 require __DIR__.'/admin-feature-actions.php';
+if ($action==='admin_password_change') {
+    require_once __DIR__.'/admin-password.php';
+    $version=admin_update_password((int)admin_required()['id'], scalar_value($_POST,'password'), scalar_value($_POST,'confirm_password'), scalar_value($_POST,'current_password'));
+    session_regenerate_id(true);
+    $_SESSION['auth_version']=$version;
+    $_SESSION['csrf']=bin2hex(random_bytes(32));
+    flash('Password changed. Other sessions have been signed out.');
+    go('admin',['section'=>'account-settings']);
+}
 if ($action==='admin_contact_status') {
     require_once __DIR__.'/contact-service.php';
     $status=scalar_value($_POST,'status');

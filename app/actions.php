@@ -31,9 +31,19 @@ try {
         require_once __DIR__.'/contact-service.php';
         contact_submit();
     }
+    if($action==='admin_password_change'&&($_GET['page']??'')!=='admin')throw new RuntimeException('Use administrator account settings to change your password.');
     if($action==='google_start'){require_once __DIR__.'/google-auth.php';google_start();}
+    if($action==='profile_password_reset'){
+        $account=user();
+        if(!$account||$account['role']!=='customer')throw new RuntimeException('Sign in as a customer to reset your password.');
+        $destination=email_request_reset(['email'=>$account['email']],(int)$account['id']);
+        header('Location: '.$destination);exit;
+    }
     if(in_array($action,['email_forgot','email_verify','email_resend','email_reset'],true)||($action==='register'&&email_enabled())){
-        if(user())throw new RuntimeException('Sign out before starting email verification or password recovery.');
+        if(in_array($action,['email_verify','email_resend','email_reset'],true)){
+            $profileId=$action==='email_reset'?($_SESSION['reset_grant']['profile_id']??null):($_SESSION['email_profile_id']??null);
+            if(!email_flow_allowed($profileId))throw new RuntimeException('Start a new verification request.');
+        }elseif(user())throw new RuntimeException('Sign out before starting this request.');
         $destination=match($action){
             'register'=>email_request_registration($_POST),
             'email_forgot'=>email_request_reset($_POST),

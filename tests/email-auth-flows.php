@@ -7,6 +7,7 @@ session_save_path(sys_get_temp_dir());session_start();
 require __DIR__.'/../app/validation.php';require __DIR__.'/../app/navigation.php';require __DIR__.'/../app/email-worker.php';
 $pdo=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
 $pdo->exec("CREATE TABLE users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,email TEXT UNIQUE,password_hash TEXT,role TEXT DEFAULT 'customer',active INTEGER DEFAULT 1);CREATE TABLE auth_security(user_id INTEGER PRIMARY KEY,session_version INTEGER DEFAULT 0,email_verified_at INTEGER);CREATE TABLE auth_email_challenges(id TEXT PRIMARY KEY,purpose TEXT,email TEXT,code_hash TEXT,payload TEXT,attempts INTEGER,created_at INTEGER,expires_at INTEGER,used_at INTEGER,revoked_at INTEGER);CREATE TABLE auth_email_limits(rate_key TEXT PRIMARY KEY,window_start INTEGER,requests INTEGER);CREATE TABLE auth_email_queue(id INTEGER PRIMARY KEY AUTOINCREMENT,challenge_id TEXT,payload TEXT,status TEXT,attempts INTEGER,available_at INTEGER,expires_at INTEGER,claimed_at INTEGER);");
+function user():?array{return isset($_SESSION['uid'])?one('SELECT * FROM users WHERE id=? AND active=1',[$_SESSION['uid']]):null;}
 function db():PDO{return $GLOBALS['pdo'];}
 function query(string $sql,array $params=[]):PDOStatement{$sql=str_replace([' FOR UPDATE','INSERT IGNORE'],['','INSERT OR IGNORE'],$sql);$s=db()->prepare($sql);$s->execute($params);return $s;}
 function one(string $sql,array $params=[]):?array{return query($sql,$params)->fetch()?:null;}
@@ -57,6 +58,17 @@ try{
  check(one('SELECT status FROM auth_email_queue WHERE id=?',[$retryId])['status']==='failed','Failed email retried forever');
  rejects(fn()=>email_password('1234567','1234567'),'Short password accepted');
  rejects(fn()=>email_password(str_repeat('a',73),str_repeat('a',73)),'Long password accepted');
+ cooldown();$_SESSION['uid']=$uid;
+ check(email_request_reset(['email'=>'changed@example.test'],$uid)===url('verify_email'),'Profile recovery did not start');
+ $profileCode=latest_code();unset($_SESSION['uid']);
+ rejects(fn()=>email_verify($profileCode),'Signed-out session used a profile code');
+ $_SESSION['uid']=$uid;
+ check(email_verify($profileCode)===url('reset_password'),'Profile code could not be verified');
+ unset($_SESSION['uid']);
+ $newPassword=['password'=>'Profile fixture passphrase','confirm_password'=>'Profile fixture passphrase'];
+ rejects(fn()=>email_reset_password($newPassword),'Signed-out session used a profile grant');
+ $_SESSION['uid']=$uid;
+ check(email_reset_password($newPassword)===url('login')&&!isset($_SESSION['uid']),'Profile reset did not require a new sign-in');
  echo "$checks email signup, recovery, resend and queue checks passed.\n";
 }finally{session_destroy();unlink($fixture.'/auth.local.php');if(is_file($fixture.'/worker.log'))unlink($fixture.'/worker.log');rmdir($fixture);}
 

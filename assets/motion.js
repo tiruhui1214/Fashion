@@ -109,7 +109,15 @@
     details.dataset.collapseReady = '1';
     let animation, closing = false;
     const setExpanded = expand => {
-      if (!animation && details.open === expand) return;
+      if ((!animation && details.open === expand) || (animation && closing && !expand)) return;
+      if (details.matches('.account-security-item')) {
+        if (expand) details.parentElement.querySelectorAll(':scope > .account-security-item[open]').forEach(sibling => {
+          if (sibling !== details) window.hifiveMotion.setDetails(sibling, false);
+        });
+        const fields = details.querySelector(':scope > .account-security-fields');
+        if (fields) fields.inert = !expand;
+        details.toggleAttribute('data-security-closing', !expand);
+      }
       const start = details.getBoundingClientRect().height;
       animation?.cancel(); animation = null; closing = !expand;
       if (reduced.matches) { details.open=expand;details.style.overflow='';closing=false;return; }
@@ -117,10 +125,10 @@
       const styles=getComputedStyle(details);
       const collapsed=summary.getBoundingClientRect().height+parseFloat(styles.paddingTop)+parseFloat(styles.paddingBottom)+parseFloat(styles.borderTopWidth||0)+parseFloat(styles.borderBottomWidth||0);
       const end=expand?details.getBoundingClientRect().height:collapsed;
-      animation=animate(details,[{height:`${start}px`},{height:`${end}px`}],{duration:260,easing:'cubic-bezier(.2,.7,.3,1)'});
+      animation=animate(details,[{height:`${start}px`},{height:`${end}px`}],{duration:260,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'});
       const current=animation;
       if(!current){details.open=expand;details.style.overflow='';closing=false;return;}
-      current.finished.then(()=>{if(animation!==current)return;details.open=expand;details.style.overflow='';animation=null;closing=false;},()=>{});
+      current.finished.then(()=>{if(animation!==current)return;details.open=expand;current.cancel();details.style.overflow='';animation=null;closing=false;},()=>{});
     };
     detailTransitions.set(details,setExpanded);
     summary.addEventListener('click',event=>{
@@ -138,6 +146,48 @@
     if (node.matches('details')) setupDetails(node);
     node.querySelectorAll('details').forEach(setupDetails);
   }))).observe(document.body, { childList: true, subtree: true });
+
+  const passwordChecks = [
+    ['At least 15 characters', value => [...value].length >= 15],
+    ['Within the 72-byte password limit', value => new TextEncoder().encode(value).length <= 72],
+    ['Avoid common or repeated passwords', value => !/^(.)\1+$/su.test(value) &&
+      !['passwordpassword', '123456789012345', 'qwertyuiopasdfgh', 'letmeinletmeinletmein'].includes(value.toLowerCase())],
+    ['Passwords match', (value, confirmation) => value === confirmation],
+  ];
+  document.addEventListener('input', event => {
+    const field = event.target;
+    if (!field.matches('input[autocomplete="new-password"]')) return;
+    const form = field.form;
+    const action = form?.elements.namedItem('action')?.value;
+    if (!['register', 'email_reset', 'profile_password_change', 'admin_password_change'].includes(action)) return;
+    const password = form.elements.namedItem('password');
+    const confirmation = form.elements.namedItem('confirm_password');
+    let list = form.querySelector('.password-checklist');
+    if (!list) {
+      list = document.createElement('ul');
+      list.className = 'password-checklist';
+      list.setAttribute('aria-label', 'Password requirements');
+      list.setAttribute('aria-live', 'polite');
+      confirmation.closest('label').after(list);
+      form.querySelector('.password-static-rule')?.remove();
+    }
+    const value = password.value;
+    const repeated = confirmation.value;
+    if (!list.children.length) {
+      passwordChecks.forEach(([label]) => {
+        const row = document.createElement('li');
+        row.append(document.createElement('span'), document.createTextNode(label));
+        list.append(row);
+      });
+    }
+    passwordChecks.forEach(([, check], index) => {
+      const row = list.children[index];
+      const valid = String(value !== '' && check(value, repeated));
+      if (row.dataset.valid === valid) return;
+      row.dataset.valid = valid;
+      row.firstElementChild.textContent = valid === 'true' ? '✓ ' : '✗ ';
+    });
+  });
 
   // Real modal dialog: focus containment, Escape/cancel and exact original form submission.
   if (typeof HTMLDialogElement === 'undefined') return;

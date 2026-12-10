@@ -102,11 +102,17 @@ body :is(.checkout-page,.auth-editorial,.cart-page,.cart-drawer,.product-editori
 .payment-page.payment-confirmed .payment-confirmed-message { margin: 0 0 18px; }
 .payment-page.payment-confirmed .payment-summary { gap: 16px 24px; margin: 0 0 12px; padding-block: 16px; }
 .payment-page .payment-reference { overflow-wrap: anywhere; }
-.payment-reference button { display: block; min-height: 44px; font-size: 12px; }
+.payment-confirmed .payment-reference { display:flex; align-items:center; flex-wrap:wrap; gap:0 6px; }
+.payment-confirmed .payment-summary .payment-total { min-height:44px; display:flex; align-items:center; font-variant-numeric:tabular-nums; line-height:1.2; }
+.payment-copy-reference:not([hidden]) { display:inline-grid; place-items:center; inline-size:44px; block-size:44px; border:0; border-radius:12px; background:transparent; color:var(--ink); cursor:pointer; }
+.payment-copy-reference:hover { background:var(--line); }
+.payment-copy-reference:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+.payment-copy-reference svg { display:block; width:18px; height:18px; }
 .payment-page > .payment-sandbox { color: var(--muted); font-size: 12px; margin: 10px 0; }
 .payment-page .payment-confirmed-actions { margin-top: 16px; gap: 8px 20px; }
-@media (max-width: 380px) {
-  .payment-page.payment-confirmed .payment-summary { grid-template-columns: minmax(0,1fr); }
+@media (max-width: 560px) {
+  .payment-page.payment-confirmed .payment-summary { grid-template-columns:minmax(0,1fr); }
+  .payment-page .payment-confirmed-actions > .btn { flex-basis:100%; justify-content:center; }
 }
 
 /* Storefront rhythm and functional layouts. */
@@ -305,16 +311,11 @@ body .fashion-chat .chat-launcher { box-sizing: border-box; gap: 0; }
 .account-security-item summary { cursor: pointer; padding-block: 10px; }
 .account-security-fields { padding-block: 8px 4px; }
 .account-space .account-security-item form { max-width: none; }
-.account-security-item::details-content {
-  block-size: 0;
-  overflow: clip;
-  transition: block-size 220ms var(--ease), content-visibility 220ms allow-discrete;
-  interpolate-size: allow-keywords;
-}
-.account-security-item[open]::details-content { block-size: auto; }
-@media (prefers-reduced-motion: reduce) {
-  .account-security-item::details-content { transition: none; }
-}
+.account-security-item[data-security-closing] > .account-security-fields { pointer-events: none; }
+.password-checklist { margin: 0; padding: 0; list-style: none; font-size: .875rem; }
+.password-checklist [data-valid="true"] { color: #28623c; }
+.password-checklist [data-valid="false"] { color: #a12d2d; }
+.password-checklist span { display: inline-block; inline-size: 1.2em; }
 body .account-space .account-sidebar nav a[aria-current="page"]:not(:focus-visible) { outline: none; }
 .filter-drawer .catalog-check-filters > .filters { flex-wrap: nowrap; align-items: stretch; gap: 0; }
 .filter-drawer .catalog-filter-fields {

@@ -8,14 +8,20 @@
   <?php if(!$googleAvailable):?><p class="google-unavailable">Google sign-in is currently unavailable. You can use email below.</p><?php endif;?>
   <div class="auth-divider"><span>or use email</span></div>
   <?php endif;?>
+  <?php if($isAdminLogin&&isset($_GET['recovery'])):?>
+  <p>Contact the HIFIVE server administrator to recover your staff account. After they verify your identity, they can issue a temporary password. Sign in with it, then change it in Account settings.</p>
+  <p class="auth-switch"><a href="<?=e(url('adminlogin',$authParams))?>">Back to admin sign in</a></p>
+  <?php else:?>
   <form method="post" class="form-grid auth-form"><?=token()?><input type="hidden" name="action" value="<?=$isRegister?'register':'login'?>"><?php if($authReturn):?><input type="hidden" name="return_to" value="<?=e($authReturn)?>"><?php endif;?>
    <?php if(!$isRegister):?><input type="hidden" name="login_role" value="<?=$isAdminLogin?'admin':'customer'?>"><?php endif;?>
    <?php if($isRegister):?><label>Full name<input name="name" value="<?=old('name')?>" maxlength="100" required autocomplete="name"></label><?php endif;?>
    <label>Email address<input name="email" type="email" value="<?=old('email')?>" maxlength="190" required autocomplete="email" inputmode="email"></label>
    <label>Password<input name="password" type="password" required <?=$isRegister?'minlength="15" maxlength="72"':''?> autocomplete="<?=$isRegister?'new-password':'current-password'?>"></label>
-   <?php if($isRegister):?><label>Confirm password<input name="confirm_password" type="password" required minlength="15" maxlength="72" autocomplete="new-password"></label><small>Use at least 15 characters.</small><?php endif;?>
+   <?php if($isRegister):?><label>Confirm password<input name="confirm_password" type="password" required minlength="15" maxlength="72" autocomplete="new-password"></label><small class="password-static-rule">Use at least 15 characters.</small><?php endif;?>
    <button class="btn full"><?=$isRegister?'Create account':($isAdminLogin?'Admin sign in':'Sign in')?> <span aria-hidden="true">↗</span></button>
   </form>
+  <?php if($isAdminLogin):?><p class="auth-forgot"><a class="text-link" href="<?=e(url('adminlogin',$authParams+['recovery'=>'1']))?>">Forgot admin password?</a></p><?php endif;?>
+  <?php endif;?>
   <?php if(!$isAdminLogin&&!$isRegister):?><p class="auth-forgot"><a class="text-link" href="<?=e(url('forgot_password',$authParams))?>">Forgot password?</a></p><?php endif;?>
   <?php if($isAdminLogin):?><p class="auth-switch"><a href="<?=e(url('login'))?>">Back to customer sign in</a></p>
   <?php elseif($isRegister):?><p class="auth-switch">Already have an account? <a href="<?=e(url('login',$authParams))?>">Sign in</a></p>
