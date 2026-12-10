@@ -45,7 +45,7 @@
 .editorial-department-meta > span:last-child { margin-left:auto; }
 .editorial-department-meta small { font:400 10px var(--sans); color:var(--muted); }
 .page-home .product-grid { gap:24px; }
-.page-home .product-photo { border-radius:0; box-shadow:none; }
+.page-home .product-photo { box-shadow:none; }
 .page-home .product-card .product-name { font-size:16px; }
 .page-home .photo-label { background:var(--paper); border-radius:0; font-size:8px; }
 .editorial-story { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(50px,8vw,140px); align-items:center; max-width:1440px; margin:0 auto 120px; padding:0 clamp(24px,8vw,140px); }

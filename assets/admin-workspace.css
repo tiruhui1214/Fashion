@@ -253,3 +253,33 @@
   min-block-size: 44px;
   min-inline-size: 44px;
 }
+
+.page-admin .admin-content :is(.admin-product-table :is(th,td):nth-child(2),
+  .admin-order-table :is(th,td):nth-child(3), .dash-order-table :is(th,td):nth-child(3),
+  .admin-promotion-table :is(th,td):nth-child(3), .dash-data :is(th,td):nth-child(2)) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-admin .homepage-banner-editor > form[data-banner-form] {
+  display: grid; grid-template-columns: minmax(250px, 1fr) minmax(0, 1.8fr); align-items: start;
+}
+.page-admin .banner-editor-fields { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.banner-preview-panel { min-width: 0; }
+.banner-preview-panel > h3 { margin-block: 0 12px; }
+.banner-preview-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: 12px; }
+.banner-device { margin: 0; min-width: 0; }
+.banner-device figcaption { margin-bottom: 6px; }
+.banner-device .banner-preview { isolation: isolate; container-type: inline-size; height: auto; min-height: 0; aspect-ratio: 16/9; border-radius: var(--radius-sm); }
+.banner-device .banner-preview[data-banner-preview="mobile"] { aspect-ratio: 3/4; }
+.banner-device .banner-preview > img { width: 100%; object-fit: cover; filter: none; }
+.banner-device .banner-preview::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 20%, #0009); }
+.banner-device .banner-preview > div { inset: auto 7% 8%; overflow-wrap: anywhere; }
+.banner-device .banner-preview h3 { color: inherit; font-size: clamp(13px, 9cqi, 42px); margin-bottom: 4px; }
+.banner-device .banner-preview :is(p, span) { color: inherit; font-size: clamp(9px, 4cqi, 13px); }
+@media (max-width: 1050px) {
+  .page-admin .homepage-banner-editor > form[data-banner-form] { grid-template-columns: minmax(0, 1fr); }
+}
+
+.page-admin .admin-content table :is(.admin-money, .admin-product-table th:nth-child(2)) { text-align: end; }
+.admin-sidebar-group-label { color: #c9cfce; font-size: 11px; padding: 12px 15px 2px; }

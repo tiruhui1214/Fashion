@@ -14,10 +14,12 @@ $error = static function($key) use ($contactErrors): void {
 <div class="contact-layout">
   <section class="contact-methods">
     <h2>Contact us</h2>
-    <?php if($emailUsable):?><p><a href="mailto:<?=e($contactEmail)?>">Email us</a><br><?=e($contactEmail)?></p><?php endif;?>
-    <?php if($phoneUsable):?><p><a href="tel:<?=e($phoneHref)?>">Call us</a><br><?=e($contactPhone)?></p><?php endif;?>
-    <?php if($whatsapp):?><p><a href="https://wa.me/<?=e($whatsapp)?>" target="_blank" rel="noopener">Chat on WhatsApp ↗</a></p><?php endif;?>
-    <?php if(!$emailUsable&&!$phoneUsable&&!$whatsapp):?><p>Direct contact details are currently unavailable.</p><?php endif;?>
+    <ul class="contact-channels">
+      <?php if($emailUsable):?><li><span>Email</span><a href="mailto:<?=e($contactEmail)?>"><?=e($contactEmail)?></a></li><?php endif;?>
+      <?php if($phoneUsable):?><li><span>Phone</span><a href="tel:<?=e($phoneHref)?>"><?=e($contactPhone)?></a></li><?php endif;?>
+      <?php if($whatsapp):?><li><span>WhatsApp</span><a href="https://wa.me/<?=e($whatsapp)?>" target="_blank" rel="noopener">Start a chat ↗</a></li><?php endif;?>
+    </ul>
+    <?php if(!$emailUsable&&!$phoneUsable&&!$whatsapp):?><p>Use the message form to contact us.</p><?php endif;?>
   </section>
   <section class="contact-message">
     <h2>Send us a message</h2>

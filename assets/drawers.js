@@ -37,6 +37,64 @@
     dialog.setAttribute('aria-labelledby', 'filter-drawer-title'); filterSurface.before(dialog); dialog.append(filterSurface);
     setup(dialog); filterSurface.querySelector('[data-drawer-close]').hidden = false; filterButton.hidden = false;
     filterButton.addEventListener('click', () => open(dialog));
+    const form = filterSurface.querySelector('#catalog-filter-form');
+    const chips = form?.querySelector('[data-filter-chips]');
+    const count = form?.querySelector('[data-filter-count]');
+    if (form && chips && count) {
+      const boxes = [...form.querySelectorAll('input[type="checkbox"]')];
+      const ranges = [...form.querySelectorAll('[data-price]')];
+      const fields = ranges.map(range => form.elements.namedItem(range.dataset.price + '_price'));
+      let timer, request;
+      function sync(changed) {
+        const [low, high] = ranges;
+        if (+low.value > +high.value) changed.value = changed === low ? high.value : low.value;
+        ranges.forEach((range, i) => {
+          fields[i].value = range.value;
+          fields[i].disabled = +range.value === +(i ? range.max : range.min);
+          range.closest('label').querySelector('output').textContent = 'RM ' + Number(range.value).toFixed(2);
+        });
+        chips.replaceChildren();
+        [...boxes.filter(box=>box.checked).map(box=>[box.closest('label').textContent.trim(),()=>{box.checked=false;}]),
+         ...ranges.flatMap((range,i)=>fields[i].disabled?[]:[[(i?'Max':'Min')+' RM '+range.value,()=>{range.value=i?range.max:range.min;}]])
+        ].forEach(([label,remove])=>{
+          const button=document.createElement('button');
+          button.type='button'; button.textContent=label+' ×'; button.setAttribute('aria-label','Remove '+label);
+          button.addEventListener('click',()=>{remove(); update(low); (chips.querySelector('button') || form.querySelector('[data-filter-clear]')).focus();});
+          chips.append(button);
+        });
+        chips.hidden=!chips.childElementCount;
+      }
+      function update(changed) {
+        sync(changed);
+        clearTimeout(timer);
+        request?.abort();
+        count.textContent='…';
+        timer=setTimeout(async()=>{
+          const controller=new AbortController(); request=controller;
+          const url=new URL(form.action);
+          url.search=new URLSearchParams(new FormData(form));
+          url.searchParams.set('page','catalog_count');
+          try {
+            const response=await fetch(url,{signal:controller.signal});
+            if(!response.ok) throw Error();
+            const data=await response.json();
+            if(!controller.signal.aborted) count.textContent=String(data.count);
+          } catch (_) {
+            if(!controller.signal.aborted) count.textContent='—';
+          }
+        },180);
+      }
+      sync(ranges[0]);
+      boxes.forEach(box=>box.addEventListener('change',()=>update(ranges[0])));
+      ranges.forEach(range=>range.addEventListener('input',()=>update(range)));
+      form.querySelector('[data-filter-clear]').addEventListener('click',event=>{
+        event.preventDefault();
+        boxes.forEach(box=>{box.checked=false;});
+        ranges[0].value=ranges[0].min; ranges[1].value=ranges[1].max;
+        update(ranges[0]);
+      });
+    }
+
     document.querySelector('[data-sort-auto]')?.addEventListener('change',event=>{
       const url=new URL(location.href);url.searchParams.set('sort',event.target.value);url.searchParams.delete('list_page');
       // Keep the catalogue route when selecting Newest, including its legacy two-parameter redirect.
@@ -77,7 +135,41 @@
       finally{clearTimeout(timer);}
     },300);
   };
-  cart.addEventListener('close',cancelRecommendations);
+  let checkoutChanged = false;
+  const checkoutPage = document.body.classList.contains('page-checkout');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const formattedAmount = new Intl.NumberFormat('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const amounts = scope => Object.fromEntries([...scope.querySelectorAll('[data-bag-amount]')].map(node=>[node.dataset.bagAmount, Number(node.dataset.cents)]));
+  const rollAmounts = (scope, before) => {
+    if (reducedMotion.matches) return;
+    scope.querySelectorAll('[data-bag-amount]').forEach(node=>{
+      const from = before[node.dataset.bagAmount], to = Number(node.dataset.cents);
+      if (!Number.isFinite(from) || from===to) return;
+      let start;
+      const frame = time => {
+        if (!node.isConnected) return;
+        start ??= time;
+        const t = Math.min(1,(time-start)/360);
+        node.textContent = 'RM '+formattedAmount.format((from+(to-from)*(1-(1-t)**3))/100);
+        if (t<1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+  };
+  if (checkoutPage) {
+    try {
+      const previous=JSON.parse(sessionStorage.getItem('hifive.checkout-amounts')||'null');
+      sessionStorage.removeItem('hifive.checkout-amounts');
+      if(previous) rollAmounts(document,previous);
+    } catch (_) {}
+  }
+  function refreshCheckout() {
+    if (!checkoutChanged || busy || cart.open) return;
+    try { sessionStorage.setItem('hifive.checkout-amounts',JSON.stringify(amounts(document.querySelector('.checkout-page')))); } catch (_) {}
+    location.reload();
+  }
+  cart.addEventListener('close',()=>{cancelRecommendations();refreshCheckout();});
+  if (checkoutPage) window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
   const request = async (form = null, passive = false) => {
     if (busy || (passive && (quantityTimers.size || content.contains(document.activeElement) && document.activeElement.matches('input,select,textarea')))) return;
     cancelRecommendations();busy = true; content.querySelectorAll('[data-cart-error]').forEach(node=>node.remove());content.inert = true; content.setAttribute('aria-busy', 'true'); status.textContent = 'Updating your bag…';
@@ -98,7 +190,10 @@
         throw new Error(data.message || 'Could not update your bag.');
       }
       const focusKey = document.activeElement?.closest('[data-cart-item]')?.dataset.cartItem;
+      const before = amounts(content);
       content.innerHTML = data.html;
+      rollAmounts(content,before);
+      if (form && checkoutPage) checkoutChanged = true;
       syncBagSizes(content);
       content.inert = false;
       document.querySelectorAll('.bag-link').forEach(link => { link.querySelector('span').textContent = data.count; link.setAttribute('aria-label', `Shopping bag, ${data.count} items`); });
@@ -116,6 +211,7 @@
     } finally {
       clearTimeout(timer); busy = false; content.inert = false; content.removeAttribute('aria-busy');
       if (needsRefresh && cart.open) { needsRefresh = false; request(); }
+      refreshCheckout();
     }
   };
   document.addEventListener('click', event => {

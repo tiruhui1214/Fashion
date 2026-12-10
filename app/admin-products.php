@@ -10,7 +10,7 @@ $cats=[];foreach(all('SELECT * FROM categories ORDER BY department,name') as $c)
 ?>
 <section class="admin-product-page">
  <?php if($editing)admin_product_navigation($editing,'details',$returnParams);?>
- <header class="admin-product-page-heading"><?php if(!$editing):?><a class="text-link" href="<?=e($returnUrl)?>">← Back to products</a><?php endif;?><h2><?=$editing?'Edit product':'Add product'?></h2></header>
+ <header class="admin-product-page-heading"><?php if(!$editing):?><a class="text-link" href="<?=e($returnUrl)?>" aria-label="Back to products">← Back</a><?php endif;?><h2><?=$editing?'Edit product':'Add product'?></h2></header>
  <form method="post" id="admin-product-form">
   <?php admin_hidden('admin_product_save','products',(int)($editing['id']??0));?>
   <div class="admin-product-page-grid">

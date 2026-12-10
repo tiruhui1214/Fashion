@@ -11,7 +11,8 @@ function new_in_presenters(array $products,array $variants): array {
     }
     $items=[];
     foreach(array_slice($products,0,8) as $product){
-        $rows=sort_variants_by_colour_and_size($grouped[(int)$product['id']]??[]);$selected=null;$colors=[];
+        $sizes=department_size_options($product['department']??'');
+        $rows=sort_variants_by_colour_and_size(array_values(array_filter($grouped[(int)$product['id']]??[],static fn($variant)=>in_array($variant['size'],$sizes,true))));$selected=null;$colors=[];
         foreach($rows as $variant){
             $colors[$variant['color']]??=$variant;
             if($selected===null&&$variant['stock']>0)$selected=$variant;

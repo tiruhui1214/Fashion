@@ -34,6 +34,9 @@
   };
 
   window.hifiveSkeleton = {
+    catalog(scope) {
+      return loading([...scope.querySelectorAll('.product-card')].slice(0, 12), 'card');
+    },
     admin(scope) {
       return loading([...scope.querySelectorAll('.table-wrap tbody td')].slice(0, 150), 'cell');
     }

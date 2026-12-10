@@ -2,6 +2,42 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-10 - Sold-out cards and model diagnostics
+
+- Added sold-out labels to product cards and server-side model failure codes without logging credentials or response content.
+
+## 2026-12-10 - Catalogue sort transitions
+
+- Updated catalogue sorting without reloading the toolbar. Added the current sort label, keyboard dismissal, delayed skeletons, and browser history support.
+
+## 2026-12-10 - Bag and checkout feedback
+
+- Added free delivery progress, animated changed amounts, and refreshed checkout after editing the bag drawer. Improved payment slider contrast, admin return labels, and monetary column alignment.
+
+## 2026-12-10 - Live homepage banner previews
+
+- Added desktop and mobile banner previews that update from local image selections, title, button text, and alignment before saving.
+
+## 2026-12-10 - Catalogue filter preview
+
+- Added removable filter selections, live result counts, price sliders, and department-specific storefront sizes.
+
+## 2026-12-10 - Compact cookie notice
+
+- Replaced the cookie notice card with a short, bottom-centred bar. Retained the policy link and acknowledgement behaviour.
+
+## 2026-12-10 - Product image frames
+
+- Unified storefront product image frames with rounded corners and a light background across catalogue cards, homepage products, recommendations, and product galleries.
+
+## 2026-12-10 - Contact channel layout
+
+- Grouped public email, phone and WhatsApp links into consistent rows next to the enquiry form.
+
+## 2026-12-10 - Account and report layout refinement
+
+- Aligned order totals, reduced separators, grouped reviews, and simplified address editing. Kept account navigation for Wishlist opened from the profile. Split the information navigation into two groups and added readable order-status badges. Aligned Dashboard Export with its toolbar.
+
 ## 2026-12-10 - Account and storefront controls
 
 - Aligned account panels, collapsed security forms, supplied store phone and WhatsApp defaults, and applied the shared 12 px button shape. Left-aligned the catalogue filter drawer.

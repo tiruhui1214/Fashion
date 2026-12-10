@@ -163,3 +163,9 @@
 }
 .dash-export-options a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; }
 .dash-export-options a:is(:hover,:focus-visible) { background: var(--surface); }
+
+.dashboard-overview .dash-toolbar { grid-template-columns: minmax(0, 1fr); }
+.dashboard-overview .dash-toolbar-controls { justify-content: space-between; align-items: center; }
+.dashboard-overview .dash-toolbar-actions { align-items: center; flex: 0 0 auto; }
+.dashboard-overview .dash-export { margin: 0; padding: 0; border: 0; }
+.dashboard-overview .dash-export summary { margin: 0; }

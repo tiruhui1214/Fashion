@@ -62,7 +62,53 @@ if (hero && slides.length > 1) {
   hero.addEventListener('dragstart', event => { if (!event.target.closest('a')) event.preventDefault(); });
   paint();
 }
-window.hifiveInitBannerPreview=(scope=document)=>{const bannerForm=scope.querySelector('[data-banner-form]');if(!bannerForm||bannerForm.dataset.previewReady)return;bannerForm.dataset.previewReady='1';const preview=bannerForm.querySelector('[data-banner-preview]');let objectURL;bannerForm.addEventListener('input',e=>{preview.style.color=bannerForm.elements.text_color.value;preview.querySelector('[data-preview-title]').textContent=bannerForm.elements.title.value||'Your heading';preview.querySelector('[data-preview-subtitle]').textContent=bannerForm.elements.subtitle.value||'Supporting text';preview.querySelector('div').style.textAlign=bannerForm.elements.alignment.value;});bannerForm.elements.image.addEventListener('change',e=>{const file=e.target.files[0];if(file&&['image/jpeg','image/png','image/webp'].includes(file.type)){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(file);preview.querySelector('img').src=objectURL;}});};
+window.hifiveInitBannerPreview = (scope = document) => {
+  const form = scope.querySelector('[data-banner-form]');
+  if (!form || form.dataset.previewReady) return;
+  form.dataset.previewReady = '1';
+  const previews = [...form.querySelectorAll('[data-banner-preview]')];
+  const localImages = new Map();
+  const accepted = ['image/jpeg', 'image/png', 'image/webp'];
+
+  const render = () => {
+    const desktop = localImages.get('desktop') || previews[0].querySelector('img').dataset.savedSource;
+    previews.forEach(preview => {
+      const device = preview.dataset.bannerPreview;
+      const image = preview.querySelector('img');
+      const source = localImages.get(device) || image.dataset.savedSource || desktop;
+      if (image.getAttribute('src') !== source) image.setAttribute('src', source);
+      preview.style.color = form.elements.text_color.value;
+      preview.querySelector('div').style.textAlign = form.elements.alignment.value;
+      preview.querySelector('[data-preview-title]').textContent = form.elements.title.value || 'Your heading';
+      const subtitle = preview.querySelector('[data-preview-subtitle]');
+      subtitle.textContent = form.elements.subtitle.value;
+      subtitle.hidden = form.elements.placement.value === 'hero' || !subtitle.textContent;
+      const button = preview.querySelector('[data-preview-button]');
+      button.textContent = form.elements.button_text.value ? form.elements.button_text.value + ' →' : '';
+    });
+  };
+  form.addEventListener('input', render);
+  [['desktop', 'image'], ['mobile', 'mobile_image']].forEach(([device, name]) => {
+    form.elements[name].addEventListener('change', event => {
+      const previous = localImages.get(device);
+      if (previous) URL.revokeObjectURL(previous);
+      const file = event.target.files[0];
+      if (file && accepted.includes(file.type) && file.size <= 5 * 1024 * 1024 && form.isConnected) {
+        localImages.set(device, URL.createObjectURL(file));
+      } else {
+        localImages.delete(device);
+      }
+      render();
+    });
+  });
+  const observer = new MutationObserver(() => {
+    if (form.isConnected) return;
+    localImages.forEach(source => URL.revokeObjectURL(source));
+    observer.disconnect();
+  });
+  observer.observe(form.closest('.admin-main') || document.body, { childList: true, subtree: true });
+  render();
+};
 window.hifiveInitBannerPreview();
 
 // Keyboard navigation and motion are progressive enhancements; all content remains visible without JS.

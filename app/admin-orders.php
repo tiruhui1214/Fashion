@@ -13,7 +13,7 @@ $detail=$viewOrder!==''?one('SELECT o.*,u.email,a.name updated_by FROM orders o 
         <h2 id="admin-order-details-title" tabindex="-1">Order <?=e($detail['reference'])?></h2>
         <span class="badge admin-order-status"><?=e($detail['status']==='PendingPayment'?'Pending payment':$detail['status'])?></span>
     </div>
-    <a class="btn btn-outline" href="<?=e(url('admin',$orderListParams))?>" data-order-details-back aria-label="Close order details and return to orders">&times;</a>
+    <a class="btn btn-outline" href="<?=e(url('admin',$orderListParams))?>" data-order-details-back aria-label="Back to orders">← Back</a>
 </header>
 <div class="admin-order-body">
     <section class="admin-card admin-order-section" aria-labelledby="admin-order-items-title">

@@ -57,6 +57,16 @@ if ($page === 'stock_alerts') {
     try {require_once __DIR__.'/app/stock-alerts.php';$alerts=admin_stock_alerts();ob_start();render_stock_alert_items($alerts);$html=ob_get_clean();echo json_encode(['ok'=>true,'count'=>$alerts['count'],'html'=>$html],JSON_INVALID_UTF8_SUBSTITUTE);}
     catch(Throwable $ex){error_log($ex->getMessage());http_response_code(500);echo json_encode(['ok'=>false]);}exit;
 }
+if ($page === 'catalog_count' && $_SERVER['REQUEST_METHOD']==='GET') {
+    session_write_close();
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    $page='catalog';
+    $catalogCountOnly=true;
+    try { require __DIR__.'/app/catalog.php'; }
+    catch (Throwable $error) { http_response_code(500); echo '{"error":"Count unavailable"}'; }
+    exit;
+}
 if ($page === 'search_api') {
     require __DIR__ . '/app/search-api.php';
     exit;
@@ -189,6 +199,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <?php if ($page === 'admin'): ?><link rel="stylesheet" href="assets/admin-workspace.css?v=<?=filemtime(__DIR__.'/assets/admin-workspace.css')?>"><script src="assets/admin-workspace.js?v=<?=filemtime(__DIR__.'/assets/admin-workspace.js')?>" defer></script><?php endif; ?>
     <script src="assets/ui-safety.js?v=<?= filemtime(__DIR__ . '/assets/ui-safety.js') ?>" defer></script>
     <link rel="stylesheet" href="assets/skeleton.css?v=<?=filemtime(__DIR__.'/assets/skeleton.css')?>">
+    <?php if($page==='catalog'):?><script src="assets/catalog-sort.js?v=<?=filemtime(__DIR__.'/assets/catalog-sort.js')?>" defer></script><?php endif;?>
     <script src="assets/skeleton.js?v=<?=filemtime(__DIR__.'/assets/skeleton.js')?>" defer></script>
     <?php if (!in_array($page, ['admin','adminlogin'], true)): ?><link rel="stylesheet" href="assets/customer-interactions.css?v=<?=filemtime(__DIR__.'/assets/customer-interactions.css')?>"><?php endif; ?>
     <link rel="stylesheet" href="assets/button-shape.css?v=<?=filemtime(__DIR__.'/assets/button-shape.css')?>">
@@ -210,7 +221,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
             </div><?php endif; ?><?php if ($page === 'checkout'): ?>
             <header class="site-header checkout-site-header"><a class="wordmark" href="<?= e(url()) ?>"
                     aria-label="HIFIVE home"><img class="brand-logo brand-logo-primary" src="<?= e(brand_asset()) ?>" width="72"
-                        height="72" alt="HIFIVE"></a><a class="checkout-back" href="<?= e(url('cart')) ?>">← Return to bag</a>
+                        height="72" alt="HIFIVE"></a><a class="checkout-back" href="<?= e(url('cart')) ?>">← Edit shopping bag</a>
             </header><?php else: ?>
             <header class="site-header editorial-header <?= $page === 'home' ? 'overlay' : '' ?>"><a class="wordmark"
                     href="<?= e(url()) ?>" aria-label="HIFIVE home"><img class="brand-logo brand-logo-primary"

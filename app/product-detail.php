@@ -1,6 +1,7 @@
 <?php
 if(!$p){echo '<section class="container empty-state"><h1>Product unavailable.</h1><a href="index.php?page=catalog">Explore the collection</a></section>';return;}
 $variants=sort_variants_by_colour_and_size(all('SELECT * FROM variants WHERE product_id=? AND active=1 ORDER BY id',[$p['id']]));
+$variants=array_values(array_filter($variants, static fn($variant)=>in_array($variant['size'],department_size_options($p['department']),true)));
 $images=all('SELECT * FROM product_images WHERE product_id=? ORDER BY id',[$p['id']]);
 $selected=null;$colors=[];foreach($variants as $variant){$colors[$variant['color']]??=$variant;if($selected===null&&(int)$variant['stock']>0)$selected=$variant;}$selected??=$variants[0]??null;
 $requestedVariant = filter_input(INPUT_GET, 'variant', FILTER_VALIDATE_INT);

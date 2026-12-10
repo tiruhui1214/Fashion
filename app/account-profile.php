@@ -63,12 +63,11 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                     <label>Phone (optional)<?php require_once __DIR__.'/phone.php';phone_input('phone',old('phone',$currentUser['phone']??''),false);?></label><button class="btn">Save details</button></form>
             <?php elseif ($accountTab === 'addresses'): ?>
                 <div class="account-section-heading">
-                    <h2>Saved addresses</h2><?php if (!$showAddressForm): ?><a class="btn secondary"
+                    <h2><?= $showAddressForm ? ($editingAddress ? 'Edit address' : 'Add address') : 'Saved addresses' ?></h2><?php if (!$showAddressForm): ?><a class="btn secondary"
                             href="<?= e(url('account', ['tab' => 'addresses', 'new_address' => 1])) ?>">Add address +</a><?php endif; ?>
                 </div>
                 <?php if ($showAddressForm): ?>
-                    <section>
-                        <h2><?= $editingAddress ? 'Edit address' : 'Add address' ?></h2>
+                    <section class="account-summary account-address-editor">
                         <form method="post" class="form-grid"><?= token() ?><input type="hidden" name="action"
                                 value="address_save"><input type="hidden" name="id"
                                 value="<?= e($editingAddress['id'] ?? 0) ?>"><label>Address label<input name="label"
@@ -78,11 +77,11 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                             require __DIR__ . '/address-fields.php'; ?>
                             <label class="checkbox"><input type="checkbox" name="is_default" value="1"
                                     <?= ($old['is_default'] ?? $editingAddress['is_default'] ?? !$addresses) ? 'checked' : '' ?>>Use as
-                                default address</label><button class="btn">Save address</button><?php if ($editingAddress): ?><a
-                                    href="<?= e(url('account', ['tab' => 'addresses'])) ?>">Add another address</a><?php endif; ?>
+                                default address</label>
+                            <div class="account-address-actions"><button class="btn">Save address</button>
+                            <a class="text-link" href="<?= e(url('account', ['tab' => 'addresses'])) ?>">Cancel</a></div>
                         </form>
                     </section>
-                    <a class="text-link" href="<?= e(url('account', ['tab' => 'addresses'])) ?>">Cancel and return to addresses</a>
                 <?php else: ?>
                     <?php if (!$addresses): ?>
                         <p>No saved addresses yet. Add one to make checkout easier.</p><?php endif; ?>
@@ -104,15 +103,16 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                 $myReviews = all('SELECT r.*,p.name product_name,p.active product_active FROM reviews r JOIN products p ON p.id=r.product_id WHERE r.user_id=? AND r.customer_deleted=0 ORDER BY r.id DESC', [$currentUser['id']]);
                 $reviewable = all("SELECT DISTINCT p.id,p.name FROM products p JOIN order_items i ON i.product_id=p.id JOIN orders o ON o.id=i.order_id WHERE o.user_id=? AND o.status='Completed' AND p.active=1 AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.user_id=o.user_id AND r.product_id=p.id AND r.customer_deleted=0) ORDER BY p.id DESC", [$currentUser['id']]); ?>
                 <h2>My reviews</h2>
-                <p>Share your experience with a written review and 1–5 stars. Reviews are available after a completed
-                    purchase.</p>
+                <section class="account-summary account-review-group">
                 <h3>Ready to review</h3><?php if (!$reviewable): ?>
                     <p>No products awaiting a review.</p><?php endif; ?>
                 <?php foreach ($reviewable as $product): ?>
-                    <article class="account-list-row"><strong><?= e($product['name']) ?></strong><a class="text-link"
+                    <article class="account-list-row review-ready-row"><strong><?= e($product['name']) ?></strong><a class="text-link"
                             href="<?= e(url('product', ['id' => $product['id']])) ?>#reviews">Write a review →</a></article>
                 <?php endforeach; ?>
-                <h3>Your reviews</h3><?php if (!$myReviews): ?>
+                </section>
+                <section class="account-summary account-review-group">
+                <h3>Submitted reviews</h3><?php if (!$myReviews): ?>
                     <p>You have not submitted a review yet.</p><?php endif; ?>
                 <?php foreach ($myReviews as $review): ?>
                     <article class="account-review">
@@ -132,6 +132,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                                     type="submit">Remove</button></form>
                         </div>
                     </article><?php endforeach; ?>
+                </section>
             <?php endif; ?>
 <?php if($accountTab==='details'&&$currentUser['role']==='customer'):require_once __DIR__.'/google-auth.php';$googleAvailable=google_ready();$googleLinked=google_schema_ready()?one('SELECT user_id FROM auth_google_identities WHERE user_id=?',[(int)$currentUser['id']]):null;?>
 <section class="account-summary account-security"><h3>Account security</h3>

@@ -25,10 +25,11 @@
   const isCookiePolicy=currentParams.get('page')==='help'&&currentParams.get('topic')==='cookies';
   if(!acknowledged&&!isCookiePolicy&&!document.body.classList.contains('page-admin')){
     const notice=document.createElement('aside');notice.className='storage-notice';notice.setAttribute('aria-label','Cookies and storage');
-    const heading=document.createElement('h2');heading.textContent='Cookies & storage';const text=document.createElement('p');text.textContent='We use necessary cookies and browser storage for sign-in, security and store features. No optional tracking is enabled.';
-    const actions=document.createElement('div'),link=document.createElement('a');link.className='text-link';link.href='index.php?page=help&topic=cookies';link.textContent='Learn more';const accept=document.createElement('button');accept.type='button';accept.className='btn';accept.textContent='Got it';
+    const text=document.createElement('p');text.textContent='We use cookies to keep the site working. ';
+    const link=document.createElement('a');link.className='text-link';link.href='index.php?page=help&topic=cookies';link.textContent='Learn more';
+    const accept=document.createElement('button');accept.type='button';accept.className='btn';accept.textContent='Got it';
     accept.addEventListener('click',()=>{try{localStorage.setItem(storageKey,String(Date.now()+365*86400000));}catch(_){try{sessionStorage.setItem(storageKey,'ack');}catch(_){}}if(notice.contains(document.activeElement))document.querySelector('.site-header a')?.focus({preventScroll:true});motion(notice,false);});
-    actions.append(link,accept);notice.append(heading,text,actions);document.body.append(notice);motion(notice,true);
+    text.append(link);notice.append(text,accept);document.body.append(notice);motion(notice,true);
   }
   const stock=document.querySelector('[data-stock-alerts]');
   if(stock){

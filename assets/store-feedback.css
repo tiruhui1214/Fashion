@@ -2,7 +2,19 @@
 [data-status-tone],.status-pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:12px;line-height:1.4;font-weight:500;white-space:nowrap}
 [data-status-tone=pending]{background:#fff1d6;color:#80520a}[data-status-tone=info]{background:#e8eff7;color:#2c5276}[data-status-tone=shipping]{background:#f0eaf8;color:#644185}[data-status-tone=success]{background:#e6f2e9;color:#28613b}[data-status-tone=neutral]{background:#ececea;color:#555b57}[data-status-tone=danger]{background:#f9e6e5;color:#922f2a}
 .stock-warning{color:#80520a;font-size:12px;font-weight:500}.stock-empty{color:#922f2a}
-.storage-notice{position:fixed;z-index:1005;left:0;right:0;margin-inline:auto;bottom:24px;width:min(430px,calc(100% - 48px));padding:24px;background:#f7f5f0;color:#252a27;border:1px solid #d8d6cf;box-shadow:0 10px 40px #0002;border-radius:8px}.storage-notice h2{font:500 18px/1.4 var(--sans,sans-serif);margin:0 0 10px}.storage-notice p{font:400 14px/1.6 var(--sans,sans-serif);margin:0 0 18px}.storage-notice>div{display:flex;align-items:center;justify-content:space-between;gap:20px}.storage-notice .btn{min-height:44px;padding:10px 24px}.storage-notice[hidden],.stock-alert-panel[hidden],[data-stock-count][hidden]{display:none!important}
+.storage-notice {
+  position: fixed; z-index: 1005; inset-inline: 0;
+  bottom: max(16px, env(safe-area-inset-bottom)); margin-inline: auto;
+  width: min(670px, calc(100% - 32px)); box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 3px 10px 3px 16px; min-height: 52px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; box-shadow: 0 4px 16px #0001;
+}
+.storage-notice p { margin: 0; font: 400 14px/1.4 var(--sans, sans-serif); }
+.storage-notice .text-link { white-space: nowrap; }
+.storage-notice .btn { min-height: 44px; padding: 4px 12px; white-space: nowrap; }
+.storage-notice[hidden],.stock-alert-panel[hidden],[data-stock-count][hidden]{display:none!important}
 .stock-alerts{position:relative}.stock-alert-trigger{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:10px;border:1px solid transparent;border-radius:50%;background:transparent;color:inherit;cursor:pointer;transition:background .2s}.stock-alert-trigger:hover,.stock-alert-trigger[aria-expanded=true]{background:#e4e4df}.stock-alert-trigger:focus-visible{outline:2px solid currentColor;outline-offset:3px}[data-stock-count]{position:absolute;right:-3px;top:-3px;min-width:20px;height:20px;border-radius:50%;padding:2px 4px;font-size:11px;background:#8c303b;color:#fff}.stock-alert-panel{position:absolute;z-index:110;right:0;top:calc(100% + 12px);width:min(400px,calc(100vw - 32px));padding:20px;background:#fff;border:1px solid #dadbd5;border-radius:10px;box-shadow:0 12px 36px #0002;transform-origin:top right;max-height:65dvh;overflow:auto}.stock-alert-panel h2{font:500 17px/1.4 var(--sans,sans-serif);margin:0 0 12px}.stock-alert-panel ul{list-style:none;margin:0;padding:0}.stock-alert-panel li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #e7e7e2}.stock-alert-panel li>div{display:grid;gap:4px;min-width:0}.stock-alert-panel strong{font-size:13px;overflow-wrap:anywhere}.stock-alert-panel span,.stock-alert-empty{font-size:12px}.stock-alert-panel li>a{font-size:12px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}.quantity-auto-ready [data-auto-quantity] .bag-update{display:none}.quantity-auto-ready [data-auto-quantity] input{min-height:44px}
-@media(max-width:700px){.storage-notice{left:0;right:0;bottom:84px;width:calc(100% - 32px);padding:20px}.stock-alert-panel{position:fixed;right:16px;top:88px;max-height:calc(100dvh - 112px)}}
+@media(max-width:700px){.storage-notice{bottom:calc(68px + env(safe-area-inset-bottom));padding-inline-start:12px;gap:8px}.stock-alert-panel{position:fixed;right:16px;top:88px;max-height:calc(100dvh - 112px)}}
 @media(prefers-reduced-motion:reduce){.stock-alert-trigger{transition:none}}

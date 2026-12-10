@@ -22,6 +22,13 @@ function checkout_fingerprint(array $rows,array $quote): string {
     return hash('sha256',json_encode([$items,$quote['subtotal'],$quote['discount'],$quote['shipping'],$quote['total'],$quote['code']],JSON_THROW_ON_ERROR));
 }
 function size_options(): array {return ['XS','S','M','L','XL','XXL','3-4Y','5-6Y','7-8Y','9-10Y'];}
+function department_size_options(string $department): array {
+    return match($department) {
+        'Kids' => array_slice(size_options(), 6),
+        'Women', 'Men' => array_slice(size_options(), 0, 6),
+        default => size_options(),
+    };
+}
 function ordered_size_values(array $sizes): array {
     $sizes=array_values(array_unique(array_map(static fn($size)=>trim((string)$size),$sizes)));
     $rank=array_flip(size_options());

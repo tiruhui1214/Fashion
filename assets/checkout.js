@@ -36,11 +36,12 @@
  button.addEventListener('pointermove', event => {
   if (event.pointerId !== pointer) return;
   motion = event.clientX - start;
+  button.style.setProperty('--slide-fill', Math.min(100, Math.max(0, motion / Math.max(1,button.clientWidth - 54) * 100)) + '%');
   thumb.style.transform = 'translateX(' + Math.min(button.clientWidth - 54, Math.max(0,motion)) + 'px)';
  });
  const finish = (event, cancelled = false) => {
   if (event.pointerId !== pointer) return;
-  pointer = null; thumb.style.transform = '';
+  pointer = null; thumb.style.transform = ''; button.style.removeProperty('--slide-fill');
   swallowClick = Math.abs(motion) > 8;
   if (!cancelled && motion >= (button.clientWidth - 54) * .9 && !button.disabled) button.click();
  };

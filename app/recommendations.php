@@ -24,9 +24,16 @@ function model_recommendation(array $catalog,array $prefs,string $message,array 
     ]];
     $curl=curl_init($endpoint);$response='';
     curl_setopt_array($curl,[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>['Content-Type: application/json','Authorization: Bearer '.$config['api_key']],CURLOPT_POSTFIELDS=>json_encode($payload,JSON_THROW_ON_ERROR),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>min(30,max(3,(int)($config['timeout_seconds']??20))),CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_WRITEFUNCTION=>static function($handle,string $data) use (&$response): int {if(strlen($response)+strlen($data)>262144)return 0;$response.=$data;return strlen($data);}]);
-    $ok=curl_exec($curl);$status=curl_getinfo($curl,CURLINFO_RESPONSE_CODE);curl_close($curl);
-    if($ok===false||$status<200||$status>=300)throw new RuntimeException('Model service unavailable.');
-    return decode_model_response($response);
+    $ok=curl_exec($curl);$status=curl_getinfo($curl,CURLINFO_RESPONSE_CODE);$networkCode=curl_errno($curl);curl_close($curl);
+    if($ok===false||$status<200||$status>=300){
+        error_log(sprintf('HIFIVE model request failed (HTTP %d, cURL %d).',$status,$networkCode));
+        throw new RuntimeException('Model service unavailable.');
+    }
+    try { return decode_model_response($response); }
+    catch (RuntimeException | JsonException $error) {
+        error_log('HIFIVE model returned an invalid recommendation payload.');
+        throw $error;
+    }
 }
 function decode_model_response(string $response): array {
     $body=json_decode($response,true,32,JSON_THROW_ON_ERROR);
