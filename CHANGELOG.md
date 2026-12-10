@@ -167,3 +167,11 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 ## 2026-12-10 - Consistent storefront corner radii
 
 - Reused the shared 12px radius for customer form controls and shopping bag thumbnails across items and recommendations.
+
+## 2026-12-10 - Payment confirmation and Kids navigation
+
+- Refined verified payment confirmation, added reference copying and shopping links, and clarified the current Kids navigation selection.
+
+## Full-application UI refinement
+
+- Aligned storefront controls and functional page spacing, improved account order dates, and refined admin tables, forms, and sign-in styling.

@@ -181,3 +181,22 @@
   }
   .page-admin .table-wrap thead tr > :first-child { z-index: 3; }
 }
+
+/* Keep management screens compact and preserve their native layout. */
+.page-admin .admin-top { gap: var(--space-4, 16px); margin-bottom: var(--space-6, 24px); }
+.page-admin .admin-top h1 { overflow-wrap: anywhere; }
+.page-admin .admin-content :is(.admin-card,.admin-split,.table-wrap,.dash-card) { min-width: 0; }
+.page-admin .admin-card .form-grid { gap: var(--space-4, 16px); }
+.page-admin .admin-content .table-wrap :is(th,td) { padding-block: 10px; }
+.page-admin .admin-content .table-wrap :is(td,th) { vertical-align: middle; }
+.page-admin .admin-content .table-wrap td { overflow-wrap: anywhere; }
+.page-admin .admin-content :is(.inline-form,.admin-workspace-toolbar) { row-gap: var(--space-3, 12px); }
+.page-admin .admin-content :is(button,a,input,select,textarea,summary):focus-visible {
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .page-admin .admin-card { padding: var(--space-4, 16px); }
+  .page-admin .admin-workspace-toolbar > .inline-form { flex-basis: 100%; }
+  .page-admin .admin-workspace-toolbar > .inline-form > label { max-width: 100%; }
+  .page-admin .admin-content .table-wrap { max-width: 100%; }
+}

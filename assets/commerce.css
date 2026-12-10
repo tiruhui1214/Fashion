@@ -58,3 +58,9 @@
 /* Order categories remain visible and usable on narrow screens. */
 .customer-order-tabs{display:flex;flex-wrap:wrap;gap:8px 20px;border-bottom:1px solid var(--line,#ddd);margin:24px 0}.customer-order-tabs a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 0;text-decoration:none;border-bottom:2px solid transparent;transition:border-color .2s,color .2s}.customer-order-tabs a[aria-current],.customer-order-tabs a:hover{border-bottom-color:currentColor}.customer-order-tabs span{font-size:.8em;opacity:.7}.cart-payment-notice{margin:0 0 20px}.cart-payment-notice p{margin:8px 0}.cart-payment-notice .text-link{display:inline-block;min-height:44px;padding-top:10px}@media(prefers-reduced-motion:reduce){.customer-order-tabs a{transition:none}}
 .bag-item.bag-item-locked{grid-template-columns:80px minmax(0,1fr)}@media(max-width:700px){.bag-item.bag-item-locked{grid-template-columns:72px minmax(0,1fr)}}
+
+/* Admin sign-in shares auth controls and retains its existing split layout. */
+.page-adminlogin .auth-form { min-width: 0; }
+.page-adminlogin .auth-form :is(input,select,textarea) { border-radius: var(--radius-sm); }
+.page-adminlogin .auth-form label { gap: 8px; }
+.page-adminlogin .auth-form .field-error { overflow-wrap: anywhere; }

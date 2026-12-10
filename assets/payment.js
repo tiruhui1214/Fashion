@@ -23,3 +23,25 @@
   window.addEventListener('pagehide', () => clearTimeout(timer));
   poll();
 })();
+
+(() => {
+  const page = document.querySelector('.payment-confirmed');
+  const button = page?.querySelector('[data-copy-reference]');
+  if (!button || !navigator.clipboard?.writeText) return;
+  const reference = page.querySelector('[data-order-reference]');
+  const feedback = page.querySelector('[data-copy-feedback]');
+  button.hidden = false;
+  let reset;
+  button.addEventListener('click', async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(reference.textContent);
+      button.textContent = 'Copied';
+      feedback.textContent = 'Order reference copied.';
+    } catch {
+      button.textContent = 'Select reference to copy';
+      feedback.textContent = 'Copy unavailable. You can select and copy the order reference.';
+    }
+    reset = setTimeout(() => { button.textContent = 'Copy reference'; feedback.textContent = ''; }, 2400);
+  });
+})();

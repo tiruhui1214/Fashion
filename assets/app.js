@@ -6,7 +6,7 @@ document.addEventListener('pointerover', event => {
 });
 document.addEventListener('pointerout', event => {
   const menu = event.target.closest('[data-kids-nav]');
-  if (menu && event.pointerType === 'mouse' && !menu.contains(event.relatedTarget) && !menu.contains(document.activeElement)) menu.open = false;
+  if (menu && event.pointerType === 'mouse' && !menu.contains(event.relatedTarget) && menu.hasAttribute('data-hover-opened') && !menu.contains(document.activeElement)) { menu.open = false; delete menu.dataset.hoverOpened; }
 });
 document.addEventListener('click', event => {
   const summary = event.target.closest('[data-kids-nav] > summary');

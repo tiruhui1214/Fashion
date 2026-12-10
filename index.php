@@ -221,7 +221,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
                             <summary>Kids <span aria-hidden="true">⌄</span></summary>
                             <div class="kids-nav-links">
                                 <?php foreach (['All Kids'=>'','Boys'=>'Boys','Girls'=>'Girls'] as $label=>$audience): ?>
-                                    <a href="<?=e(url('catalog',['department'=>'Kids','kids_audience'=>$audience]))?>"><?=e($label)?></a>
+                                    <a href="<?=e(url('catalog',['department'=>'Kids','kids_audience'=>$audience]))?>" <?= $page==="catalog" && ($_GET["department"]??"")==="Kids" && ($_GET["kids_audience"]??"")===$audience ? 'aria-current="page"' : '' ?>><?=e($label)?></a>
                                 <?php endforeach; ?>
                             </div>
                         </details><a
