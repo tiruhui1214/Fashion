@@ -147,48 +147,6 @@
     node.querySelectorAll('details').forEach(setupDetails);
   }))).observe(document.body, { childList: true, subtree: true });
 
-  const passwordChecks = [
-    ['At least 15 characters', value => [...value].length >= 15],
-    ['Within the 72-byte password limit', value => new TextEncoder().encode(value).length <= 72],
-    ['Avoid common or repeated passwords', value => !/^(.)\1+$/su.test(value) &&
-      !['passwordpassword', '123456789012345', 'qwertyuiopasdfgh', 'letmeinletmeinletmein'].includes(value.toLowerCase())],
-    ['Passwords match', (value, confirmation) => value === confirmation],
-  ];
-  document.addEventListener('input', event => {
-    const field = event.target;
-    if (!field.matches('input[autocomplete="new-password"]')) return;
-    const form = field.form;
-    const action = form?.elements.namedItem('action')?.value;
-    if (!['register', 'email_reset', 'profile_password_change', 'admin_password_change'].includes(action)) return;
-    const password = form.elements.namedItem('password');
-    const confirmation = form.elements.namedItem('confirm_password');
-    let list = form.querySelector('.password-checklist');
-    if (!list) {
-      list = document.createElement('ul');
-      list.className = 'password-checklist';
-      list.setAttribute('aria-label', 'Password requirements');
-      list.setAttribute('aria-live', 'polite');
-      confirmation.closest('label').after(list);
-      form.querySelector('.password-static-rule')?.remove();
-    }
-    const value = password.value;
-    const repeated = confirmation.value;
-    if (!list.children.length) {
-      passwordChecks.forEach(([label]) => {
-        const row = document.createElement('li');
-        row.append(document.createElement('span'), document.createTextNode(label));
-        list.append(row);
-      });
-    }
-    passwordChecks.forEach(([, check], index) => {
-      const row = list.children[index];
-      const valid = String(value !== '' && check(value, repeated));
-      if (row.dataset.valid === valid) return;
-      row.dataset.valid = valid;
-      row.firstElementChild.textContent = valid === 'true' ? '✓ ' : '✗ ';
-    });
-  });
-
   // Real modal dialog: focus containment, Escape/cancel and exact original form submission.
   if (typeof HTMLDialogElement === 'undefined') return;
   const dialog = document.createElement('dialog');

@@ -16,7 +16,7 @@ try {
     if (!$admin) throw new RuntimeException('Active administrator not found.');
     fwrite(STDOUT, "Confirm the administrator has verified their identity. Type RESET to replace the password: ");
     if (trim((string)fgets(STDIN)) !== 'RESET') exit(1);
-    $password = bin2hex(random_bytes(20));
+    $password = 'Aa!' . strtr(bin2hex(random_bytes(20)), '0123456789', 'GHIJKLMNOP');
     admin_update_password((int)$admin['id'], $password, $password, null);
     fwrite(STDOUT, "Temporary password: $password\nShare it privately and have the administrator change it immediately. Existing sessions have been revoked.\n");
 } catch (Throwable $error) {

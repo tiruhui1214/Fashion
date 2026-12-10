@@ -16,8 +16,8 @@
    <?php if(!$isRegister):?><input type="hidden" name="login_role" value="<?=$isAdminLogin?'admin':'customer'?>"><?php endif;?>
    <?php if($isRegister):?><label>Full name<input name="name" value="<?=old('name')?>" maxlength="100" required autocomplete="name"></label><?php endif;?>
    <label>Email address<input name="email" type="email" value="<?=old('email')?>" maxlength="190" required autocomplete="email" inputmode="email"></label>
-   <label>Password<input name="password" type="password" required <?=$isRegister?'minlength="15" maxlength="72"':''?> autocomplete="<?=$isRegister?'new-password':'current-password'?>"></label>
-   <?php if($isRegister):?><label>Confirm password<input name="confirm_password" type="password" required minlength="15" maxlength="72" autocomplete="new-password"></label><small class="password-static-rule">Use at least 15 characters.</small><?php endif;?>
+   <label>Password<input name="password" type="password" required <?=$isRegister?'minlength="8" maxlength="72"':''?> autocomplete="<?=$isRegister?'new-password':'current-password'?>"></label>
+   <?php if($isRegister):?><label>Confirm password<input name="confirm_password" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label><small class="password-static-rule">Use at least 8 characters with uppercase, lowercase and a symbol. No numbers or spaces.</small><?php endif;?>
    <button class="btn full"><?=$isRegister?'Create account':($isAdminLogin?'Admin sign in':'Sign in')?> <span aria-hidden="true">↗</span></button>
   </form>
   <?php if($isAdminLogin):?><p class="auth-forgot"><a class="text-link" href="<?=e(url('adminlogin',$authParams+['recovery'=>'1']))?>">Forgot admin password?</a></p><?php endif;?>

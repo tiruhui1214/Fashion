@@ -17,7 +17,7 @@ function afield(string $name,string $label,$value='',string $type='text',bool $r
  if($name==='phone'){require_once __DIR__.'/phone.php';echo '<label>'.e($label);phone_input($name,(string)$value,$required);echo '</label>';return;}
  echo '<label>'.e($label);
  if($type==='textarea')echo '<textarea name="'.e($name).'"'.$placeholder.$maxLength.' '.($required?'required':'').'>'.e($value).'</textarea>';
- else echo '<input name="'.e($name).'" type="'.e($type).'"'.$placeholder.$maxLength.' '.($type==='file'?'accept="image/jpeg,image/png,image/webp"':'value="'.e($value).'"').' '.($required?'required':'').$numberAttrs.($name==='price'?' inputmode="decimal"':'').($type==='password'?' autocomplete="new-password" minlength="15" maxlength="72"':'').'>';
+ else echo '<input name="'.e($name).'" type="'.e($type).'"'.$placeholder.$maxLength.' '.($type==='file'?'accept="image/jpeg,image/png,image/webp"':'value="'.e($value).'"').' '.($required?'required':'').$numberAttrs.($name==='price'?' inputmode="decimal"':'').($type==='password'?' autocomplete="new-password" minlength="8" maxlength="72"':'').'>';
  echo '</label>';
 }
 function aselect(string $name,string $label,array $options,$value=''): void {global $old;if(!empty($GLOBALS['admin_form_restore']))$value=$old[$name]??$value;echo '<label>'.e($label).'<select name="'.e($name).'" required>';foreach($options as $key=>$text)echo '<option value="'.e($key).'" '.((string)$value===(string)$key?'selected':'').'>'.e($text).'</option>';echo '</select></label>';}

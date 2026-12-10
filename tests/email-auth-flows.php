@@ -20,25 +20,25 @@ function latest_code():string{global $secret;$job=one('SELECT * FROM auth_email_
 function cooldown():void{query('UPDATE auth_email_limits SET window_start=?,requests=0',[time()-4000]);}
 try{
  $_SERVER['REMOTE_ADDR']='192.0.2.1';
- $destination=email_request_registration(['email'=>'New@Example.test','name'=>'New customer','password'=>'FixturePass123!','confirm_password'=>'FixturePass123!','return_to'=>'index.php?page=product&id=1']);
+ $destination=email_request_registration(['email'=>'New@Example.test','name'=>'New customer','password'=>'FixtureBark!','confirm_password'=>'FixtureBark!','return_to'=>'index.php?page=product&id=1']);
  check($destination===url('verify_email'),'Signup destination');check(!one('SELECT id FROM users'),'User created before verification');
  $id=$_SESSION['email_challenge'];$code=latest_code();$row=email_pending();
  check($row['email']==='new@example.test'&&!str_contains($row['payload'],$code),'Email normalization/encrypted pending data');
  rejects(fn()=>email_verify('wrong'),'Invalid format accepted');check((int)email_pending()['attempts']===1,'Failed attempts not persisted');
  $back=email_verify($code);check($back==='index.php?page=product&id=1','Signup return target');
- $account=one('SELECT * FROM users');$uid=(int)$account['id'];check(password_verify('FixturePass123!',$account['password_hash']),'Password hash incorrect');check((int)$_SESSION['uid']===$uid,'Verified signup not signed in');
+ $account=one('SELECT * FROM users');$uid=(int)$account['id'];check(password_verify('FixtureBark!',$account['password_hash']),'Password hash incorrect');check((int)$_SESSION['uid']===$uid,'Verified signup not signed in');
  rejects(fn()=>email_verify($code),'Signup code replay accepted');
  unset($_SESSION['uid']);cooldown();email_request_reset(['email'=>'new@example.test']);$code=latest_code();$oldId=$_SESSION['email_challenge'];
  rejects(fn()=>email_resend(),'Resend cooldown bypassed');cooldown();email_resend();$newCode=latest_code();
  check(one('SELECT revoked_at FROM auth_email_challenges WHERE id=?',[$oldId])['revoked_at']!==null,'Old code not revoked');
  check($_SESSION['email_challenge']!==$oldId,'Resend kept challenge ID');
  check(email_verify($newCode)===url('reset_password'),'Reset grant missing');
- rejects(fn()=>email_reset_password(['password'=>'FixturePass456!','confirm_password'=>'different']),'Mismatched password accepted');
+ rejects(fn()=>email_reset_password(['password'=>'FixtureLime!','confirm_password'=>'different']),'Mismatched password accepted');
  check(isset($_SESSION['reset_grant']),'Validation cleared reset grant');
- check(email_reset_password(['password'=>'FixturePass456!','confirm_password'=>'FixturePass456!'])===url('login'),'Reset should require login');
- $updated=one('SELECT * FROM users WHERE id=?',[$uid]);check(password_verify('FixturePass456!',$updated['password_hash']),'Password not updated');check(email_current_version($uid)===1,'Old sessions not revoked');
+ check(email_reset_password(['password'=>'FixtureLime!','confirm_password'=>'FixtureLime!'])===url('login'),'Reset should require login');
+ $updated=one('SELECT * FROM users WHERE id=?',[$uid]);check(password_verify('FixtureLime!',$updated['password_hash']),'Password not updated');check(email_current_version($uid)===1,'Old sessions not revoked');
  check(empty($_SESSION['uid'])&&empty($_SESSION['reset_grant']),'Reset auto-login or reusable grant');
- rejects(fn()=>email_reset_password(['password'=>'FixturePass789!','confirm_password'=>'FixturePass789!']),'Reset replay accepted');
+ rejects(fn()=>email_reset_password(['password'=>'FixtureMoss!','confirm_password'=>'FixtureMoss!']),'Reset replay accepted');
  cooldown();$unknown=email_request_reset(['email'=>'unknown@example.test']);check($unknown===url('verify_email'),'Unknown email enumeration through redirect');$unknownCode=latest_code();
  rejects(fn()=>email_verify($unknownCode),'Unknown account received reset grant');
  cooldown();email_request_reset(['email'=>'new@example.test']);$correct=latest_code();
@@ -46,7 +46,7 @@ try{
  rejects(fn()=>email_verify($correct),'Five-attempt lock bypassed');
  cooldown();email_request_reset(['email'=>'new@example.test']);$correct=latest_code();query('UPDATE users SET active=0 WHERE id=?',[$uid]);rejects(fn()=>email_verify($correct),'Inactive customer recovered');query('UPDATE users SET active=1 WHERE id=?',[$uid]);
  cooldown();email_request_reset(['email'=>'new@example.test']);$correct=latest_code();query('UPDATE auth_email_challenges SET expires_at=? WHERE id=?',[time()-1,$_SESSION['email_challenge']]);rejects(fn()=>email_verify($correct),'Expired code accepted');
- cooldown();email_request_reset(['email'=>'new@example.test']);$correct=latest_code();email_verify($correct);query('UPDATE users SET email=? WHERE id=?',['changed@example.test',$uid]);rejects(fn()=>email_reset_password(['password'=>'FixturePass789!','confirm_password'=>'FixturePass789!']),'Changed account accepted stale grant');
+ cooldown();email_request_reset(['email'=>'new@example.test']);$correct=latest_code();email_verify($correct);query('UPDATE users SET email=? WHERE id=?',['changed@example.test',$uid]);rejects(fn()=>email_reset_password(['password'=>'FixtureMoss!','confirm_password'=>'FixtureMoss!']),'Changed account accepted stale grant');
  $sent=[];$stats=email_queue_drain(function(array $mail)use(&$sent){$sent[]=$mail;},30);
  check($stats['skipped']>0,'Revoked/dummy emails not skipped');check(count(array_filter($sent,fn($mail)=>$mail['to']==='unknown@example.test'))===0,'Unknown address sent mail');
  check((int)(one("SELECT COUNT(*) n FROM auth_email_queue WHERE status='sent' AND payload<>''")['n'])===0,'Sent secrets retained');
@@ -65,10 +65,14 @@ try{
  $_SESSION['uid']=$uid;
  check(email_verify($profileCode)===url('reset_password'),'Profile code could not be verified');
  unset($_SESSION['uid']);
- $newPassword=['password'=>'Profile fixture passphrase','confirm_password'=>'Profile fixture passphrase'];
+ $newPassword=['password'=>'ProfileTwill!','confirm_password'=>'ProfileTwill!'];
  rejects(fn()=>email_reset_password($newPassword),'Signed-out session used a profile grant');
  $_SESSION['uid']=$uid;
  check(email_reset_password($newPassword)===url('login')&&!isset($_SESSION['uid']),'Profile reset did not require a new sign-in');
+ foreach(['AbcdefG!x9','Abc defG!','abcdefg!','ABCDEFG!','AbcdefGh','Password!!','AbCdAbCd!'] as $invalid)
+     rejects(fn()=>email_password($invalid,$invalid),'Invalid password accepted');
+ foreach(['TwillAb!', 'TwillAb!'.str_repeat('z',64)] as $valid)
+     check(password_verify($valid,email_password($valid,$valid)),'Valid password rejected');
  echo "$checks email signup, recovery, resend and queue checks passed.\n";
 }finally{session_destroy();unlink($fixture.'/auth.local.php');if(is_file($fixture.'/worker.log'))unlink($fixture.'/worker.log');rmdir($fixture);}
 

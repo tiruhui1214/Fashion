@@ -13,7 +13,7 @@
             <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
             <label>New password<input type="password" name="password" autocomplete="new-password" required></label>
             <label>Confirm new password<input type="password" name="confirm_password" autocomplete="new-password" required></label>
-            <small class="password-static-rule">Use at least 15 characters.</small>
+            <small class="password-static-rule">Use at least 8 characters with uppercase, lowercase and a symbol. No numbers or spaces.</small>
             <button type="submit" class="btn">Change password</button>
         </form>
     </section>

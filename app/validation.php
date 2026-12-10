@@ -5,10 +5,24 @@ class FormValidationException extends InvalidArgumentException {
  public function __construct(string $message,array $errors=[],?int $itemId=null){parent::__construct($message);$this->errors=$errors;$this->itemId=$itemId;}
 }
 
+function string_password_field(string $field): string {
+ $value = $_POST[$field] ?? null;
+ return is_string($value) ? $value : '';
+}
+
 function new_password_hash(string $password,string $confirm): string {
- if(mb_strlen($password)<15)throw new FormValidationException('Use at least 15 characters for your new password.',['password'=>'Use at least 15 characters. A passphrase is welcome.']);
- if(strlen($password)>72)throw new FormValidationException('Your password is too long. Use fewer characters.',['password'=>'Password is too long. Try fewer characters.']);
+ $error = null;
+ if(strlen($password)<8) $error='At least 8 characters are required.';
+ elseif(strlen($password)>72) $error='Use 72 characters or fewer.';
+ elseif(!preg_match('/^[!-~]+$/D',$password)||preg_match('/[0-9]/',$password)) $error='Use English letters and symbols only, without numbers or spaces.';
+ elseif(!preg_match('/[A-Z]/',$password)||!preg_match('/[a-z]/',$password)||!preg_match('/[^A-Za-z]/',$password)) $error='Include uppercase, lowercase and a symbol.';
+ else {
+    $letters=strtolower(preg_replace('/[^A-Za-z]/','',$password));
+    if(preg_match('/^(.+)\1+$/D',strtolower($password))||preg_match('/^(.+)\1+$/D',$letters)||
+        in_array($letters,['password','passwordpassword','qwerty','qwertyuiop','qwertyuiopasdfgh','letmein','letmeinletmeinletmein','welcome','admin','administrator','iloveyou','changeme','abc','abcdefgh','asdfgh','hifive'],true))
+        $error='Avoid common or repeated passwords.';
+ }
+ if($error!==null)throw new FormValidationException($error,['password'=>$error]);
  if(!hash_equals($password,$confirm))throw new FormValidationException('Passwords do not match.',['confirm_password'=>'Enter the same password again.']);
- if(preg_match('/^(.)\1+$/us',$password)||in_array(strtolower($password),['passwordpassword','123456789012345','qwertyuiopasdfgh','letmeinletmeinletmein'],true))throw new FormValidationException('Choose a less predictable password.',['password'=>'Avoid common or repeated passwords.']);
  return password_hash($password,PASSWORD_DEFAULT);
 }
