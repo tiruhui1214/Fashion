@@ -91,7 +91,6 @@ foreach(($variants??[]) as $reviewVariant){
         <?php if($reviewLocked):?>
         <?php if($ownPhoto):?><img class="review-photo-thumb" src="<?=e(review_photo_url($ownPhoto))?>" alt="Your review photo" width="96" height="96"><?php endif;?>
         <p class="notice info"><strong>Hidden by admin</strong><br>An administrator has hidden your review. Shoppers can’t see it, and you can’t edit it until the review is restored.</p>
-        <button type="button" class="btn btn-outline" disabled>Edit review</button>
         <?php endif;?>
         <?php require __DIR__.'/review-editor.php';?>
     </div>
