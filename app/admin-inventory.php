@@ -90,11 +90,13 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
             <table>
                 <thead><tr><th>Photo</th><th>Variant / SKU</th><th>Stock</th><th>Actions</th></tr></thead>
                 <tbody>
-                    <?php foreach (sort_variants_by_colour_and_size(all('SELECT * FROM variants WHERE product_id=? ORDER BY color,id LIMIT '.$variantPaging['size'].' OFFSET '.$variantPaging['offset'], [$productId])) as $variant): ?>
-                        <tr>
+                    <?php foreach (sort_variants_by_colour_and_size(all('SELECT * FROM variants WHERE product_id=? ORDER BY color,id LIMIT '.$variantPaging['size'].' OFFSET '.$variantPaging['offset'], [$productId])) as $variant):
+                        $currentVariant = (int)$variant['id'] === (int)($restocking['id'] ?? $editing['id'] ?? 0);
+                    ?>
+                        <tr <?=$currentVariant?'class="admin-current-row"':''?>>
                             <td><img class="table-thumb" src="<?=e(safe_image($variant['image']))?>" alt="<?=e($variant['color'])?>"></td>
                             <td><span class="color-dot" style="background:<?=e($variant['hex'])?>"></span>
-                                <?=e($variant['color'] . ' / ' . $variant['size'])?><small><?=e($variant['sku'])?></small>
+                                <?=e($variant['color'] . ' / ' . $variant['size'])?><small><?=e($variant['sku'])?></small><?php if($currentVariant):?><small class="admin-current-label"><?=$restocking?'Restocking':'Editing'?></small><?php endif;?>
                             </td>
                             <td>
                                 <?=(int)$variant['stock']?> / min <?=(int)$variant['minimum_stock_level']?>

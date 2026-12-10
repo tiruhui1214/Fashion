@@ -200,3 +200,25 @@
   .page-admin .admin-workspace-toolbar > .inline-form > label { max-width: 100%; }
   .page-admin .admin-content .table-wrap { max-width: 100%; }
 }
+
+.admin-nav-group > summary::after {
+  content: ''; inline-size: 6px; block-size: 6px; flex: none;
+  border-inline-end: 1px solid currentColor; border-block-end: 1px solid currentColor;
+  transform: rotate(45deg); transition: transform 180ms var(--ease); margin-inline-end: 3px;
+}
+.admin-nav-group[open] > summary::after { content: ''; transform: rotate(225deg); }
+.page-admin .admin-sidebar nav a.active { border-inline-start: 2px solid currentColor; }
+.page-admin .admin-account-chevron { display: inline-grid; place-items: center; transition: transform 180ms var(--ease); }
+.page-admin .admin-account-trigger[aria-expanded="true"] .admin-account-chevron { transform: rotate(180deg); }
+@media(max-width:700px) { .page-admin .admin-account-chevron { display: none; } }
+@media(prefers-reduced-motion:reduce) {
+  .admin-nav-group > summary::after,.page-admin .admin-account-chevron { transition: none; }
+}
+
+.page-admin .admin-content .table-wrap tbody tr.admin-current-row {
+  --admin-row: var(--accent-light);
+}
+.page-admin .admin-current-row > :first-child { box-shadow: inset 2px 0 var(--purchase); }
+.page-admin .admin-current-label { color: var(--purchase); font-weight: 700; }
+.page-admin .admin-content table .admin-money,
+.page-admin .dash-order-table td:nth-child(3) { text-align: end; font-variant-numeric: tabular-nums; }

@@ -103,6 +103,11 @@ if (in_array($page, ['account', 'wishlist', 'cart', 'checkout', 'orders', 'order
 if ($page === 'admin')
     $currentUser = admin_required();
 require __DIR__ . '/app/actions.php';
+if ($page === 'admin' && ($_GET['section'] ?? '') === 'dashboard' && ($_GET['export'] ?? '') === 'summary') {
+    $dashboardExport = true;
+    require __DIR__ . '/app/admin-dashboard.php';
+    exit;
+}
 if ($page === 'product') {
     $p=one('SELECT p.*,c.name category,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND p.active=1',[(int)($_GET['id']??0)]);
     if (!$p) http_response_code(404);
@@ -214,17 +219,9 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
                     </svg></button>
                 <nav class="main-nav" id="main-navigation" aria-label="Main navigation"><a href="<?= e(url('catalog')) ?>"
                         <?= ($page === 'catalog' && empty($_GET['department']) && empty($_GET['category'])) ? 'aria-current="page"' : '' ?>>Shop
-                        all</a><?php foreach (['Women', 'Men'] as $department): ?><a
+                        all</a><?php foreach (['Women', 'Men', 'Kids'] as $department): ?><a
                             href="<?= e(url('catalog', ['department' => $department])) ?>"
-                            <?= ($page === 'catalog' && ($_GET['department'] ?? '') === $department) ? 'aria-current="page"' : '' ?>><?= e($department) ?></a><?php endforeach; ?>
-                        <details class="kids-nav" data-kids-nav>
-                            <summary>Kids <span aria-hidden="true">⌄</span></summary>
-                            <div class="kids-nav-links">
-                                <?php foreach (['All Kids'=>'','Boys'=>'Boys','Girls'=>'Girls'] as $label=>$audience): ?>
-                                    <a href="<?=e(url('catalog',['department'=>'Kids','kids_audience'=>$audience]))?>" <?= $page==="catalog" && ($_GET["department"]??"")==="Kids" && ($_GET["kids_audience"]??"")===$audience ? 'aria-current="page"' : '' ?>><?=e($label)?></a>
-                                <?php endforeach; ?>
-                            </div>
-                        </details><a
+                            <?= ($page === 'catalog' && ($_GET['department'] ?? '') === $department) ? 'aria-current="page"' : '' ?>><?= e($department) ?></a><?php endforeach; ?><a
                         href="<?= e(url('newin')) ?>" <?= ($page === 'newin') ? 'aria-current="page"' : '' ?>>New In</a><a
                         href="<?= e(url('about')) ?>">Our Story</a></nav>
                 <div class="header-tools"><a href="<?= e(url('search')) ?>" data-search-open aria-label="Search products"

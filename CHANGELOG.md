@@ -175,3 +175,28 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 ## Full-application UI refinement
 
 - Aligned storefront controls and functional page spacing, improved account order dates, and refined admin tables, forms, and sign-in styling.
+
+- Moved shopping bag recommendation rendering off the selection response to avoid delaying checkout access.
+
+## 2026-12-10 - Editorial product image alignment
+
+- Fixed homepage product image frames to a 3:4 ratio and used square corners for catalogue, New In, and search product cards.
+
+- Restored Kids as a direct navigation link and kept Boys and Girls in the catalogue filters.
+
+## Customer password changes
+
+- Added an authenticated password change form to Profile. Password recovery remains on the customer sign-in page.
+
+## Dashboard navigation and report export
+
+- Refined admin disclosure arrows and dashboard action alignment. Added an administrator-only CSV summary for the selected reporting period.
+
+## Dashboard reference layout
+
+- Reworked Overview into a segmented period toolbar, compact metric row, burgundy sales area chart, and aligned order and stock panels.
+
+## Order and purchase interaction refinements
+
+- Aligned monetary values, highlighted the active product and variant row, and displayed recorded order events in a vertical timeline.
+- Added a reduced-motion-aware wishlist particle burst and an optional swipe shortcut for Stripe test checkout.

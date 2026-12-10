@@ -41,3 +41,9 @@ The local Apache site became reachable. Catalogue, Everyday Linen Blend Vest det
 ## Populated cart follow-up
 
 One in-stock test item was added successfully and the drawer showed one item. At 390x844, changing the individual selection displayed an updating message and then timed out. A subsequent checkout visit still showed the selection-required state. This is an observed failure on the local environment; the cause has not been isolated. Browser control timed out during follow-up and cleanup, so removal of the temporary cart item was not confirmed. Populated checkout remains unverified. No order or payment was submitted. This browser pass added no application code changes.
+
+## Cart selection and populated checkout follow-up
+
+Moved drawer recommendation rendering off the selection response into the existing asynchronous recommendation request. The drawer retains its selection-key guard. PHP and JavaScript syntax checks, 8 cart recommendation selection checks, and 35 cart edit checks passed.
+
+A signed-in local HTTP check selected the temporary item successfully in 12.77 seconds, below the 15-second browser timeout. Populated checkout returned HTTP 200 with a RM 129.90 subtotal and RM 137.90 total. The temporary item was removed and the returned bag count was zero. No order or payment was submitted. This was one successful timing sample; intermittent database latency and responsive browser rendering of populated checkout remain unverified.

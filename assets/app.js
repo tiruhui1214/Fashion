@@ -1,35 +1,5 @@
 'use strict';
 
-document.addEventListener('pointerover', event => {
-  const menu = event.target.closest('[data-kids-nav]');
-  if (menu && event.pointerType === 'mouse' && matchMedia('(hover:hover) and (pointer:fine)').matches && !menu.contains(event.relatedTarget)) { menu.open = true; menu.dataset.hoverOpened = ""; }
-});
-document.addEventListener('pointerout', event => {
-  const menu = event.target.closest('[data-kids-nav]');
-  if (menu && event.pointerType === 'mouse' && !menu.contains(event.relatedTarget) && menu.hasAttribute('data-hover-opened') && !menu.contains(document.activeElement)) { menu.open = false; delete menu.dataset.hoverOpened; }
-});
-document.addEventListener('click', event => {
-  const summary = event.target.closest('[data-kids-nav] > summary');
-  if (summary) {
-    const menu = summary.parentElement;
-    if (menu.open && event.detail > 0 && menu.hasAttribute('data-hover-opened')) {
-      event.preventDefault();
-      delete menu.dataset.hoverOpened;
-    }
-  }
-  document.querySelectorAll('[data-kids-nav][open]').forEach(menu => {
-    if (!menu.contains(event.target)) menu.open = false;
-  });
-});
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
-  const menu = event.target.closest('[data-kids-nav][open]');
-  if (menu) {
-    event.preventDefault();
-    menu.open = false;
-    menu.querySelector('summary').focus();
-  }
-});
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const decorativeAnimations = new Set();
@@ -254,6 +224,25 @@ if (selectionForm) {
         if (control?.dataset.wishlistName) control.setAttribute('aria-label', `${data.saved ? 'Remove' : 'Save'} ${control.dataset.wishlistName} ${data.saved ? 'from' : 'to'} wishlist`);
         const label = control?.querySelector('[data-wishlist-label]'); if (label) label.textContent = data.saved ? 'Saved to wishlist' : 'Save to wishlist';
       });
+      if (data.saved && button?.isConnected && button.animate &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const bounds = button.getBoundingClientRect();
+        for (let index = 0; index < 8; index++) {
+          const particle = document.createElement('span');
+          particle.className = 'wishlist-particle';
+          particle.setAttribute('aria-hidden', 'true');
+          particle.style.left = (bounds.left + bounds.width / 2) + 'px';
+          particle.style.top = (bounds.top + bounds.height / 2) + 'px';
+          document.body.append(particle);
+          const angle = index * Math.PI / 4;
+          const distance = index % 2 ? 23 : 32;
+          const animation = particle.animate([
+            {opacity: 1, transform: 'translate(-50%, -50%) scale(.65)'},
+            {opacity: 0, transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(.2)`}
+          ], {duration: 390, easing: 'ease-out'});
+          animation.finished.then(() => particle.remove(), () => particle.remove());
+        }
+      }
       const grid = document.querySelector('[data-wishlist-grid]');
       if (grid && !data.saved) {
         const card = form.closest('.product-card');

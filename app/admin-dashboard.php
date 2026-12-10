@@ -27,16 +27,39 @@ $pipeline=one("SELECT COALESCE(SUM(CASE WHEN status='Confirmed' THEN 1 ELSE 0 EN
 $confirmed=(int)($pipeline['confirmed']??0);$processing=(int)($pipeline['processing']??0);$shipped=(int)($pipeline['shipped']??0);$pending=$confirmed+$processing;$active=$pending+$shipped;
 $lowCount=(int)(one('SELECT COUNT(*) n FROM variants v JOIN products p ON p.id=v.product_id WHERE v.active=1 AND p.active=1 AND v.stock<=v.minimum_stock_level')['n']??0);
 $customers=one("SELECT COUNT(*) total,COALESCE(SUM(CASE WHEN created_at>=? AND created_at<? THEN 1 ELSE 0 END),0) added FROM users WHERE role='customer'",$bounds)??['total'=>0,'added'=>0];
+if (!empty($dashboardExport)) {
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Cache-Control: private, no-store');
+    header('Content-Disposition: attachment; filename="hifive-summary-' . $period['range'] . '.csv"');
+    $csv = fopen('php://output', 'w');
+    foreach ([
+        ['HIFIVE dashboard summary', 'Test sales', 'MYR'],
+        ['Selected period', $period['dates'], 'Malaysia time'],
+        ['Metric', 'Value', 'Scope'],
+        ['Paid test sales (MYR)', number_format((float)$sales['amount'], 2, '.', ''), 'Selected period'],
+        ['Paid orders', (int)$sales['paid_orders'], 'Selected period'],
+        ['New customers', (int)$customers['added'], 'Selected period'],
+        ['Orders to prepare', $pending, 'Current'],
+        ['Low-stock variants', $lowCount, 'Current'],
+        [],
+        ['Period', 'Paid test sales (MYR)'],
+    ] as $row) fputcsv($csv, $row, ',', '"', '');
+    foreach ($series as $point) {
+        fputcsv($csv, [$point['label'], number_format($point['cents'] / 100, 2, '.', '')], ',', '"', '');
+    }
+    fclose($csv);
+    return;
+}
 $recent=all('SELECT o.id,o.reference,o.total,o.status,o.created_at,u.name customer FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC,o.id DESC LIMIT 5');
 $low=all('SELECT v.id,v.product_id,v.color,v.size,v.stock,v.minimum_stock_level,v.image,p.name FROM variants v JOIN products p ON p.id=v.product_id WHERE v.active=1 AND p.active=1 AND v.stock<=v.minimum_stock_level ORDER BY v.stock,v.id LIMIT 5');
 ?>
 <section class="dashboard-overview" data-dashboard>
- <div class="dash-toolbar"><div><h2>Store performance</h2><p><?=e($period['dates'])?> · Malaysia time</p></div><form method="get" data-auto-filter class="dash-period"><input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="dashboard"><label for="dash-range"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>Sales period</label><select id="dash-range" name="range"><?php foreach(['7'=>'Last 7 days','30'=>'Last 30 days','year'=>'Year to date'] as $value=>$label):?><option value="<?=e($value)?>" <?=$period['range']===(string)$value?'selected':''?>><?=e($label)?></option><?php endforeach;?></select><button class="btn btn-outline">Apply</button></form></div>
+ <div class="dash-toolbar"><div><h2>Store performance</h2><p><?=e($period['dates'])?> · Malaysia time</p></div><div class="dash-toolbar-controls"><nav class="dash-period-tabs" aria-label="Sales period"><?php foreach(['7'=>'Last 7 days','30'=>'Last 30 days','year'=>'Year to date'] as $value=>$label): ?><a href="<?=e(url('admin',['section'=>'dashboard','range'=>$value]))?>" <?=$period['range']===(string)$value?'aria-current="page"':''?>><?=e($label)?></a><?php endforeach; ?></nav><div class="dash-toolbar-actions"><a class="btn btn-outline" href="<?=e(url("admin",["section"=>"orders"]))?>">Open orders</a><a class="btn" download href="<?=e(url("admin",["section"=>"dashboard","range"=>$period["range"],"export"=>"summary"]))?>">Export summary</a></div></div></div>
  <div class="dash-metrics">
  <a class="dash-metric" href="<?=e(url('admin',['section'=>'orders']))?>"><div><span>Paid sales · test</span><span aria-hidden="true">↗</span></div><strong data-dash-count="<?=e($sales['amount'])?>" data-dash-currency><?=money($sales['amount'])?></strong><?php $renderTrend((float)$sales['amount'], (float)($previousSales['amount'] ?? 0)); ?><small><?=(int)$sales['paid_orders']?> paid orders · <?=e(strtolower($period['label']))?></small></a>
  <a class="dash-metric" href="<?=e(url('admin',['section'=>'orders']))?>"><div><span>Orders to prepare</span><span aria-hidden="true">↗</span></div><strong data-dash-count="<?=$pending?>"><?=$pending?></strong><small><?=$confirmed?> confirmed · <?=$processing?> processing</small></a>
  <a class="dash-metric" href="#dashboard-low-stock"><div><span>Low-stock variants</span><span aria-hidden="true">↓</span></div><strong data-dash-count="<?=$lowCount?>"><?=$lowCount?></strong><small>At or below their stock threshold</small></a>
- <a class="dash-metric" href="<?=e(url('admin',['section'=>'customers']))?>"><div><span>Customers</span><span aria-hidden="true">↗</span></div><strong data-dash-count="<?=(int)$customers['total']?>"><?=(int)$customers['total']?></strong><?php $renderTrend((float)$customers['added'], (float)($previousCustomers['total'] ?? 0)); ?><small><?=(int)$customers['added']?> registered in this period</small></a>
+ <a class="dash-metric" href="<?=e(url('admin',['section'=>'customers']))?>"><div><span>New customers</span><span aria-hidden="true">↗</span></div><strong data-dash-count="<?=(int)$customers['added']?>"><?=(int)$customers['added']?></strong><?php $renderTrend((float)$customers['added'], (float)($previousCustomers['total'] ?? 0)); ?><small><?=(int)$customers['total']?> total customer accounts</small></a>
  </div>
  <div class="dash-grid">
  <section class="dash-card dash-sales"><header class="dash-card-heading"><div><h3>Sales overview</h3><p>Paid test orders · MYR</p></div><span class="dash-legend"><i aria-hidden="true"></i>Sales</span></header>
@@ -51,8 +74,13 @@ $low=all('SELECT v.id,v.product_id,v.color,v.size,v.stock,v.minimum_stock_level,
  <label class="dash-chart-control">Explore sales by date<input type="range" min="0" max="<?=count($series)-1?>" value="0" step="1" data-dash-slider aria-valuetext="<?=e($series[0]['label'].', '.money($series[0]['cents']/100))?>"></label>
  <details class="dash-data"><summary>View sales data</summary><div class="table-wrap"><table><caption class="motion-sr-only">Sales values for the selected period</caption><thead><tr><th scope="col">Period</th><th scope="col">Paid test sales · RM</th></tr></thead><tbody><?php foreach($series as $point):?><tr><td><?=e($point['label'])?></td><td><?=money($point['cents']/100)?></td></tr><?php endforeach;?></tbody></table></div></details><?php endif;?>
  <p class="dash-footnote">Based on payment date; older records use order date. Cancelled, expired and failed orders are excluded.</p></section>
- <section class="dash-card dash-work"><p class="eyebrow">CURRENT WORKLOAD</p><h3>Fulfilment queue</h3><strong class="dash-work-total"><?=$pending?></strong><p>orders to prepare</p><div class="dash-task-links"><a href="<?=e(url('admin',['section'=>'orders','status'=>'Confirmed']))?>"><span>Confirmed</span><strong><?=$confirmed?> <span aria-hidden="true">↗</span></strong></a><a href="<?=e(url('admin',['section'=>'orders','status'=>'Processing']))?>"><span>Processing</span><strong><?=$processing?> <span aria-hidden="true">↗</span></strong></a></div><div class="dash-pipeline" aria-label="<?=$confirmed?> confirmed, <?=$processing?> processing, <?=$shipped?> shipped"><?php foreach(['Confirmed'=>$confirmed,'Processing'=>$processing,'Shipped'=>$shipped] as $label=>$value):?><span class="pipeline-<?=strtolower($label)?>" style="flex:<?=$value?>" title="<?=e($label.': '.$value)?>"></span><?php endforeach;?></div><p class="dash-work-note"><?=$active?> active orders · <?=$shipped?> shipped</p></section>
- <section class="dash-card dash-recent"><header class="dash-card-heading"><h3>Recent orders</h3><a href="<?=e(url('admin',['section'=>'orders']))?>">View all →</a></header><?php if(!$recent):?><p class="dash-empty">No orders yet.</p><?php else:?><div class="table-wrap"><table class="dash-order-table"><thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody><?php foreach($recent as $order):?><tr><td><?=e($order['reference'])?></td><td><?=e($order['customer'])?></td><td><?=e(substr($order['created_at'],0,16))?></td><td><?=money($order['total'])?></td><td><span class="badge"><?=e($order['status'])?></span></td><td><a href="<?=e(url('admin',['section'=>'orders','view'=>$order['id']]))?>">View ↗</a></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section>
+ <section class="dash-card dash-work"><header class="dash-card-heading"><h3>Fulfilment queue</h3></header>
+  <div class="dash-task-links"><?php foreach(['Confirmed'=>$confirmed,'Processing'=>$processing,'Shipped'=>$shipped] as $label=>$count): ?>
+   <a href="<?=e(url('admin',['section'=>'orders','status'=>$label]))?>"><span><?=e($label)?></span><strong><?=$count?></strong></a>
+  <?php endforeach; ?></div>
+  <a class="text-link dash-work-view" href="<?=e(url('admin',['section'=>'orders']))?>">View orders ↗</a>
+ </section>
+ <section class="dash-card dash-recent"><header class="dash-card-heading"><h3>Recent orders</h3><a href="<?=e(url('admin',['section'=>'orders']))?>">View all →</a></header><?php if(!$recent):?><p class="dash-empty">No orders yet.</p><?php else:?><div class="table-wrap"><table class="dash-order-table"><thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody><?php foreach($recent as $order):?><tr><td><?=e($order['reference'])?></td><td><?=e(substr($order['created_at'],0,16))?></td><td><?=money($order['total'])?></td><td><span class="badge"><?=e($order['status'])?></span></td><td><a href="<?=e(url('admin',['section'=>'orders','view'=>$order['id']]))?>">View ↗</a></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section>
  <section class="dash-card dash-stock" id="dashboard-low-stock"><header class="dash-card-heading"><h3>Stock to replenish</h3><span class="dash-stock-count"><?=$lowCount?></span></header><?php if(!$low):?><p class="dash-empty">All active variants are above their thresholds.</p><?php else:?><ul><?php foreach($low as $variant):?><li><img src="<?=e(safe_image($variant['image']))?>" width="44" height="56" alt=""><div><strong><?=e($variant['name'])?></strong><p><?=e($variant['color'].' / '.$variant['size'])?></p><small><?=(int)$variant['stock']?> left · min <?=(int)$variant['minimum_stock_level']?></small></div><a href="<?=e(url('admin',['section'=>'inventory','product_id'=>$variant['product_id'],'restock'=>$variant['id']]))?>" aria-label="<?=e('Add stock: '.$variant['name'].' '.$variant['color'].' '.$variant['size'])?>">Add Stock ↗</a></li><?php endforeach;?></ul><?php if($lowCount>5):?><p class="dash-footnote">Showing the 5 lowest-stock variants.</p><?php endif;endif;?></section>
  </div><p class="dash-context-note">Sales follows the selected period. Orders to prepare and stock alerts show current totals. No real funds are collected.</p>
 </section>

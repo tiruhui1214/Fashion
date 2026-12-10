@@ -1,10 +1,32 @@
 <?php
 // Included only after login_required() and check_csrf() in actions.php.
-if($action==='profile_password_reset'){
-    if($u['role']!=='customer')throw new RuntimeException('Use the customer password recovery flow.');
-    $destination=email_request_reset(['email'=>$u['email'],'return_to'=>url('account',['tab'=>'details'])]);
-    $challenge=$_SESSION['email_challenge'];$_SESSION=['email_challenge'=>$challenge];session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));
-    flash('Reset code requested. Check your account email.','info');header('Location: '.$destination);exit;
+if ($action === 'profile_password_change') {
+    if ($u['role'] !== 'customer') throw new RuntimeException('Customer account required.');
+    $current = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $confirm = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $account = one("SELECT password_hash FROM users WHERE id=? AND role='customer' AND active=1 FOR UPDATE", [$uid]);
+        if (!$account || !password_verify($current, $account['password_hash'])) {
+            throw new FormValidationException('Current password is incorrect.', ['current_password'=>'Check your current password.']);
+        }
+        $hash = new_password_hash($password, $confirm);
+        query('INSERT IGNORE INTO auth_security(user_id,session_version,email_verified_at) VALUES(?,0,NULL)', [$uid]);
+        query('UPDATE users SET password_hash=? WHERE id=?', [$hash, $uid]);
+        query('UPDATE auth_security SET session_version=session_version+1 WHERE user_id=?', [$uid]);
+        $version = email_current_version($uid);
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $error;
+    }
+    session_regenerate_id(true);
+    $_SESSION['auth_version'] = $version;
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    flash('Password changed.');
+    go('account', ['tab'=>'details']);
 }
 if($action==='profile'){
     $name=text_input('name',100);$email=strtolower(text_input('email',190));$phone=validated_phone(scalar_value($_POST,'phone'),true);

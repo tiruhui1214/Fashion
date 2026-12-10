@@ -135,6 +135,13 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
 <?php elseif($googleAvailable):?><p>Confirm your current password, then choose a Google account to link.</p><form method="post" class="form-grid"><?=token()?><input type="hidden" name="action" value="google_start"><input type="hidden" name="google_mode" value="link"><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><button class="btn btn-outline" type="submit">Link Google account</button></form>
 <?php else:?><p>Google sign-in is currently unavailable.</p><button class="btn btn-outline" type="button" disabled>Link Google account</button><?php endif;?></div>
 <div class="account-security-item"><h4>Password</h4><p>Forgot your password? Request a verification code at your account email to choose a new one.</p>
-<form method="post" data-confirm="We will request a reset code for your account email and sign you out to continue." data-confirm-title="Reset your password?" data-confirm-label="Request code" data-confirm-cancel-label="Keep account open"><?=token()?><input type="hidden" name="action" value="profile_password_reset"><button class="btn btn-outline" type="submit">Reset password</button></form></div></section>
+<form method="post" class="form-grid">
+    <?=token()?>
+    <input type="hidden" name="action" value="profile_password_change">
+    <label>Current password<input name="current_password" type="password" autocomplete="current-password" required></label>
+    <label>New password<input name="password" type="password" autocomplete="new-password" minlength="15" maxlength="72" required></label>
+    <label>Confirm new password<input name="confirm_password" type="password" autocomplete="new-password" minlength="15" maxlength="72" required></label>
+    <button class="btn btn-outline" type="submit">Change password</button>
+</form></div></section>
 <?php endif;?>
 <?php require __DIR__ . '/account-shell-end.php'; ?>

@@ -5,6 +5,25 @@ $stripeOrder=($o['payment_provider']??'')==='stripe';$pending=$o['status']==='Pe
 $payment=one('SELECT * FROM payments WHERE order_id=?',[$o['id']]);
 ?>
 <header class="commerce-heading order-confirm-heading"><p class="eyebrow">YOUR HIFIVE / ORDER DETAILS</p><?php if($accepted):?><span class="order-check" aria-hidden="true">✓</span><?php endif;?><h1><?=e($titles[$o['status']]??'Your order record.')?></h1><p><?=$accepted?'Thank you for choosing HIFIVE. Your selection is saved below.':($pending?'Complete your test payment to confirm this selection.':'The current status and details are saved below.')?></p><div class="order-meta"><strong><?=e($o['reference'])?></strong><span class="badge"><?=e($o['status'])?></span><time><?=e($o['created_at'])?></time></div></header>
+<?php
+$timeline = [['label'=>'Order placed','time'=>$o['created_at'],'status'=>null]];
+foreach (all('SELECT to_status,changed_at FROM order_status_history WHERE order_id=? ORDER BY id', [$o['id']]) as $event) {
+    $status = $event['to_status'];
+    $timeline[] = ['label'=>rtrim($titles[$status] ?? $status, '.'),'time'=>$event['changed_at'],'status'=>$status];
+}
+if ($timeline[array_key_last($timeline)]['status'] !== $o['status']) {
+    $timeline[] = ['label'=>rtrim($titles[$o['status']] ?? $o['status'], '.'),'time'=>null,'status'=>$o['status']];
+}
+?>
+<section class="order-timeline" aria-labelledby="order-timeline-title">
+ <h2 id="order-timeline-title">Order timeline</h2>
+ <ol><?php foreach ($timeline as $index=>$step): $latest=$index===array_key_last($timeline); ?>
+  <li <?=$latest?'aria-current="step"':''?>>
+   <strong><?=e($step['label'])?></strong>
+   <?php if ($step['time']): ?><time datetime="<?=e(str_replace(' ','T',$step['time']))?>"><?=e(date('d M Y, H:i',strtotime($step['time'])))?></time><?php endif; ?>
+  </li>
+ <?php endforeach; ?></ol>
+</section>
 <?php if($pending&&$stripeOrder):?>
 <p class="notice info">Your selected stock is reserved while this test checkout is open.</p>
 <div class="order-payment-actions">

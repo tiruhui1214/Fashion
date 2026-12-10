@@ -16,6 +16,7 @@ function cart_drawer_payload(int $uid,bool $recommend=false): array {
     if($rows&&!$pendingPayment){
         require_once __DIR__.'/recommendations.php';
         $config=ai_settings();$payload['refine_recommendations']=!empty($config['enabled'])&&!empty($config['cart_ai_enabled'])&&!empty($config['api_key'])&&!empty($config['model']);
+        if (!$recommend) return $payload;
         ob_start();
         try { render_recommendations($recommend?cart_recommendation_result($rows):recommendations([], '', [], $rows),true,true); $payload['recommendations_html']=ob_get_contents(); }
         finally { ob_end_clean(); }

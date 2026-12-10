@@ -66,14 +66,14 @@
     recommendationTimer=setTimeout(async()=>{
       const region=content.querySelector('[data-cart-recommendations]'); if(!region||region.dataset.selectionKey!==selectionKey||!cart.open)return;
       const controller=new AbortController();recommendationController=controller;const timer=setTimeout(()=>controller.abort(),35000);
-      const feedback=content.querySelector('[data-recommendation-status]');if(feedback)feedback.textContent='Refining your complementary pieces…';
+      const feedback=content.querySelector('[data-recommendation-status]');if(feedback)feedback.textContent='Finding complementary pieces…';
       try{
         const response=await fetch(cart.dataset.endpoint+'&recommend=1',{credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});
         const data=await response.json();
         if(version!==recommendationVersion||!region.isConnected||region.dataset.selectionKey!==data.selection_key)return;
         if(!response.ok||!data.ok)throw new Error('unavailable');
         region.innerHTML=data.recommendations_html||'';if(feedback)feedback.textContent='';
-      }catch(error){if(version===recommendationVersion&&region.isConnected&&feedback)feedback.textContent='Showing catalogue matches. You can continue to checkout.';}
+      }catch(error){if(version===recommendationVersion&&region.isConnected&&feedback)feedback.textContent='Recommendations are temporarily unavailable. You can continue to checkout.';}
       finally{clearTimeout(timer);}
     },300);
   };
@@ -103,7 +103,7 @@
       content.inert = false;
       document.querySelectorAll('.bag-link').forEach(link => { link.querySelector('span').textContent = data.count; link.setAttribute('aria-label', `Shopping bag, ${data.count} items`); });
       const suggestions=content.querySelector('[data-cart-recommendations]');if(suggestions)suggestions.innerHTML=data.recommendations_html||'';
-      if(!passive&&data.refine_recommendations&&suggestions)refineRecommendations(data.selection_key);
+      if(suggestions)refineRecommendations(data.selection_key);
       const bagCount = cart.querySelector('[data-drawer-bag-count]');
       if (bagCount) bagCount.textContent = data.count;
       status.textContent = '';

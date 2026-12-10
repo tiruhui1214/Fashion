@@ -90,3 +90,62 @@
 .dash-stock li>a { grid-column:3; grid-row:1; font-size:11px; white-space:nowrap; }
 @media(max-width:500px) { .dash-x-label:not(.dash-x-key) { display:none; } }
 @media(max-width:350px) { .dash-stock li { grid-template-columns:40px minmax(0,1fr); }.dash-stock li>a { grid-column:2; grid-row:auto; } }
+
+.dashboard-overview .dash-toolbar { display: grid; gap: 12px; }
+.dash-toolbar-controls,.dash-toolbar-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 8px 12px; }
+.dash-toolbar-controls { justify-content: space-between; }
+.dash-toolbar-actions .btn { min-height: 44px; padding: 8px 16px; }
+@media(max-width:600px) {
+  .dash-toolbar-actions { width: 100%; }
+  .dash-toolbar-actions .btn { flex: 1 1 auto; }
+}
+
+/* Reference layout: four stats, wide sales panel, two balanced registers. */
+.dashboard-overview { --dash-radius: var(--radius-sm); --dash-chart-ink: var(--purchase, #712034); }
+.dashboard-overview .dash-toolbar h2 { font: 750 clamp(26px, 3vw, 36px)/1.15 var(--sans); }
+.dashboard-overview .dash-toolbar p { margin: 4px 0 0; }
+.dash-period-tabs {
+  display: flex; flex-wrap: wrap; gap: 3px; padding: 3px;
+  max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.dash-period-tabs a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 4px clamp(8px, 1.5vw, 20px);
+  border-radius: 8px; font-size: 12px; text-align: center;
+}
+.dash-period-tabs a:hover { background: var(--surface); }
+.dash-period-tabs a[aria-current="page"] { background: var(--ink); color: var(--white); }
+.dashboard-overview .dash-metrics { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin-bottom: 20px; }
+.dashboard-overview .dash-metric { padding: 16px; gap: 8px; }
+.dashboard-overview .dash-metric > strong { font-weight: 750; }
+.dashboard-overview .dash-grid { grid-template-columns: repeat(12,minmax(0,1fr)); align-items: stretch; gap: 16px; }
+.dashboard-overview .dash-grid > .dash-card { grid-row: auto; padding: 16px; }
+.dashboard-overview .dash-sales { grid-column: span 8; }
+.dashboard-overview .dash-work { grid-column: span 4; }
+.dashboard-overview .dash-recent { grid-column: span 7; }
+.dashboard-overview .dash-stock { grid-column: span 5; }
+.dashboard-overview .dash-card h3 { font: 750 clamp(16px,1.55vw,22px)/1.25 var(--sans); }
+.dashboard-overview .dash-work { display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border-color: var(--line); }
+.dashboard-overview .dash-task-links { margin-top: 4px; border-color: var(--line); }
+.dashboard-overview .dash-task-links a { border-color: var(--line); font-size: 14px; }
+.dash-work-view { align-self: end; margin-top: auto; padding-top: 14px; color: var(--dash-chart-ink); }
+.dashboard-overview .dash-chart-line,.dashboard-overview .dash-point-dot { stroke: var(--dash-chart-ink); }
+.dashboard-overview .dash-chart-area { fill: var(--dash-chart-ink); opacity: .12; }
+.dashboard-overview .dash-legend i { background: var(--dash-chart-ink); }
+.dashboard-overview :is(.dash-recent,.dash-stock) a { color: var(--dash-chart-ink); }
+.dashboard-overview .dash-stock li { padding-block: 8px; }
+.dashboard-overview .dash-order-table td:nth-child(3) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media(max-width:1100px) {
+  .dashboard-overview .dash-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dashboard-overview .dash-grid > :is(.dash-recent,.dash-stock) { grid-column: 1/-1; }
+}
+@media(max-width:800px) {
+  .dashboard-overview .dash-grid > .dash-card { grid-column: 1/-1; }
+}
+@media(max-width:500px) {
+  .dashboard-overview .dash-metrics { gap: 10px; }
+  .dashboard-overview .dash-metric { padding: 12px; }
+  .dashboard-overview .dash-metric > strong { font-size: clamp(19px, 6vw, 25px); }
+  .dash-period-tabs { width: 100%; }
+  .dash-period-tabs a { flex: 1 1 0; min-height: 44px; }
+}
