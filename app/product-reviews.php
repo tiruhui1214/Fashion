@@ -9,7 +9,9 @@ $reviewFilters=review_filters($_GET);
 
 $pid=(int)$p['id'];$summary=$productRating??review_summary($pid);
 
-$own=$currentUser?one('SELECT * FROM reviews WHERE product_id=? AND user_id=? AND customer_deleted=0',[$pid,$currentUser['id']]):null;
+$customerReview=$currentUser?one('SELECT * FROM reviews WHERE product_id=? AND user_id=?',[$pid,$currentUser['id']]):null;
+$reviewLocked=!empty($customerReview['is_hidden']);
+$own=empty($customerReview['customer_deleted'])?$customerReview:null;
 
 $eligible=$currentUser&&one("SELECT o.id FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.user_id=? AND i.product_id=? AND o.status='Completed' LIMIT 1",[$currentUser['id'],$pid]);
 
@@ -85,10 +87,15 @@ foreach(($variants??[]) as $reviewVariant){
     <?php if($own):?>
     <div class="review review-own-summary">
         <h3>Your review</h3>
-        <p><?=e((string)$own['rating'])?> / 5 · <?=e(mb_strimwidth($own['comment'],0,120,'…'))?><?php if($ownPhoto):?> · 1 photo<?php endif;?></p>
-        <?php if($own['is_hidden']):?><p class="notice info">Your review is hidden by moderation. Editing it does not automatically publish it.</p><?php endif;?>
+        <p><?=e((string)$own['rating'])?> / 5 · <?=e($reviewLocked?$own['comment']:mb_strimwidth($own['comment'],0,120,'…'))?><?php if($ownPhoto&&!$reviewLocked):?> · 1 photo<?php endif;?></p>
+        <?php if($reviewLocked):?>
+        <?php if($ownPhoto):?><img class="review-photo-thumb" src="<?=e(review_photo_url($ownPhoto))?>" alt="Your review photo" width="96" height="96"><?php endif;?>
+        <p class="notice info"><strong>Hidden by admin</strong><br>An administrator has hidden your review. Shoppers can’t see it, and you can’t edit it until the review is restored.</p>
+        <button type="button" class="btn btn-outline" disabled>Edit review</button>
+        <?php endif;?>
         <?php require __DIR__.'/review-editor.php';?>
     </div>
+    <?php elseif($reviewLocked):?><p class="notice info">You can submit another review for this product after an administrator restores your previous review.</p>
     <?php elseif($eligible):require __DIR__.'/review-editor.php';?>
     <?php elseif($currentUser):?><p>Reviews are available after a completed purchase of this product.</p>
     <?php else:?><a href="<?=e(navigation_login_url('customer',url('product',array_merge(['id'=>$pid],array_filter(array_intersect_key($_GET,array_flip(['stars','sort','variant_id','color','from'])),fn($value)=>is_scalar($value)))).'#reviews'))?>">Sign in to review a completed purchase.</a>

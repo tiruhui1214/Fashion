@@ -114,13 +114,13 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                     <article class="account-review">
                         <div class="account-section-heading">
                             <h3><?= e($review['product_name']) ?></h3><span
-                                class="badge"><?= $review['is_hidden'] ? 'Hidden by moderation' : 'Published' ?></span>
+                                class="badge"><?= $review['is_hidden'] ? 'Hidden by admin' : 'Published' ?></span>
                         </div>
                         <p class="review-stars" aria-label="<?= (int) $review['rating'] ?> out of 5 stars">
                             <?= str_repeat('★', (int) $review['rating']) . str_repeat('☆', 5 - (int) $review['rating']) ?></p>
                         <p><?= e($review['comment']) ?></p>
                         <div class="account-review-actions"><?php if ($review['product_active']): ?><a class="text-link"
-                                    href="<?= e(url('product', ['id' => $review['product_id']])) ?>#reviews">Edit review
+                                    href="<?= e(url('product', ['id' => $review['product_id']])) ?>#reviews"><?= $review['is_hidden'] ? 'View review' : 'Edit review' ?>
                                     →</a><?php endif; ?>
                             <form method="post" data-confirm="Remove your review?"><?= token() ?><input type="hidden"
                                     name="action" value="review_delete"><input type="hidden" name="product_id"

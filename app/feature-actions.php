@@ -141,17 +141,22 @@ if($action==='review'){
     require_once __DIR__.'/review-photos.php';
     $photo=review_photo_upload();
     $removePhoto=($_POST['remove_review_photo']??'')==='1' && review_photo_available();
-    if($photo!==null || $removePhoto)db()->beginTransaction();
-    // Editing does not undo moderation. A hidden review remains hidden until admin restores it.
-    query('INSERT INTO reviews(user_id,product_id,rating,comment) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE rating=VALUES(rating),comment=VALUES(comment),customer_deleted=0',[$uid,$pid,$rating,$comment]);
+    db()->beginTransaction();
+    // Enforce visibility on the write itself in case moderation changes after the form opens.
+    query('INSERT INTO reviews(user_id,product_id,rating,comment) VALUES(?,?,?,?)
+           ON DUPLICATE KEY UPDATE rating=IF(is_hidden=0,VALUES(rating),rating),
+             comment=IF(is_hidden=0,VALUES(comment),comment),customer_deleted=IF(is_hidden=0,0,customer_deleted)',
+        [$uid,$pid,$rating,$comment]);
+    $savedReview=one('SELECT id,is_hidden FROM reviews WHERE user_id=? AND product_id=? FOR UPDATE',[$uid,$pid]);
+    if($savedReview['is_hidden'])throw new RuntimeException('You can’t edit this review while it is hidden by an admin.');
     if($photo!==null || $removePhoto){
-        $reviewId=one('SELECT id FROM reviews WHERE user_id=? AND product_id=?',[$uid,$pid])['id'];
+        $reviewId=$savedReview['id'];
         query('DELETE FROM review_photos WHERE review_id=?',[$reviewId]);
         if($photo!==null){
             query('INSERT INTO review_photos(review_id,photo_key,image) VALUES(?,?,?)',[$reviewId,bin2hex(random_bytes(16)),$photo]);
         }
-        db()->commit();
     }
+    db()->commit();
     flash('Review saved.');header('Location: '.url('product',['id'=>$pid]).'#reviews',true,303);exit;
 }
 if($action==='assistant_message'||$action==='assistant_reset'){

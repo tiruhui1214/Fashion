@@ -1,4 +1,4 @@
-<?php if($eligible):?>
+<?php if($eligible&&!$reviewLocked):?>
 <?php if($own):?>
 <details class="review-editor" data-review-editor <?=($old['action']??'')==='review' && (int)($old['product_id']??0)===$pid?'open':''?>>
     <summary>Edit review</summary>
