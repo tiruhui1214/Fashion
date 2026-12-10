@@ -70,7 +70,7 @@ $html=render_reviews(['stars'=>'1'],1,['id'=>2]);
 check(str_contains($html,'Your review</h3>')&&str_contains($html,'Edit review</summary>'),'filtered owner can still edit from summary');
 $db->exec('UPDATE reviews SET is_hidden=1 WHERE id=5');
 $html=render_reviews([],0,['id'=>2],['action'=>'review','product_id'=>8]);
-check(str_contains($html,'Hidden by admin')&&str_contains($html,'until the review is restored')&&str_contains($html,'disabled>Edit review'),'hidden review explains why editing is disabled');
+check(str_contains($html,'Hidden by admin')&&str_contains($html,'until the review is restored')&&!str_contains($html,'Edit review'),'hidden review explains why the edit control is unavailable');
 check(str_contains($html,'Current review photo')||str_contains($html,'Your review photo'),'owner can still see the hidden review photo');
 check(!str_contains($html,'data-review-editor')&&!str_contains($html,'name="review_photo"'),'hidden review exposes no edit form');
 $db->exec('UPDATE reviews SET is_hidden=0 WHERE id=5');

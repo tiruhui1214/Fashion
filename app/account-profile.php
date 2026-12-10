@@ -9,7 +9,11 @@ $addresses = all('SELECT * FROM addresses WHERE user_id=? ORDER BY is_default DE
 $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['action'] ?? '') === 'address_save';
 ?>
 <?php require __DIR__ . '/account-shell-start.php'; ?>
-            <?php if ($accountTab === 'overview'): $recentOrders = all('SELECT * FROM orders WHERE user_id=? ORDER BY id DESC LIMIT 3', [$currentUser['id']]); ?>
+            <?php if ($accountTab === 'overview'):
+                require_once __DIR__.'/order-groups.php';
+                $recentOrders = all('SELECT * FROM orders WHERE user_id=? ORDER BY id DESC LIMIT 3', [$currentUser['id']]);
+                $recentOrderLabels = customer_order_labels($recentOrders);
+            ?>
                 <div class="account-section-heading">
                     <h2>Your account</h2><a class="text-link" href="<?= e(url('account', ['tab' => 'details'])) ?>">Edit details
                         →</a>
@@ -44,7 +48,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                 <?php endif; ?>
                 <?php foreach ($recentOrders as $o): ?>
                     <article class="account-list-row">
-                        <div><strong><?= e($o['reference']) ?></strong>
+                        <div><strong><?= e($recentOrderLabels[$o['id']] ?? 'Order items unavailable') ?></strong>
                             <p><?= e($o['created_at']) ?> · <?= money($o['total']) ?></p>
                         </div><span class="badge"><?= e($o['status']) ?></span><a class="text-link"
                             href="<?= e(url('order', ['id' => $o['id']])) ?>">View →</a>

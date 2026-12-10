@@ -5,23 +5,7 @@ foreach(all('SELECT status, COUNT(*) AS total FROM orders WHERE user_id=? GROUP 
 $where='user_id=?';$params=[$uid];$statuses=$groups[$filter][1];if($statuses){$where.=' AND status IN ('.implode(',',array_fill(0,count($statuses),'?')).')';$params=array_merge($params,$statuses);}
 $paging=admin_page_window($counts[$filter],$_GET['list_page']??1,10);
 $orders=all('SELECT * FROM orders WHERE '.$where.' ORDER BY id DESC LIMIT '.$paging['size'].' OFFSET '.$paging['offset'],$params);
-$orderLabels = [];
-if ($orders) {
-    $orderIds = array_column($orders, 'id');
-    $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
-    $items = all(
-        "SELECT first_item.order_id, first_item.name, counts.item_count
-         FROM (
-             SELECT order_id, MIN(id) first_id, COUNT(*) item_count
-             FROM order_items WHERE order_id IN ($placeholders) GROUP BY order_id
-         ) counts JOIN order_items first_item ON first_item.id=counts.first_id",
-        $orderIds
-    );
-    foreach ($items as $item) {
-        $more = (int)$item['item_count'] - 1;
-        $orderLabels[$item['order_id']] = $item['name'].($more > 0 ? ' + '.$more.($more === 1 ? ' more item' : ' more items') : '');
-    }
-}
+$orderLabels = customer_order_labels($orders);
 ?>
 <h1>Your orders.</h1>
 <nav class="customer-order-tabs" aria-label="Order status"><?php foreach($groups as $key=>$group):?><a href="<?=e(url('orders',['status'=>$key]))?>" <?=$key===$filter?'aria-current="page"':''?>><?=e($group[0])?> <span><?=(int)$counts[$key]?></span></a><?php endforeach;?></nav>
