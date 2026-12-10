@@ -3,7 +3,7 @@ require_once __DIR__.'/new-in-data.php';
 require_once __DIR__.'/new-in-selection.php';
 $curated = new_in_selection_available();
 $selection = $curated ? 'p.new_in_at IS NOT NULL ORDER BY p.new_in_at DESC,p.id DESC' : '1=1 ORDER BY p.created_at DESC,p.id DESC';
-$newProducts=all('SELECT p.*,c.department,c.name category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 AND '.$selection.' LIMIT 12');
+$newProducts=all('SELECT p.*,c.department,c.name category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 AND EXISTS (SELECT 1 FROM variants available_variant WHERE available_variant.product_id=p.id AND available_variant.active=1) AND '.$selection.' LIMIT 12');
 $queueProducts=array_slice($newProducts,0,8);$queueVariants=[];
 if($queueProducts){
     $ids=array_column($queueProducts,'id');

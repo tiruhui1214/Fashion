@@ -1,6 +1,6 @@
 <?php
 $uid=(int)$currentUser['id'];$pendingPayment=stripe_pending_order($uid);
-if($pendingPayment):?><section class="container section checkout-page"><h1>Your checkout is waiting.</h1><p>Your selected pieces are reserved. Continue or close this unpaid checkout before editing your bag.</p><a class="btn" href="<?=e(url('payment',['order'=>$pendingPayment['id']]))?>">Continue payment ↗</a></section><?php return;endif;
+if($pendingPayment):?><section class="container section checkout-page"><h1>Your checkout is waiting.</h1><p>Your selected pieces are reserved. Finish or cancel this payment before starting another checkout. You can still edit other items in your bag.</p><a class="btn" href="<?=e(url('payment',['order'=>$pendingPayment['id']]))?>">Continue payment ↗</a></section><?php return;endif;
 $allRows=cart_rows($uid);$rows=array_values(array_filter($allRows,fn($r)=>(bool)$r['is_selected']));
 if(!$rows):?><section class="container section checkout-page"><h1>Your bag, almost ready.</h1><p>Select at least one piece to continue to checkout.</p><a class="btn" href="<?=e(url('cart'))?>">Return to bag ↗</a></section><?php return;endif;
 $pieceCount=array_sum(array_map('intval',array_column($rows,'quantity')));

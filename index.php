@@ -122,8 +122,14 @@ if ($page === 'order' && ($_GET['document'] ?? '') === 'receipt') {
     require __DIR__.'/app/test-receipt.php';
     exit;
 }
+if ($page==='admin' && ($_GET['export']??'')==='csv' && in_array($_GET['section']??'', ['orders','inventory'], true)) {
+    $adminCsv = true;
+    require __DIR__.'/app/admin-csv.php';
+    require __DIR__.'/app/admin-'.$_GET['section'].'.php';
+    exit;
+}
 if ($page === 'product') {
-    $p=one('SELECT p.*,c.name category,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND p.active=1',[(int)($_GET['id']??0)]);
+    $p=one('SELECT p.*,c.name category,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND p.active=1 AND EXISTS (SELECT 1 FROM variants available_variant WHERE available_variant.product_id=p.id AND available_variant.active=1)',[(int)($_GET['id']??0)]);
     if (!$p) http_response_code(404);
 }
 $old = $_SESSION['old'] ?? [];
@@ -177,7 +183,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
         <script src="assets/payment.js?v=<?= filemtime(__DIR__ . '/assets/payment.js') ?>" defer></script>
     <?php endif; ?><?php if ($page !== 'admin'): ?>
         <link rel="stylesheet" href="assets/commerce.css?v=<?= filemtime(__DIR__ . '/assets/commerce.css') ?>">
-    <?php endif; ?><?php if ($page === 'checkout'): ?>
+    <?php endif; ?><?php if (in_array($page, ['checkout','payment'], true)): ?>
         <script src="assets/checkout.js?v=<?= filemtime(__DIR__ . '/assets/checkout.js') ?>" defer></script>
     <?php endif; ?><?php if ($page !== 'admin'): ?>
         <link rel="stylesheet" href="assets/search.css?v=<?= filemtime(__DIR__ . '/assets/search.css') ?>">

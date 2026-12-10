@@ -62,10 +62,13 @@ if($action==='address_delete'){
 if($action==='cart_select'){
     $ids=$_POST['selected']??[];if(!is_array($ids))throw new RuntimeException('Invalid cart selection.');
     $ids=array_values(array_unique(array_map(function($id){if(!is_scalar($id)||!ctype_digit((string)$id))throw new RuntimeException('Invalid cart selection.');return (int)$id;},$ids)));
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);
+    $lockedIds=array_map('intval',array_column(stripe_reserved_cart_items(stripe_pending_order($uid)),'cart_item_id'));
     $own=array_map('intval',array_column(all('SELECT id FROM cart_items WHERE user_id=?',[$uid]),'id'));
     if(array_diff($ids,$own))throw new RuntimeException('Cart item not found.');
-    query('UPDATE cart_items SET is_selected=0 WHERE user_id=?',[$uid]);
+    $ids=array_values(array_diff($ids,$lockedIds));
+    $exclude=$lockedIds?' AND id NOT IN ('.implode(',',array_fill(0,count($lockedIds),'?')).')':'';
+    query('UPDATE cart_items SET is_selected=0 WHERE user_id=?'.$exclude,[$uid,...$lockedIds]);
     if($ids)query('UPDATE cart_items SET is_selected=1 WHERE user_id=? AND id IN ('.implode(',',array_fill(0,count($ids),'?')).')',array_merge([$uid],$ids));
     db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Selection updated.']);flash('Selection updated.');go('cart');
 }
@@ -78,13 +81,13 @@ if($action==='cart_variant_edit'){
 }
 if($action==='cart_update'){
     $id=integer_input('id',1);$quantity=integer_input('quantity',1,99);
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid,$id);
     $r=one('SELECT c.id,v.stock,v.active variant_active,p.active FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id WHERE c.id=? AND c.user_id=? FOR UPDATE',[$id,$uid]);
     if(!$r||!$r['active']||!$r['variant_active'])throw new FormValidationException('This item is unavailable. Remove or unselect it.',[], $id);if($quantity>(int)$r['stock']){$message='Only '.(int)$r['stock'].' available. Reduce the quantity.';throw new FormValidationException($message,['quantity'=>$message],$id);}
     query('UPDATE cart_items SET quantity=? WHERE id=? AND user_id=?',[$quantity,$id,$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Bag updated.']);flash('Bag updated.');go('cart');
 }
 if($action==='cart_delete'){
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);query('DELETE FROM cart_items WHERE id=? AND user_id=?',[integer_input('id',1),$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Item removed.']);flash('Item removed.');go('cart');
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);$id=integer_input('id',1);stripe_guard_cart($uid,$id);query('DELETE FROM cart_items WHERE id=? AND user_id=?',[$id,$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Item removed.']);flash('Item removed.');go('cart');
 }
 if($action==='promotion_apply'){
     $code=strtoupper(text_input('promo_code',40));$rows=selected_cart($uid);if(!$rows)throw new RuntimeException('Select at least one item before applying a code.');

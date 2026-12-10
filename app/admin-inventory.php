@@ -1,5 +1,11 @@
 <?php
 require_once __DIR__ . '/inventory-restock.php';
+if (!empty($adminCsv)) {
+    $selectedId = filter_var($_GET['product_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    admin_csv('inventory', ['Product','SKU','Colour','Size','Stock','Minimum stock','Shortfall to minimum','Active'],
+        query('SELECT p.name,v.sku,v.color,v.size,v.stock,v.minimum_stock_level,GREATEST(v.minimum_stock_level-v.stock,0),v.active FROM variants v JOIN products p ON p.id=v.product_id'.($selectedId?' WHERE v.product_id=?':'').' ORDER BY p.name,v.id',$selectedId?[$selectedId]:[]));
+    return;
+}
 
 $editId = filter_var($_GET['edit'] ?? null, FILTER_VALIDATE_INT);
 $restockId = filter_var($_GET['restock'] ?? null, FILTER_VALIDATE_INT);
@@ -25,6 +31,8 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
     <input type="hidden" name="section" value="inventory">
     <?php aselect('product_id', 'Show product', $products, $productId); ?>
     <button class="btn btn-outline">Show variants</button>
+    <a class="btn" download href="<?=e(url('admin',['section'=>'inventory','product_id'=>$productId,'export'=>'csv']))?>">Export product CSV</a>
+    <a class="text-link" download href="<?=e(url('admin',['section'=>'inventory','export'=>'csv']))?>">Export all inventory</a>
 </form>
 
 <?php if ($restocking):

@@ -54,6 +54,19 @@
    input.form?.addEventListener('reset',()=>{release(input);figure.hidden=true;image.removeAttribute('src');});
   });
  };
+ document.addEventListener('click',event=>{
+   const button=event.target.closest('[data-close-image-editor]');
+   const panel=button?.closest('details');
+   if(!panel)return;
+   button.form?.reset();
+   panel.open=false;
+   panel.querySelector('summary')?.focus();
+ });
+ document.addEventListener('toggle',event=>{
+   const panel=event.target;
+   if(!(panel instanceof HTMLDetailsElement)||!panel.open||!panel.closest('.homepage-department-cards'))return;
+   panel.parentElement.querySelectorAll('details[open]').forEach(other=>{if(other!==panel)other.open=false;});
+ },true);
  window.addEventListener('pagehide',event=>{if(!event.persisted)for(const input of previews.keys())release(input);});
  window.addEventListener('pageshow',()=>{init();});
  window.hifiveAdminWorkspace={init};init();

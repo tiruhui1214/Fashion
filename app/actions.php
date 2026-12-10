@@ -106,7 +106,7 @@ try {
         db()->beginTransaction();
         // Serialise cart additions for this user and lock the selected stock row.
         one('SELECT id FROM users WHERE id=? FOR UPDATE', [$uid]);
-        stripe_guard_cart($uid);
+        stripe_guard_cart($uid,null,$id);
         $v = one('SELECT v.*,(v.active AND p.active) active FROM variants v JOIN products p ON p.id=v.product_id WHERE v.id=? FOR UPDATE', [$id]);
         $existing = one('SELECT * FROM cart_items WHERE user_id=? AND variant_id=? FOR UPDATE', [$uid, $id]);
         $total = $quantity + (int) ($existing['quantity'] ?? 0);

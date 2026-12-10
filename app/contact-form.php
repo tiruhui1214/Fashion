@@ -15,7 +15,7 @@ $error = static function($key) use ($contactErrors): void {
   <section class="contact-methods">
     <h2>Contact us</h2>
     <ul class="contact-channels">
-      <?php if($emailUsable):?><li><span>Email</span><a href="mailto:<?=e($contactEmail)?>"><?=e($contactEmail)?></a></li><?php endif;?>
+      <?php if($emailUsable):?><li><span>Email</span><a href="<?=e('https://mail.google.com/mail/?'.http_build_query(['view'=>'cm','fs'=>'1','to'=>$contactEmail], '', '&', PHP_QUERY_RFC3986))?>" target="_blank" rel="noopener noreferrer"><?=e($contactEmail)?> ↗</a></li><?php endif;?>
       <?php if($phoneUsable):?><li><span>Phone</span><a href="tel:<?=e($phoneHref)?>"><?=e($contactPhone)?></a></li><?php endif;?>
       <?php if($whatsapp):?><li><span>WhatsApp</span><a href="https://wa.me/<?=e($whatsapp)?>" target="_blank" rel="noopener">Start a chat ↗</a></li><?php endif;?>
     </ul>

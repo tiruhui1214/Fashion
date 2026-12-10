@@ -12,14 +12,14 @@
       if (response.status === 401 && data.login_url) { if(window.hifiveNavigation)window.hifiveNavigation.signIn(data.login_url);else location.assign(data.login_url); return; }
       if (!response.ok || !data.ok) throw new Error('unavailable');
       if (data.status !== 'PendingPayment') { location.replace(data.next_url); return; }
-      status.textContent = 'Waiting for Stripe confirmation. You can refresh the payment status manually.';
-    } catch (_) { status.textContent = 'Status could not be checked. Use Refresh payment status before trying another payment.'; }
+      status.textContent = 'Waiting for Stripe confirmation.';
+    } catch (_) { status.textContent = 'Could not check payment status. Retrying automatically…'; }
     finally {
       clearTimeout(timeout); busy = false; count++;
-      if (count < 20) timer = setTimeout(poll, 3000);
+      timer = setTimeout(poll, count < 20 ? 3000 : 15000);
     }
   };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && count < 20) {clearTimeout(timer);poll();} });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) {clearTimeout(timer);poll();} });
   window.addEventListener('pagehide', () => clearTimeout(timer));
   poll();
 })();

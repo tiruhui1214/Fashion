@@ -33,8 +33,19 @@ function stripe_pending_order(int $uid):?array {
  return one("SELECT * FROM orders WHERE user_id=? AND payment_provider='stripe' AND status='PendingPayment' ORDER BY id LIMIT 1",[$uid]);
 }
 // Caller holds the user row lock used by both cart mutations and checkout creation.
-function stripe_guard_cart(int $uid):void {
- if(stripe_pending_order($uid))throw new RuntimeException('A test payment is pending. Open My orders to finish or cancel it before changing your bag.');
+function stripe_reserved_cart_items(?array $pending): array {
+ return $pending ? all('SELECT cart_item_id,variant_id FROM stripe_cart_items WHERE order_id=?',[$pending['id']]) : [];
+}
+
+function stripe_guard_cart(int $uid,?int $cartItemId=null,?int $variantId=null):void {
+ $pending=stripe_pending_order($uid);
+ if(!$pending)return;
+ if($cartItemId===null&&$variantId===null)throw new RuntimeException('Finish or cancel your pending test payment before starting another checkout.');
+ foreach(stripe_reserved_cart_items($pending) as $row) {
+  if(($cartItemId!==null&&(int)$row['cart_item_id']===$cartItemId)||($variantId!==null&&(int)$row['variant_id']===$variantId)) {
+   throw new RuntimeException('This colour and size is in a pending checkout. Finish or cancel its payment before changing it.');
+  }
+ }
 }
 function stripe_request(?callable $request,string $method,string $path,array $params=[],string $key=''):array {
  return ($request??'stripe_api_request')($method,$path,$params,$key);

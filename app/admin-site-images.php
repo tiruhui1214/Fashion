@@ -18,7 +18,8 @@ $siteImages = $isSigninImage ? ['Sign-in'=>signin_image()] : department_card_ima
         <input type="hidden" name="image_slot" value="<?=e($slot)?>">
         <img class="homepage-section-preview" src="<?=e(safe_image($image))?>" alt="<?=e($label)?> image preview">
         <?php afield('image', 'Replace image · JPG / PNG / WebP, max 5 MB', '', 'file'); ?>
-        <button class="btn">Save <?=e(strtolower($label))?> image</button>
+        <div class="homepage-editor-actions"><button class="btn">Save <?=e(strtolower($label))?> image</button>
+        <?php if(!$isSigninImage):?><button type="button" class="text-button" data-close-image-editor>Cancel</button><?php endif;?></div>
       </form>
     </details>
   <?php endforeach; ?>

@@ -27,6 +27,9 @@
  thumb.textContent = '→';
  button.prepend(thumb);
  button.classList.add('has-payment-slide');
+ const requiresSlide = button.hasAttribute('data-slide-required');
+ const label = button.querySelector('[data-slide-label]');
+ if (requiresSlide && label) label.textContent = 'Slide to open test checkout';
  let pointer = null, start = 0, motion = 0, swallowClick = false;
  button.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0 || button.disabled) return;
@@ -49,6 +52,6 @@
  button.addEventListener('pointercancel', event => finish(event, true));
  button.addEventListener('lostpointercapture', event => finish(event, true));
  button.addEventListener('click', event => {
-  if (swallowClick && event.detail > 0) { event.preventDefault(); event.stopImmediatePropagation(); }
+  if ((requiresSlide || swallowClick) && event.detail > 0) { event.preventDefault(); event.stopImmediatePropagation(); }
  }, true);
 })();

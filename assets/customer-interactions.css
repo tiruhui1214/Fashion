@@ -161,7 +161,6 @@ body .product-editorial .product-summary-line { row-gap: 8px; }
   position: fixed; z-index: 1000; width: 5px; height: 5px; border-radius: 50%;
   background: var(--purchase); pointer-events: none;
 }
-.customer-order-list .amount, .account-orders-table td:nth-child(3),
 .summary-line > :last-child, .order-piece > strong, .bag-item-heading > strong,
 .payment-total, .checkout-submit > span {
   text-align: end; font-variant-numeric: tabular-nums;
@@ -325,7 +324,7 @@ body .account-space .account-sidebar nav a[aria-current="page"]:not(:focus-visib
 }
 .filter-drawer .catalog-check-filters .filter-actions { padding-inline: clamp(16px, 4vw, 24px); }
 
-.account-orders-summary :is(th,td):nth-child(3) { text-align: end; font-variant-numeric: tabular-nums; }
+.account-orders-table :is(th,td):nth-child(3), .customer-order-list .amount { text-align: start; font-variant-numeric: tabular-nums; }
 .account-shop-content .customer-order-tabs { border-bottom: 0; margin-block-end: 10px; }
 .account-orders-summary tbody tr:last-child td { border-bottom: 0; }
 .account-review-group { width: min(100%, 780px); margin-block: 16px 24px; }
@@ -415,3 +414,26 @@ body .information-page .information-sidebar nav a:focus-visible {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
+
+.catalog-sort-menu > summary { display:flex; align-items:center; gap:8px; list-style:none; }
+.catalog-sort-menu > summary::-webkit-details-marker { display:none; }
+.catalog-sort-menu > summary::after {
+  content:''; width:7px; height:7px; border:solid currentColor; border-width:0 1px 1px 0;
+  transform:rotate(45deg); transition:transform 160ms ease;
+}
+.catalog-sort-menu[open] > summary::after { transform:rotate(225deg); }
+.catalog-sort-menu::details-content { transition:content-visibility 160ms allow-discrete; }
+@media (prefers-reduced-motion:reduce) {
+  .catalog-sort-menu > summary::after,.catalog-sort-menu::details-content { transition:none; }
+}
+
+.payment-page [data-slide-required] [data-slide-label] { text-align: center; white-space: normal; }
+
+.payment-page .payment-summary .payment-total { text-align: start; }
+.product-photo.is-sold-out img,.product-stage.is-sold-out img { filter: brightness(.63); }
+:is(.product-photo,.product-stage) .product-sold-out {
+  position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%);
+  padding:8px 14px; border-radius:var(--radius-sm); background:var(--paper);
+  color:var(--ink); font-weight:750; white-space:nowrap; pointer-events:none;
+}
+.product-grid .card-meta { justify-content:flex-start; gap:10px; text-align:start; }

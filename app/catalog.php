@@ -25,7 +25,7 @@ $addFilter = static function (&$conditions, &$parameters, $column, $values): voi
     $conditions[] = $column.' IN ('.implode(',',array_fill(0,count($values),'?')).')';
     array_push($parameters,...$values);
 };
-$search=search_term($_GET['search']??'');$where=['p.active=1'];$params=[];
+$search=search_term($_GET['search']??'');$where=['p.active=1','EXISTS (SELECT 1 FROM variants available_variant WHERE available_variant.product_id=p.id AND available_variant.active=1)'];$params=[];
 if($department!==''){$where[]='c.department=?';$params[]=$department;}
 if($search!==''){$where[]=search_predicate();$params=array_merge($params,search_parameters($search));}
 $addFilter($where,$params,'c.id',$chosen['category']);
@@ -70,7 +70,7 @@ $priceCeiling=max(1,(int)ceil((float)(one('SELECT MAX(p.price) ceiling FROM prod
  <div class="catalog-inline-search"><label class="sr-only" for="catalog-search">Search products</label><input id="catalog-search" type="search" name="search" form="catalog-filter-form" placeholder="Search products" value="<?=e($search)?>"><button class="btn btn-outline" type="submit" form="catalog-filter-form">Search</button></div>
  <div class="catalog-toolbar-actions">
   <?php $sortLabels=['new'=>'Newest first','price_asc'=>'Price: low to high','price_desc'=>'Price: high to low','name'=>'Name']; ?>
-  <details class="catalog-sort-menu"><summary>Sort by: <span data-sort-label><?=e($sortLabels[$sort]??$sortLabels['new'])?></span></summary><div><?php foreach($sortLabels as $key=>$label): ?><a data-sort-option="<?=e($key)?>" data-sort-label="<?=e($label)?>" href="<?=e(url('catalog',array_replace($filterQuery,['sort'=>$key,'list_page'=>1])))?>" <?=($sort===$key||($key==='new'&&!isset($sortLabels[$sort])))?'aria-current="true"':''?>><?=e($label)?><span class="sort-check" aria-hidden="true">✓</span></a><?php endforeach;?></div></details>
+  <details class="catalog-sort-menu"><summary>Sort by</summary><div><?php foreach($sortLabels as $key=>$label): ?><a data-sort-option="<?=e($key)?>" data-sort-label="<?=e($label)?>" href="<?=e(url('catalog',array_replace($filterQuery,['sort'=>$key,'list_page'=>1])))?>" <?=($sort===$key||($key==='new'&&!isset($sortLabels[$sort])))?'aria-current="true"':''?>><?=e($label)?><span class="sort-check" aria-hidden="true">✓</span></a><?php endforeach;?></div></details>
   <button type="button" class="btn btn-outline" data-filter-open hidden>Filter<?=$activeFilters?' ('.$activeFilters.')':''?></button>
  </div>
 </div>

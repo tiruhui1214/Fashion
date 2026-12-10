@@ -10,4 +10,4 @@ if($scope!=='intro'){
  afield('image_alt','Image description',$content['image_alt']);
  afield('button_text','Link / button text',$content['button_text']);afield('link','Internal destination',$content['link']);?>
 <img class="homepage-section-preview" src="<?=e(safe_image($content['image']))?>" alt="<?=e($content['image_alt'])?>"><small>Use a portrait image. Leave blank to keep the current photo.</small>
-<?php }acheck('active','Show section on homepage',$content['active']==='1');?><button class="btn">Save <?=e(strtolower($label))?></button></form></details><?php endforeach;$old=$homepageSectionOld;?></section>
+<?php }?><div class="homepage-editor-actions"><?php acheck('active','Show section on homepage',$content['active']==='1');?><button class="btn">Save <?=e(strtolower($label))?></button></div></form></details><?php endforeach;$old=$homepageSectionOld;?></section>

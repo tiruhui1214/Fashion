@@ -221,7 +221,7 @@
 .page-admin .admin-current-row > :first-child { box-shadow: inset 2px 0 var(--purchase); }
 .page-admin .admin-current-label { color: var(--purchase); font-weight: 700; }
 .page-admin .admin-content table .admin-money,
-.page-admin .dash-order-table td:nth-child(3) { text-align: end; font-variant-numeric: tabular-nums; }
+.page-admin .dash-order-table td:nth-child(3) { text-align: start; font-variant-numeric: tabular-nums; }
 
 .page-admin .admin-gallery-current { background: var(--accent-light); box-shadow: inset 2px 0 var(--purchase); }
 .page-admin .admin-content .table-wrap tr.admin-current-row > :is(td,th) { background: var(--accent-light); }
@@ -257,7 +257,7 @@
 .page-admin .admin-content :is(.admin-product-table :is(th,td):nth-child(2),
   .admin-order-table :is(th,td):nth-child(3), .dash-order-table :is(th,td):nth-child(3),
   .admin-promotion-table :is(th,td):nth-child(3), .dash-data :is(th,td):nth-child(2)) {
-  text-align: end;
+  text-align: start;
   font-variant-numeric: tabular-nums;
 }
 
@@ -281,7 +281,7 @@
   .page-admin .homepage-banner-editor > form[data-banner-form] { grid-template-columns: minmax(0, 1fr); }
 }
 
-.page-admin .admin-content table :is(.admin-money, .admin-product-table th:nth-child(2)) { text-align: end; }
+.page-admin .admin-content table :is(.admin-money, .admin-product-table th:nth-child(2)) { text-align: start; }
 .admin-sidebar-group-label { color: #c9cfce; font-size: 11px; padding: 12px 15px 2px; }
 
 .enquiry-detail-heading,.homepage-section-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
@@ -308,3 +308,38 @@
 @media(max-width:760px) {
  .enquiry-detail-grid,.homepage-department-cards .homepage-image-slots { grid-template-columns:minmax(0,1fr); }
 }
+
+.page-admin .admin-sidebar .admin-nav-group { margin: 0; border: 0; }
+.page-admin .admin-sidebar .admin-nav-group summary { display:flex; align-items:center; justify-content:space-between; padding: 12px 15px; cursor:pointer; }
+.page-admin .admin-sidebar .admin-nav-group a { display:block; margin-inline-start:12px; }
+.page-admin .enquiry-reply { margin-block:12px; }
+.page-admin .enquiry-reply textarea { min-height:100px; }
+.page-admin .homepage-banner-list .banner-admin { display:grid; grid-template-columns:128px minmax(0,1fr) auto; gap:14px; }
+.page-admin .homepage-banner-list .banner-admin > img { width:128px; height:72px; }
+.page-admin .homepage-banner-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.page-admin .homepage-banner-actions form { margin:0; }
+.page-admin .homepage-banner-editor > form[data-banner-form] { grid-template-columns:minmax(0, 45fr) minmax(0, 55fr); }
+.banner-editor-fields fieldset { display:grid; gap:12px; min-width:0; border:1px solid var(--line); padding:12px; }
+.banner-editor-fields legend { font-weight:700; padding-inline:4px; }
+.homepage-editor-actions { grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.homepage-content-sections .homepage-editor-actions { justify-content:space-between; }
+.homepage-content-sections summary .badge { margin-inline-start:10px; }
+.page-admin .homepage-department-cards .homepage-section-preview { width: min(100%, 140px); max-height:170px; object-fit:cover; grid-column:auto; }
+.page-admin .homepage-department-cards form .admin-upload-preview img { max-width:140px; max-height:170px; object-fit:cover; }
+@media(min-width:1051px) { .banner-preview-panel { position:sticky; top:20px; } }
+@media(max-width:1050px) {
+ .page-admin .homepage-banner-editor > form[data-banner-form] { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:600px) {
+ .page-admin .homepage-banner-list .banner-admin { grid-template-columns:82px minmax(0,1fr); gap:8px; }
+ .page-admin .homepage-banner-list .banner-admin > img { width:82px; height:48px; }
+ .page-admin .homepage-banner-actions { grid-column:2; }
+}
+
+.admin-register-heading,.customer-record-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.admin-register-heading { justify-content:space-between; margin-block:12px 16px; }
+.admin-register-heading h2 { margin:0; }
+.customer-record { margin-top:12px; }
+.customer-record-facts { max-width:740px; margin-block:16px; }
+.customer-record-facts div { display:grid; grid-template-columns:minmax(100px,1fr) minmax(0,2fr); gap:12px; padding:12px; border-bottom:1px solid var(--line); }
+.customer-record-facts dd { margin:0; overflow-wrap:anywhere; }

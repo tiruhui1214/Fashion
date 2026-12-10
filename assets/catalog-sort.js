@@ -4,7 +4,6 @@
   const results = document.querySelector('[data-catalog-results]');
   if (!menu || !results) return;
   const summary = menu.querySelector('summary');
-  const label = summary.querySelector('[data-sort-label]');
   const options = [...menu.querySelectorAll('[data-sort-option]')];
   const status = document.querySelector('[data-catalog-status]');
   const form = document.querySelector('#catalog-filter-form');
@@ -15,19 +14,19 @@
     const key = url.searchParams.get('sort') || 'new';
     const option = options.find(item => item.dataset.sortOption === key) || options[0];
     options.forEach(item => item === option ? item.setAttribute('aria-current', 'true') : item.removeAttribute('aria-current'));
-    label.textContent = option.dataset.sortLabel;
     form.elements.sort.value = option.dataset.sortOption;
     const clear = form.querySelector('[data-filter-clear]');
     const clearUrl = new URL(clear.href);
     clearUrl.searchParams.set('sort', option.dataset.sortOption);
     clear.href = clearUrl.href;
+    return option.dataset.sortLabel;
   }
 
   async function load(url, push) {
     request?.abort();
     const controller = new AbortController();
     request = controller;
-    selected(url);
+    const sortLabel = selected(url);
     results.setAttribute('aria-busy', 'true');
     const stop = window.hifiveSkeleton?.catalog(results);
     try {
@@ -42,7 +41,7 @@
       const count = form.querySelector('[data-filter-count]');
       if (count && !count.closest('dialog')?.open) count.textContent = next.dataset.catalogCount;
       if (push) history.pushState({ ...history.state, catalogSort: true }, '', url);
-      status.textContent = next.dataset.catalogCount + ' items. ' + label.textContent + '.';
+      status.textContent = next.dataset.catalogCount + ' items. ' + sortLabel + '.';
       if (!reduced.matches) results.animate?.([{opacity:.9},{opacity:1}], {duration:160,easing:'ease-out'});
     } catch (_) {
       if (!controller.signal.aborted) location.assign(url);

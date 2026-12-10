@@ -3,6 +3,12 @@ $search=scalar_value($_GET,'search');$status=scalar_value($_GET,'status');$where
 if($search!==''){$where[]='(o.reference LIKE ? OR u.email LIKE ? OR u.name LIKE ?)';$params=array_fill(0,3,'%'.$search.'%');}
 if(in_array($status,['PendingPayment','Confirmed','Processing','Shipped','Completed','Cancelled','Expired','PaymentFailed'],true)){$where[]='o.status=?';$params[]=$status;}
 $orderListParams=['section'=>'orders','list_page'=>max(1,(int)scalar_value($_GET,'list_page','1')),'search'=>$search,'status'=>$status];
+if (!empty($adminCsv)) {
+    $orderWhere=$where?' WHERE '.implode(' AND ',$where):'';
+    admin_csv('orders', ['Order reference','Placed','Total (MYR)','Payment status','Order status'],
+        query('SELECT o.reference,o.created_at,o.total,o.payment_status,o.status FROM orders o JOIN users u ON u.id=o.user_id'.$orderWhere.' ORDER BY o.id DESC',$params));
+    return;
+}
 $viewOrder=scalar_value($_GET,'view');
 $detail=$viewOrder!==''?one('SELECT o.*,u.email,a.name updated_by FROM orders o JOIN users u ON u.id=o.user_id LEFT JOIN users a ON a.id=o.last_status_updated_by_admin_id WHERE o.id=?',[(int)$viewOrder]):null;
 ?>
@@ -110,7 +116,7 @@ $orderListParams['list_page']=$orderPaging['page'];
 $orders=all('SELECT o.*,u.email FROM orders o JOIN users u ON u.id=o.user_id'.$orderWhere.' ORDER BY o.id DESC LIMIT '.$orderPaging['size'].' OFFSET '.$orderPaging['offset'],$params);
 ?>
 <form method="get" class="inline-form"><input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="orders"><label>Reference, customer name or email<input name="search" value="<?=e($search)?>" maxlength="100"></label><label>Status<select name="status"><option value="">All</option><?php foreach(['PendingPayment','Confirmed','Processing','Shipped','Completed','Cancelled','Expired','PaymentFailed'] as $s):?><option <?=$s===$status?'selected':''?>><?=e($s)?></option><?php endforeach;?></select></label><button class="btn btn-outline">Search</button><a href="<?=e(url('admin',['section'=>'orders']))?>">Clear</a></form>
-<section class="admin-card"><h2>Order register</h2><div class="table-wrap"><table class="admin-order-table"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+<section class="admin-card"><div class="admin-register-heading"><h2>Order register</h2><a class="btn" download href="<?=e(url('admin',['section'=>'orders','search'=>$search,'status'=>$status,'export'=>'csv']))?>">Export CSV</a></div><div class="table-wrap"><table class="admin-order-table"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>
 <?php foreach($orders as $o):?><tr <?=((int)$o['id']===(int)($detail['id']??0))?'class="admin-current-row"':''?>><td><a class="text-link" href="<?=e(url('admin',$orderListParams+['view'=>$o['id']]))?>" data-order-details-view="<?=e((string)$o['id'])?>" aria-label="View details for order <?=e($o['reference'])?>"><?=e($o['reference'])?></a><small><?=e($o['created_at'])?></small></td><td><?=e($o['email'])?></td><td><?=money($o['total'])?></td><td><?=e($o['status'])?></td><td><div class="admin-row-actions">
 <?php $next=['Confirmed'=>'Processing','Processing'=>'Shipped','Shipped'=>'Completed'];if(isset($next[$o['status']])):?><form method="post" <?php if(in_array($next[$o['status']],['Shipped','Completed'],true)):?>data-confirm="<?=e($next[$o['status']]==='Shipped'?'Confirm this order has been dispatched before marking it as shipped.':'Confirm fulfilment is complete before marking this order as completed.')?>" data-confirm-title="<?=e('Mark as '.strtolower($next[$o['status']]).'?')?>" data-confirm-label="<?=e('Mark '.$next[$o['status']])?>"<?php endif;?>><?php admin_hidden('admin_order_status','orders',(int)$o['id']);?><input type="hidden" name="status" value="<?=e($next[$o['status']])?>"><button class="text-button">Mark <?=e($next[$o['status']])?></button></form><?php endif;?>
 <?php if(($o['payment_provider']??'simulated')!=='stripe'&&in_array($o['status'],['Confirmed','Processing'],true)):?><form method="post" data-confirm="Cancel this order and restore stock once?"><?php admin_hidden('cancel_order','orders',(int)$o['id']);?><button class="text-button danger">Cancel order</button></form><?php endif;?>

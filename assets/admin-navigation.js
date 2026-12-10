@@ -43,6 +43,8 @@
   const enhance = (doc, url) => {
     window.hifiveResponsive.enhanceTables(content);
     const activeLink = doc.querySelector('.admin-sidebar nav a.active');
+    const sidebarGroup = document.querySelector('.admin-sidebar .admin-nav-group');
+    if (sidebarGroup && activeLink?.closest('.admin-nav-group')) sidebarGroup.open = true;
     const section = activeLink ? new URL(activeLink.getAttribute('href'), url).searchParams.get('section') : url.searchParams.get('section');
     window.hifiveResponsive.setAdminSection(section || 'dashboard');
     window.hifiveInitBannerPreview?.(content);

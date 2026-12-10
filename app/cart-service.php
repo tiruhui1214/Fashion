@@ -10,7 +10,7 @@ function cart_change_variant(int $uid,int $id,int $target,int $quantity,int $ori
  if(min($uid,$id,$target,$original,$originalQuantity,$quantity)<1||$quantity>99)throw new FormValidationException('Choose a quantity from 1 to 99.',['quantity'=>'Choose a quantity from 1 to 99.'],$id);
  db()->beginTransaction();
  try{
-  $account=one('SELECT active FROM users WHERE id=? FOR UPDATE',[$uid]);if(!$account||!$account['active'])throw new RuntimeException('Account is inactive.');stripe_guard_cart($uid);
+  $account=one('SELECT active FROM users WHERE id=? FOR UPDATE',[$uid]);if(!$account||!$account['active'])throw new RuntimeException('Account is inactive.');stripe_guard_cart($uid,$id,$target);
   $source=one('SELECT * FROM cart_items WHERE id=? AND user_id=?',[$id,$uid]);if(!$source)throw new RuntimeException('This bag item has changed. Reopen your bag to check it.');
   if((int)$source['variant_id']!==$original||(int)$source['quantity']!==$originalQuantity){
    if((int)$source['variant_id']===$target&&(int)$source['quantity']===$quantity){db()->commit();return ['item_id'=>$id,'quantity'=>$quantity,'merged'=>false];}

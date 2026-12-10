@@ -2,6 +2,42 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-10 - Shopping bag during pending payment
+
+- Restricted cart locks to reserved items while an existing payment is pending. Other bag items stay editable, and only one checkout can be pending at a time.
+
+## 2026-12-10 - Order and inventory exports and customer workspace
+
+- Added administrator CSV exports for orders and inventory. Separated the customer register from its profile, order, and address views.
+
+## 2026-12-10 - Dashboard export menu motion
+
+- Added a short export menu transition, keyboard dismissal, and reduced-motion support.
+
+## 2026-12-10 - Dashboard disclosure controls
+
+- Added sales data disclosure motion and a mobile disclosure for the recent orders table. Kept the View all shortcut available when closed.
+
+## 2026-12-10 - Contact email link
+
+- Opened the public contact address in Gmail web compose with the recipient prefilled.
+
+## 2026-12-10 - Company Gmail and sold-out products
+
+- Routed replies through the HIFIVE Gmail sign-in chooser. Aligned payment summary amounts with their labels and separated draft products from sold-out products.
+
+## 2026-12-10 - Pending payment controls
+
+- Added slide-to-resume for pending test checkout and removed the manual refresh control. Continued automatic payment status checks while the page is visible.
+
+## 2026-12-10 - Table and sort control alignment
+
+- Left-aligned amount columns in customer and admin tables and kept the current sort selection inside the animated menu.
+
+## 2026-12-10 - Homepage management and company enquiry replies
+
+- Tucked enquiries under Customers, limited reply sending to the configured HIFIVE Gmail account, and refined homepage banner rows, editor groups, and image previews.
+
 ## 2026-12-10 - Customer care Gmail
 
 - Opened enquiry replies in Gmail with the HIFIVE customer care account requested and the recipient and reference prefilled.

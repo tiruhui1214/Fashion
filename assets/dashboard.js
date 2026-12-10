@@ -2,6 +2,16 @@
 (() => {
  const init=(scope=document)=>{
   const root=scope.querySelector('[data-dashboard]');if(!root||root.dataset.ready)return;root.dataset.ready='true';
+  const exportMenu = root.querySelector('.dash-export');
+  exportMenu?.addEventListener('keydown', event => {
+   if (event.key !== 'Escape' || !exportMenu.open) return;
+   event.preventDefault();
+   exportMenu.open = false;
+   exportMenu.querySelector('summary').focus();
+  });
+  const recent = root.querySelector('[data-dash-recent]');
+  const compact = matchMedia('(max-width: 700px)');
+  if (recent) recent.open = !compact.matches;
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const points=[...root.querySelectorAll('[data-dash-point]')],date=root.querySelector('[data-dash-date]'),value=root.querySelector('[data-dash-value]'),slider=root.querySelector('[data-dash-slider]');
   const choose=index=>{

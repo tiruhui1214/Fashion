@@ -50,14 +50,17 @@ $detail = $view ? one('SELECT * FROM contact_enquiries WHERE id=?',[$view]) : nu
       <h3>Customer</h3>
       <p><?=e($detail['name'])?><br><?=e($detail['email'])?></p>
       <?php
-      $replyMailbox = 'hifivefashionstore@gmail.com';
-      $replyUrl = 'https://mail.google.com/mail/?'.http_build_query([
-          'authuser'=>$replyMailbox, 'view'=>'cm', 'fs'=>'1',
+      $companyMailbox = 'hifivefashionstore@gmail.com';
+      $compose = 'https://mail.google.com/mail/?'.http_build_query([
+          'authuser'=>$companyMailbox, 'view'=>'cm', 'fs'=>'1',
           'to'=>$detail['email'], 'su'=>'HIFIVE enquiry '.$detail['reference'],
       ], '', '&', PHP_QUERY_RFC3986);
+      $gmailLogin = 'https://accounts.google.com/AccountChooser?'.http_build_query([
+          'Email'=>$companyMailbox, 'continue'=>$compose,
+      ], '', '&', PHP_QUERY_RFC3986);
       ?>
-      <a class="text-link" href="<?=e($replyUrl)?>" target="_blank" rel="noopener noreferrer">Reply in Gmail ↗</a>
-      <p class="enquiry-meta">Send from <?=e($replyMailbox)?>.</p>
+      <a class="text-link" href="<?=e($gmailLogin)?>" target="_blank" rel="noopener noreferrer">Sign in to HIFIVE Gmail to reply ↗</a>
+      <p class="enquiry-meta">Choose <?=e($companyMailbox)?> and check the From address before sending.</p>
       <form method="post" class="inline-form"><?php admin_hidden('admin_contact_status','enquiries',(int)$detail['id']);?>
         <label>Status<select name="status"><?php foreach($statuses as $label):?><option <?=$detail['status']===$label?'selected':''?>><?=e($label)?></option><?php endforeach;?></select></label>
         <button class="btn">Save status</button>
