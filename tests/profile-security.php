@@ -18,8 +18,8 @@ if(($argv[1]??'')==='child'){
  $_POST=['name'=>'Updated customer','email'=>$case==='same'?'old@example.test':'new@example.test','phone'=>'60112345678','confirm_email'=>'new@example.test','current_password'=>'FixturePass123!'];
  if($case==='missing-confirm')$_POST['confirm_email']='';if($case==='wrong-password')$_POST['current_password']='wrong';
  register_shutdown_function(function()use($fixture){unlink($fixture.'/auth.local.php');rmdir($fixture);session_destroy();});
- if($case==='reset'){$_POST['password']='Fixture New Passphrase!';$_POST['confirm_password']=$_POST['password'];}
- if($case==='reset')register_shutdown_function(function(){echo json_encode(['ok'=>true,'signed_in'=>$_SESSION['uid']===2,'version'=>$_SESSION['auth_version'],'password_changed'=>password_verify('Fixture New Passphrase!',one('SELECT password_hash FROM users WHERE id=2')['password_hash']),'queued'=>(int)one('SELECT COUNT(*) n FROM auth_email_queue')['n']]);});
+ if($case==='reset'){$_POST['password']='FixtureNewTwill!';$_POST['confirm_password']=$_POST['password'];}
+ if($case==='reset')register_shutdown_function(function(){echo json_encode(['ok'=>true,'signed_in'=>$_SESSION['uid']===2,'version'=>$_SESSION['auth_version'],'password_changed'=>password_verify('FixtureNewTwill!',one('SELECT password_hash FROM users WHERE id=2')['password_hash']),'queued'=>(int)one('SELECT COUNT(*) n FROM auth_email_queue')['n']]);});
  try{require __DIR__.'/../app/feature-actions.php';}catch(FormValidationException $e){echo json_encode(['ok'=>false,'errors'=>$e->errors,'email'=>one('SELECT email FROM users WHERE id=2')['email']]);}
  exit;
 }

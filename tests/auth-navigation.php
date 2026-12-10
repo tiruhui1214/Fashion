@@ -18,7 +18,7 @@ if(($argv[1]??'')==='child'){
  if($case==='wrong')$_POST['password']='wrong';
  if($case==='csrf')$_POST['csrf']='bad';
  if($case==='admin')$_POST['return_to']='index.php?page=admin&section=orders';
- if(str_starts_with($case,'register')){$_GET['page']='register';$_POST+=['name'=>'New customer','confirm_password'=>'FixturePass123!'];$_POST['action']='register';$_POST['email']='new@example.test';}
+ if(str_starts_with($case,'register')){$_GET['page']='register';$_POST+=['name'=>'New customer','confirm_password'=>'FixtureNewTwill!'];$_POST['password']='FixtureNewTwill!';$_POST['action']='register';$_POST['email']='new@example.test';}
  require dirname(__DIR__).'/app/actions.php';exit;
 }
 $checks=0;
