@@ -370,19 +370,41 @@
  .page-admin .department-image-editor > form { grid-template-columns:minmax(0,1fr); }
 }
 
-.page-admin .inventory-export-toolbar { display:flex; align-items:end; flex-wrap:wrap; width:100%; }
-.page-admin .inventory-product-export { margin-inline-start:auto; }
+.page-admin .inventory-product-toolbar { display:flex; align-items:end; flex-wrap:wrap; width:100%; }
 .page-admin .admin-editor-launch:has(.admin-export-action) { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:10px; }
 
-.page-admin .inventory-export-toolbar > label {
-  flex: 1 1 420px;
-  max-width: 480px;
+.page-admin .admin-content .inventory-product-toolbar > label {
+  flex: 1 1 520px;
+  max-width: 640px;
   min-width: 0;
 }
-.page-admin .inventory-export-toolbar > label > select {
+.page-admin .inventory-product-toolbar > label > select {
   width: 100%;
   max-width: 100%;
 }
 @media (max-width: 700px) {
-  .page-admin .inventory-export-toolbar > label { flex-basis: 100%; max-width: none; }
+  .page-admin .admin-content .inventory-product-toolbar > label { flex-basis: 100%; max-width: none; }
+}
+
+.page-admin .admin-review-register { display:grid; gap:14px; }
+.page-admin .admin-review-register .admin-review-card { border:1px solid var(--line); border-radius:var(--radius-sm); padding:16px; min-width:0; }
+.review-admin-header,.review-admin-footer,.review-admin-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.review-admin-header h3 { margin:0; overflow-wrap:anywhere; }
+.review-admin-rating { white-space:nowrap; }
+.review-admin-rating span { color:var(--purchase); }
+.admin-review-visibility { margin-inline-start:auto; }
+.admin-review-visibility.is-visible { background:#e0eee5; color:#28543b; }
+.review-admin-body { display:flex; gap:14px; margin-block:14px; }
+.review-admin-body > div { min-width:0; flex:1; overflow-wrap:anywhere; }
+.review-admin-body .admin-review-comment { margin:0; white-space:pre-wrap; }
+.review-admin-body img { object-fit:cover; border-radius:var(--radius-sm); }
+.review-admin-reply { background:var(--surface); border-radius:var(--radius-sm); margin-top:10px; padding:10px 12px; }
+.review-admin-reply p { margin:4px 0 0; }
+.review-admin-footer { border-top:1px solid var(--line); padding-top:10px; }
+.review-admin-actions { margin-inline-start:auto; }
+.review-admin-actions form { margin:0; }
+.review-admin-reply-editor { margin-top:10px; }
+@media(max-width:600px) {
+  .admin-review-visibility,.review-admin-actions { margin-inline-start:0; }
+  .review-admin-body img { width:64px; height:64px; }
 }

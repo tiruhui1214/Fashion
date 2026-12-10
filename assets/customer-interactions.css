@@ -154,7 +154,7 @@ body .product-editorial .product-summary-line { row-gap: 8px; }
   object-fit: cover;
 }
 :is(.page-catalog,.page-newin,.page-search) .product-grid .product-photo {
-  border-radius: 0;
+  border-radius: var(--product-frame-radius);
 }
 
 .wishlist-particle {

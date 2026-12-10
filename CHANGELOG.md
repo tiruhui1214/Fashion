@@ -2,6 +2,22 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-11 - Bound AI recommendation requests
+
+- Limited the catalogue context and conversation excerpts sent to the model to prevent oversized requests. Kept full local catalogue matching and fallback.
+
+## 2026-12-11 - Review moderation layout
+
+- Added rating and removed-review filters, displayed submission dates, and reorganised comments, photos, replies, and moderation actions.
+
+## 2026-12-11 - Inventory toolbar
+
+- Removed the inventory export shortcut, widened the product selector, and used the primary button style for gallery saves.
+
+## 2026-12-11 - Catalogue card corner correction
+
+- Removed the square corner override for catalogue, New In, and search product cards.
+
 ## 2026-12-11 - Inventory and product export fixes
 
 - Fixed inventory CSV shortfall arithmetic, moved inventory export to the right, and added single-product and all-product exports to Products. Aligned admin sidebar icons with their labels.

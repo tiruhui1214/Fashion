@@ -106,7 +106,7 @@ if($action==='admin_variant_delete'){
 }
 if($action==='admin_review_moderate'){
     $hidden=integer_input('hidden',0,1);if(!one('SELECT id FROM reviews WHERE id=?',[$id]))throw new RuntimeException('Review not found.');
-    query('UPDATE reviews SET is_hidden=?,moderated_by_admin_id=?,moderated_at=? WHERE id=?',[$hidden,(int)$u['id'],date('Y-m-d H:i:s'),$id]);flash('Review moderation saved.');go('admin',admin_list_return('reviews'));
+    query('UPDATE reviews SET is_hidden=?,moderated_by_admin_id=?,moderated_at=? WHERE id=? AND customer_deleted=0',[$hidden,(int)$u['id'],date('Y-m-d H:i:s'),$id]);flash('Review moderation saved.');go('admin',admin_list_return('reviews'));
 }
 if (in_array($action, ['admin_review_reply_save', 'admin_review_reply_delete'], true)) {
     require_once __DIR__.'/review-replies.php';

@@ -26,12 +26,11 @@ $galleryEditing=$galleryId?one('SELECT * FROM product_images WHERE id=? AND prod
 <?php $workspaceProduct=$productId?one('SELECT id,name FROM products WHERE id=?',[$productId]):null;
 if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
 
-<form method="get" class="inline-form inventory-export-toolbar" data-auto-filter>
+<form method="get" class="inline-form inventory-product-toolbar" data-auto-filter>
     <input type="hidden" name="page" value="admin">
     <input type="hidden" name="section" value="inventory">
     <?php aselect('product_id', 'Show product', $products, $productId); ?>
     <button class="btn btn-outline">Show variants</button>
-    <a class="btn admin-export-action inventory-product-export" download href="<?=e(url('admin',['section'=>'inventory','product_id'=>$productId,'export'=>'csv']))?>"><?=icon('download')?>Export product CSV</a>
 </form>
 
 <?php if ($restocking):
@@ -140,7 +139,7 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
             afield('image', $galleryEditing?'Replace photo (optional)':'Additional image', '', 'file',!$galleryEditing);
             ?>
             <?php if($galleryEditing):?><img class="gallery-current-photo" src="<?=e(safe_image($galleryEditing['image']))?>" alt="Current product detail photo"><small>Leave the file field empty to keep this photo.</small><?php endif;?>
-            <button class="btn btn-outline"><?=$galleryEditing?'Save photo':'Add gallery photo'?></button>
+            <button class="btn"><?=$galleryEditing?'Save photo':'Add gallery photo'?></button>
             <?php if($galleryEditing):?><a class="text-link" href="<?=e($inventoryUrl)?>">Cancel editing / add another photo</a><?php endif;?>
         </form>
     </div></details></section>
