@@ -103,6 +103,10 @@ if (in_array($page, ['account', 'wishlist', 'cart', 'checkout', 'orders', 'order
 if ($page === 'admin')
     $currentUser = admin_required();
 require __DIR__ . '/app/actions.php';
+if ($page === 'product') {
+    $p=one('SELECT p.*,c.name category,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND p.active=1',[(int)($_GET['id']??0)]);
+    if (!$p) http_response_code(404);
+}
 $old = $_SESSION['old'] ?? [];
 unset($_SESSION['old']);
 $fieldErrors = $_SESSION['field_errors'] ?? null;
@@ -177,6 +181,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <script src="assets/ui-safety.js?v=<?= filemtime(__DIR__ . '/assets/ui-safety.js') ?>" defer></script>
     <link rel="stylesheet" href="assets/skeleton.css?v=<?=filemtime(__DIR__.'/assets/skeleton.css')?>">
     <script src="assets/skeleton.js?v=<?=filemtime(__DIR__.'/assets/skeleton.js')?>" defer></script>
+    <?php if (!in_array($page, ['admin','adminlogin'], true)): ?><link rel="stylesheet" href="assets/customer-interactions.css?v=<?=filemtime(__DIR__.'/assets/customer-interactions.css')?>"><?php endif; ?>
     <script src="assets/navigation-state.js?v=<?= filemtime(__DIR__ . '/assets/navigation-state.js') ?>" defer></script>
 </head>
 
@@ -209,9 +214,17 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
                     </svg></button>
                 <nav class="main-nav" id="main-navigation" aria-label="Main navigation"><a href="<?= e(url('catalog')) ?>"
                         <?= ($page === 'catalog' && empty($_GET['department']) && empty($_GET['category'])) ? 'aria-current="page"' : '' ?>>Shop
-                        all</a><?php foreach (['Women', 'Men', 'Kids'] as $department): ?><a
+                        all</a><?php foreach (['Women', 'Men'] as $department): ?><a
                             href="<?= e(url('catalog', ['department' => $department])) ?>"
-                            <?= ($page === 'catalog' && ($_GET['department'] ?? '') === $department) ? 'aria-current="page"' : '' ?>><?= e($department) ?></a><?php endforeach; ?><a
+                            <?= ($page === 'catalog' && ($_GET['department'] ?? '') === $department) ? 'aria-current="page"' : '' ?>><?= e($department) ?></a><?php endforeach; ?>
+                        <details class="kids-nav" data-kids-nav>
+                            <summary>Kids <span aria-hidden="true">⌄</span></summary>
+                            <div class="kids-nav-links">
+                                <?php foreach (['All Kids'=>'','Boys'=>'Boys','Girls'=>'Girls'] as $label=>$audience): ?>
+                                    <a href="<?=e(url('catalog',['department'=>'Kids','kids_audience'=>$audience]))?>"><?=e($label)?></a>
+                                <?php endforeach; ?>
+                            </div>
+                        </details><a
                         href="<?= e(url('newin')) ?>" <?= ($page === 'newin') ? 'aria-current="page"' : '' ?>>New In</a><a
                         href="<?= e(url('about')) ?>">Our Story</a></nav>
                 <div class="header-tools"><a href="<?= e(url('search')) ?>" data-search-open aria-label="Search products"
@@ -304,7 +317,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
             <dialog class="shop-drawer cart-drawer" data-cart-drawer data-endpoint="<?= e(url('cart_drawer')) ?>"
                 aria-labelledby="cart-drawer-title">
                 <header class="shop-drawer-header">
-                    <h2 id="cart-drawer-title">Your shopping bag.</h2><button type="button" data-drawer-close
+                    <h2 id="cart-drawer-title">Your shopping bag. <span class="drawer-bag-count" data-drawer-bag-count><?= (int)$cartCount ?></span></h2><button type="button" data-drawer-close
                         aria-label="Close shopping bag">&times;</button>
                 </header>
                 <p class="drawer-status" role="status" data-cart-status></p>

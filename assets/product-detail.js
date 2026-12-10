@@ -10,6 +10,17 @@
   controls.innerHTML = '<button type="button" data-photo-prev aria-label="Previous photograph">←</button><button type="button" data-photo-next aria-label="Next photograph">→</button>';
   stage.append(controls); stage.tabIndex = 0; stage.dataset.nativeCursor = '';
   stage.setAttribute('aria-label', 'Product photographs. Use left and right arrow keys to browse.');
+  const photoCount = document.createElement('span');
+  photoCount.className = 'product-photo-count';
+  photoCount.setAttribute('aria-live', 'polite');
+  stage.append(photoCount);
+  const updatePhotoCount = () => {
+    const visible = thumbs.filter(thumb => !thumb.hidden);
+    const current = visible.findIndex(thumb => thumb.classList.contains('is-active'));
+    photoCount.hidden = visible.length < 2;
+    photoCount.textContent = visible.length ? `${Math.max(0, current) + 1} / ${visible.length}` : '';
+  };
+  updatePhotoCount();
   const lens = document.createElement('span'); lens.className = 'product-zoom-lens'; lens.hidden = true; lens.setAttribute('aria-hidden', 'true'); stage.append(lens);
   const fine = matchMedia('(hover:hover) and (pointer:fine)');
   const hideLens = () => { lens.hidden = true; };
@@ -19,6 +30,7 @@
     if (typeof softImageSwap === 'function') softImageSwap(main, button.dataset.image); else main.src = button.dataset.image;
     main.alt = button.dataset.alt;
     thumbs.forEach(thumb => { thumb.classList.toggle('is-active', thumb === button); thumb.setAttribute('aria-pressed', String(thumb === button)); });
+    updatePhotoCount();
   };
   const step = delta => {
     const visible = thumbs.filter(thumb => !thumb.hidden); if (visible.length < 2) return;

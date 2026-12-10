@@ -145,3 +145,25 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 - Limited New In to 12 published selections, with up to 8 in the carousel. Administrators can curate the list after applying the SQL migration.
 - Opened assistant recommendations on their available colour and size, and allowed customers to resume saved conversations.
 - Added delayed loading placeholders for catalogue navigation and admin table reads, with static placeholders under reduced motion.
+
+## 2026-12-09 - Product responses and payment schema checks
+
+- Return HTTP 404 for unavailable products while preserving the storefront message.
+- Normalise SQL line endings before comparing payment table definitions.
+
+## 2026-12-09 - Customer interaction states
+
+- Added shared customer control feedback, focus styling, selected states, and reduced-motion rules.
+- Aligned chat panel motion and prevented search Escape from also dismissing the chat panel.
+
+## 2026-12-10 - Kids navigation and compact product controls
+
+- Added a Boys and Girls navigation disclosure, compacted product purchase controls, and switched the Style assistant launcher to an icon with a hover label.
+
+## 2026-12-10 - Shopping bag drawer refinements
+
+- Added a live bag count, compact item rows, horizontal recommendations, and a safer mobile checkout footer.
+
+## 2026-12-10 - Consistent storefront corner radii
+
+- Reused the shared 12px radius for customer form controls and shopping bag thumbnails across items and recommendations.

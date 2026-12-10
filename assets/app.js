@@ -1,4 +1,35 @@
 'use strict';
+
+document.addEventListener('pointerover', event => {
+  const menu = event.target.closest('[data-kids-nav]');
+  if (menu && event.pointerType === 'mouse' && matchMedia('(hover:hover) and (pointer:fine)').matches && !menu.contains(event.relatedTarget)) { menu.open = true; menu.dataset.hoverOpened = ""; }
+});
+document.addEventListener('pointerout', event => {
+  const menu = event.target.closest('[data-kids-nav]');
+  if (menu && event.pointerType === 'mouse' && !menu.contains(event.relatedTarget) && !menu.contains(document.activeElement)) menu.open = false;
+});
+document.addEventListener('click', event => {
+  const summary = event.target.closest('[data-kids-nav] > summary');
+  if (summary) {
+    const menu = summary.parentElement;
+    if (menu.open && event.detail > 0 && menu.hasAttribute('data-hover-opened')) {
+      event.preventDefault();
+      delete menu.dataset.hoverOpened;
+    }
+  }
+  document.querySelectorAll('[data-kids-nav][open]').forEach(menu => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+  const menu = event.target.closest('[data-kids-nav][open]');
+  if (menu) {
+    event.preventDefault();
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+});
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const decorativeAnimations = new Set();

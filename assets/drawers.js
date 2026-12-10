@@ -104,7 +104,9 @@
       document.querySelectorAll('.bag-link').forEach(link => { link.querySelector('span').textContent = data.count; link.setAttribute('aria-label', `Shopping bag, ${data.count} items`); });
       const suggestions=content.querySelector('[data-cart-recommendations]');if(suggestions)suggestions.innerHTML=data.recommendations_html||'';
       if(!passive&&data.refine_recommendations&&suggestions)refineRecommendations(data.selection_key);
-      status.textContent = form ? data.message : 'Your bag is up to date.';
+      const bagCount = cart.querySelector('[data-drawer-bag-count]');
+      if (bagCount) bagCount.textContent = data.count;
+      status.textContent = '';
       if (form) { notify(data.message || 'Bag updated.'); if (cart.open) (content.querySelector(`[data-cart-item="${focusKey}"] input`) || cart.querySelector('[data-drawer-close]')).focus({ preventScroll: true }); }
       if (form?.elements.action?.value === 'cart_add') open(cart);
     } catch (error) {

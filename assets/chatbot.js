@@ -165,7 +165,7 @@
     clearTimeout(resumeTimer);resumeAfterDrag=false;cancelPanelMotion();closing = false;panel.hidden = false;panel.inert = false;fitPanel();
     panel.style.transformOrigin = '0 0';
     const version = motionVersion;
-    panelAnimation = animate(panel, [ballFrame(), fullFrame], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    panelAnimation = animate(panel, [ballFrame(), fullFrame], { duration: 280, easing: 'cubic-bezier(.22,.61,.36,1)' });
     panelAnimation?.finished.then(() => { if(version===motionVersion)panel.style.transformOrigin=''; },()=>{});
     launcher.setAttribute('aria-expanded', 'true');launcher.setAttribute('aria-label', 'Minimize style assistant');store(true);
     if(focus){if(!resetDialog.hidden)root.querySelector('[data-chat-reset-cancel]').focus();else if(form.hidden)close.focus();else input.focus({preventScroll:true});}
@@ -176,7 +176,7 @@
     if(!resetDialog.hidden)closeReset(false,true);
     cancelPanelMotion();closing=true;panel.inert=true;
     panel.style.transformOrigin='0 0';const version=motionVersion;
-    panelAnimation=animate(panel,[fullFrame,ballFrame()],{duration:180,easing:'cubic-bezier(.4,0,.8,.3)',fill:'forwards'});
+    panelAnimation=animate(panel,[fullFrame,ballFrame()],{duration:280,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'});
     const finish=()=>{if(version!==motionVersion)return;panel.hidden=true;closing=false;panel.inert=false;panelAnimation?.cancel();panelAnimation=null;panel.style.transformOrigin='';};
     if(panelAnimation)panelAnimation.finished.then(finish,()=>{});else finish();
     launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-label','Open style assistant');
@@ -236,7 +236,7 @@
     if(!panel.hidden&&!closing)shrinkPanel();else store(false);
   },true);
 
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden && resetDialog.hidden) { event.preventDefault(); closePanel(); } });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open], .main-nav.open') && !panel.hidden && resetDialog.hidden) { event.preventDefault(); closePanel(); } });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || view !== 'current' || Date.now() < cooldownUntil || !form.reportValidity()) return;

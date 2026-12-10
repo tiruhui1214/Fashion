@@ -1,0 +1,101 @@
+/* Shared customer control states. Loaded only on customer pages. */
+:root {
+  --control-feedback: 180ms;
+  --layer-feedback: 280ms;
+  --feedback-ease: cubic-bezier(.22,.61,.36,1);
+  --feedback-focus: var(--purchase, #712034);
+}
+:is(.btn,.bag-update,.product-save,.heart,.chat-send,.chat-icon-button,.swatch,.queue-color,.product-thumb,.product-size-buttons button,.queue-size-buttons button,.text-button) {
+  transition: color var(--control-feedback) var(--feedback-ease),
+    background-color var(--control-feedback) var(--feedback-ease),
+    border-color var(--control-feedback) var(--feedback-ease),
+    box-shadow var(--control-feedback) var(--feedback-ease),
+    scale var(--control-feedback) var(--feedback-ease);
+}
+:is(.btn,.bag-update,.product-save,.heart):not(:disabled):not([aria-disabled=true]):active {
+  transform: none;
+  scale: .98;
+}
+:is(.btn,.bag-update,.product-save,.heart,.chat-send)[aria-disabled=true] {
+  opacity: .55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+:is(.btn,.bag-update,.product-save,.heart,.chat-send):disabled { scale: 1; }
+:is(.site-header,#main,.site-footer,dialog,.chat-panel) :is(a,button,input,select,textarea,summary):focus-visible {
+  outline: 2px solid var(--feedback-focus);
+  outline-offset: 3px;
+}
+.page-home .site-header.overlay:not(.scrolled) :focus-visible { outline-color: white; }
+:is(#main,dialog,.chat-panel) :is(input,select,textarea) {
+  transition: border-color var(--control-feedback) var(--feedback-ease), box-shadow var(--control-feedback) var(--feedback-ease);
+}
+:is(#main,dialog) input:is([type=checkbox],[type=radio]) { accent-color: var(--feedback-focus); }
+:is(.product-size-buttons,.queue-size-buttons) button[aria-pressed=true],
+:is(.account-sidebar,.information-sidebar,.pagination) a[aria-current] {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+body :is(.account-sidebar nav a,.information-sidebar a):is(:hover,:active) { translate: none; }
+body .site-footer a[href]:not(.wordmark):not(:has(img,svg)):is(:hover,:focus-visible) {
+  color: var(--muted);
+  background-size: 100% 1px;
+}
+:is(.cart-page,.shop-drawer,[data-search-results])[aria-busy=true] { cursor: progress; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn,.product-add,.queue-add,.queue-details-link):not(:disabled):hover { translate: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.site-header,#main,.site-footer,dialog,.chat-panel) :is(a,button,input,select,textarea,summary),
+  .product-photo img {
+    transition: none !important;
+  }
+  .product-photo:hover img { transform: none; }
+}
+
+/* Kids navigation and compact product actions. */
+.kids-nav { position: relative; }
+.kids-nav > summary { cursor: pointer; list-style: none; }
+.kids-nav > summary::-webkit-details-marker { display: none; }
+.kids-nav-links {
+  position: absolute; inset: 100% auto auto 0; z-index: 5;
+  min-width: 130px; display: grid; padding: 8px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); box-shadow: 0 8px 24px #20232514;
+}
+.kids-nav-links a { display: flex; align-items: center; min-height: 44px; padding-inline: 12px; color: var(--ink); }
+.navigation-drawer .kids-nav-links, .main-nav.open .kids-nav-links { position: static; box-shadow: none; }
+@media (min-width: 801px) {
+  body .product-editorial.product-detail { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+}
+body .product-editorial .product-stage { height: clamp(340px, 62vh, 690px); min-height: 0; }
+body .product-editorial .purchase-form { padding-top: 24px; }
+body .product-editorial .product-option { margin-bottom: 24px; }
+body .product-editorial .product-option legend { margin-bottom: 12px; }
+.product-actions { display: flex; align-items: stretch; gap: 12px; margin-block: 12px 16px; }
+.product-actions .product-add { flex: 1; min-width: 0; }
+.product-actions .product-wishlist-form { margin: 0; flex: 0 0 56px; }
+body .product-info .product-actions .product-save { height: 100%; min-height: 56px; padding: 0; border-radius: 50%; }
+body .fashion-chat .chat-launcher {
+  position: relative; display: grid; place-items: center; width: 46px; height: 46px;
+  min-height: 46px; padding: 0; border-radius: 50%; background: var(--paper); color: var(--purchase);
+  border: 1px solid var(--line); box-shadow: 0 3px 14px #20232518;
+}
+body .fashion-chat .chat-launcher > span {
+  display: block; position: absolute; right: calc(100% + 8px); top: 50%;
+  transform: translateY(-50%); padding: 4px 9px; border-radius: 999px;
+  background: var(--paper); color: var(--ink); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity var(--control-feedback) var(--feedback-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  body .fashion-chat .chat-launcher:hover > span { opacity: 1; }
+}
+.product-photo-count { position:absolute; right:16px; bottom:16px; padding:4px 10px; border-radius:999px; background:var(--paper); color:var(--ink); font-size:12px; pointer-events:none; }
+
+/* Use the same radius for customer form controls and shopping bag images. */
+body :is(.checkout-page,.auth-editorial,.cart-page,.cart-drawer,.product-editorial) :is(input,select,textarea):not([type="checkbox"],[type="radio"],[type="hidden"],[type="range"],[type="submit"],[type="button"]) {
+  border-radius: var(--radius-sm);
+}
+.cart-drawer :is(.bag-item-photo img,.drawer-recommendations .product-card img) {
+  border-radius: var(--radius-sm);
+}
