@@ -2,6 +2,18 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-10 - Customer care Gmail
+
+- Opened enquiry replies in Gmail with the HIFIVE customer care account requested and the recipient and reference prefilled.
+
+## 2026-12-10 - Homepage overview and enquiry details
+
+- Compacted the homepage management overview, moved banner editing behind Add/Edit, and grouped enquiry messages and processing controls. Added colour-coded enquiry statuses and aligned filter actions.
+
+## 2026-12-10 - Catalogue controls and support navigation
+
+- Tightened filter count spacing, standardized product photo corners at 12 px, and scoped help navigation to its current topic group. Grouped Contact enquiries under Customers.
+
 ## 2026-12-10 - Sold-out cards and model diagnostics
 
 - Added sold-out labels to product cards and server-side model failure codes without logging credentials or response content.

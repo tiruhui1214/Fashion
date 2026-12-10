@@ -3,6 +3,10 @@ if($page==='about'||($_GET['topic']??'')==='about'){require __DIR__.'/story.php'
 $informationPages=['delivery'=>'Delivery & returns','size'=>'Size guide','contact'=>'Contact & FAQ','order-help'=>'Order help','care'=>'Garment care','privacy'=>'Privacy Policy','terms'=>'Terms of Use','cookies'=>'Cookies & storage'];
 $informationKey=$page==='about'?'about':(string)($_GET['topic']??'contact');
 if(!isset($informationPages[$informationKey])){http_response_code(404);?><section class="container empty-state"><h1>Page not found.</h1><a href="<?=e(url('help',['topic'=>'contact']))?>">Browse help topics</a></section><?php return;}
+$policyKeys=['privacy','terms','cookies'];
+$informationGroup=in_array($informationKey,$policyKeys,true)
+    ? ['Privacy & terms'=>$policyKeys]
+    : ['Information'=>['delivery','size','contact','order-help','care']];
 $informationLink=static fn($key)=>$key==='about'?url('about'):url('help',['topic'=>$key]);
 $contactEmail=trim(setting('contact_email',''));$contactPhone=trim(setting('contact_phone','011-28821496'));
 $emailUsable=filter_var($contactEmail,FILTER_VALIDATE_EMAIL)&&!preg_match('/(?:@example\.(?:com|org|net)|\.(?:example|test|invalid|demo))$/i',$contactEmail);
@@ -10,9 +14,9 @@ if ($contactPhone==='Demo contact — replace before use') $contactPhone='011-28
 $phoneHref=preg_replace('/[^+0-9]/','',$contactPhone);$phoneUsable=(bool)preg_match('/^\+?[0-9]{7,15}$/D',$phoneHref);
 ?>
 <section class="container information-page"><header class="information-heading"><h1><?=e($informationPages[$informationKey])?><span>.</span></h1></header>
-<form class="information-mobile-nav" method="get" data-auto-filter><input type="hidden" name="page" value="help"><label>Browse information<select name="topic"><?php foreach (['Information'=>['delivery','size','contact','order-help','care'],'Privacy & terms'=>['privacy','terms','cookies']] as $group=>$keys):?><optgroup label="<?=e($group)?>"><?php foreach($keys as $key):?><option value="<?=e($key)?>" <?=$key===$informationKey?'selected':''?>><?=e($informationPages[$key])?></option><?php endforeach;?></optgroup><?php endforeach;?></select></label><button class="btn btn-outline">Go</button></form>
+<form class="information-mobile-nav" method="get" data-auto-filter><input type="hidden" name="page" value="help"><label>Browse information<select name="topic"><?php foreach ($informationGroup as $group=>$keys):?><optgroup label="<?=e($group)?>"><?php foreach($keys as $key):?><option value="<?=e($key)?>" <?=$key===$informationKey?'selected':''?>><?=e($informationPages[$key])?></option><?php endforeach;?></optgroup><?php endforeach;?></select></label><button class="btn btn-outline">Go</button></form>
 <div class="information-layout"><aside class="information-sidebar">
-<?php foreach (['Information'=>['delivery','size','contact','order-help','care'],'Privacy & terms'=>['privacy','terms','cookies']] as $group=>$keys): ?>
+<?php foreach ($informationGroup as $group=>$keys): ?>
 <nav aria-label="<?=e($group)?>"><p><?=e($group)?></p><?php foreach ($keys as $key): ?>
 <a href="<?=e($informationLink($key))?>" <?=$key===$informationKey?'aria-current="page"':''?>><?=e($informationPages[$key])?></a>
 <?php endforeach;?></nav>

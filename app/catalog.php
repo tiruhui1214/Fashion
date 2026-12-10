@@ -96,7 +96,7 @@ $priceCeiling=max(1,(int)ceil((float)(one('SELECT MAX(p.price) ceiling FROM prod
     <input type="hidden" name="max_price" value="<?=e($maxPrice??'')?>" <?=$maxPrice===null?'disabled':''?>>
    </details>
   </div>
-  <div class="filter-actions"><a class="text-link" data-filter-clear href="<?=e(url('catalog',['department'=>$department,'search'=>$search,'sort'=>$sort]))?>">Clear filters</a><button class="btn">View items (<span data-filter-count aria-live="polite"><?=$count?></span>)</button></div>
+  <div class="filter-actions"><a class="text-link" data-filter-clear href="<?=e(url('catalog',['department'=>$department,'search'=>$search,'sort'=>$sort]))?>">Clear filters</a><button class="btn"><span>View items (<span data-filter-count aria-live="polite"><?=$count?></span>)</span></button></div>
  </form>
 </section>
 <div class="filter-chips" aria-label="Active filters">

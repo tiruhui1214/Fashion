@@ -1,7 +1,7 @@
 <section class="admin-card homepage-content-sections"><h2>Editorial homepage sections</h2>
 <?php $homepageSectionOld=$old;foreach(['intro'=>'Introduction','story'=>'Brand story'] as $scope=>$label):$old=(($homepageSectionOld['action']??'')==='admin_home_content_save'&&($homepageSectionOld['home_scope']??'')===$scope)?$homepageSectionOld:[];$content=homepage_section($scope);
 if(($old['home_scope']??'')===$scope){foreach(['eyebrow','title','text','image_alt','button_text','link'] as $field)if(isset($old[$field])&&is_string($old[$field]))$content[$field]=$old[$field];$content['active']=isset($old['active'])?'1':'0';}?>
-<details class="homepage-section-editor" <?=($_GET['home_scope']??$old['home_scope']??'')===$scope?'open':''?>><summary><?=e($label)?></summary><form method="post" enctype="multipart/form-data" class="form-grid"><?php admin_hidden('admin_home_content_save','content');?><input type="hidden" name="home_scope" value="<?=e($scope)?>">
+<details class="homepage-section-editor" <?=($_GET['home_scope']??$old['home_scope']??'')===$scope?'open':''?>><summary><?=e($label)?> <span class="badge"><?=$content['active']==='1'?'Published':'Hidden'?></span></summary><form method="post" enctype="multipart/form-data" class="form-grid"><?php admin_hidden('admin_home_content_save','content');?><input type="hidden" name="home_scope" value="<?=e($scope)?>">
 <?php afield('eyebrow','Small label',$content['eyebrow']);afield('title','Heading',$content['title']);afield('text','Paragraph',$content['text'],'textarea');
 if($scope!=='intro'){
  afield('image','Desktop photo · JPG / PNG / WebP, max 5 MB','','file',false);

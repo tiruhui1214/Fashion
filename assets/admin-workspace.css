@@ -283,3 +283,28 @@
 
 .page-admin .admin-content table :is(.admin-money, .admin-product-table th:nth-child(2)) { text-align: end; }
 .admin-sidebar-group-label { color: #c9cfce; font-size: 11px; padding: 12px 15px 2px; }
+
+.enquiry-detail-heading,.homepage-section-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.enquiry-detail-heading h2,.homepage-section-heading h2 { margin:0; }
+.enquiry-detail-grid { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr); gap:16px; margin-top:20px; }
+.enquiry-detail-grid > section { background:var(--surface); padding:16px; border-radius:var(--radius-sm); overflow-wrap:anywhere; }
+.enquiry-detail-grid h3 { margin:0 0 8px; }
+.enquiry-copy { white-space:pre-wrap; }
+.enquiry-meta { color:var(--muted); }
+.enquiry-processing .inline-form { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin-top:14px; }
+.enquiry-processing .inline-form > label { flex:1 1 145px; }
+.enquiry-status.is-new { background:#e4ecf4; color:#2c5174; }
+.enquiry-status.is-progress { background:#f4ebd5; color:#684b13; }
+.enquiry-status.is-resolved { background:#e0eee5; color:#28543b; }
+.homepage-banner-list .banner-admin { grid-template-columns:76px minmax(0,1fr); align-items:center; padding-block:10px; }
+.homepage-banner-list .banner-admin > img { width:76px; height:48px; object-fit:cover; border-radius:6px; }
+.homepage-banner-list .banner-admin h3 { margin:4px 0; }
+.homepage-department-cards .homepage-image-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:start; }
+.homepage-department-cards .homepage-section-editor { min-width:0; margin:0; }
+.homepage-department-cards summary { display:flex; align-items:center; gap:8px; }
+.homepage-department-cards summary > span { margin-inline-start:auto; text-decoration:underline; }
+.department-card-thumbnail { width:56px; height:44px; object-fit:cover; border-radius:6px; }
+.homepage-department-cards details[open] { grid-column:1/-1; }
+@media(max-width:760px) {
+ .enquiry-detail-grid,.homepage-department-cards .homepage-image-slots { grid-template-columns:minmax(0,1fr); }
+}

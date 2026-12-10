@@ -360,7 +360,7 @@ body .information-sidebar nav a:focus-visible { outline: none; text-decoration: 
 
 /* Product imagery shares a soft frame across cards, galleries and previews. */
 :root {
-  --product-frame-radius: 28px;
+  --product-frame-radius: var(--radius-sm, 12px);
   --product-frame-surface: var(--surface);
 }
 body :is(.product-photo, .product-editorial .product-stage, .queue-figure img,
@@ -403,3 +403,15 @@ body .queue-figure img { object-fit: cover; }
 @media (prefers-reduced-motion:reduce) { .catalog-sort-menu > div { transition:none; } }
 
 .product-photo .product-sold-out { inset: 12px auto auto 12px; color: var(--ink); font-weight: 650; }
+
+body .information-page .information-sidebar nav a:is(:hover, :active, :focus-visible, [aria-current="page"]) {
+  background: transparent;
+  outline: none;
+}
+body .information-page .information-sidebar nav a[aria-current="page"] {
+  box-shadow: inset 1px 0 var(--purchase);
+}
+body .information-page .information-sidebar nav a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
