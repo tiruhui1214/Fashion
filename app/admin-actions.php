@@ -2,6 +2,14 @@
 require_once __DIR__.'/admin-pagination.php';
 $section=(string)($_POST['section']??'dashboard');$id=(int)($_POST['id']??0);
 require __DIR__.'/admin-feature-actions.php';
+if ($action==='admin_contact_status') {
+    require_once __DIR__.'/contact-service.php';
+    $status=scalar_value($_POST,'status');
+    if (!in_array($status,contact_statuses(),true)) throw new RuntimeException('Invalid enquiry status.');
+    query('UPDATE contact_enquiries SET status=? WHERE id=?', [$status,$id]);
+    flash('Enquiry status saved.');
+    go('admin',['section'=>'enquiries','view'=>$id]);
+}
 if ($action==='admin_site_image_save') {
     $slot = scalar_value($_POST, 'image_slot');
     $departments = ['women', 'men', 'kids'];
@@ -76,8 +84,12 @@ elseif($action==='admin_order_delete'){
  query('DELETE FROM orders WHERE id=?',[$id]);db()->commit();$section='orders';
 }elseif($action==='admin_settings_save'){
  $email=text_input('contact_email',190);if(!filter_var($email,FILTER_VALIDATE_EMAIL))throw new FormValidationException('Enter a valid contact email.',['contact_email'=>'Enter a valid email address.']);
- $values=[text_input('brand_name',50),text_input('tagline',100),$email,text_input('contact_phone',40),upload('logo',setting('logo'))];
- foreach(array_combine(['brand_name','tagline','contact_email','contact_phone','logo'],$values) as $key=>$value)query('INSERT INTO settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)',[$key,$value]);$section='settings';
+ require_once __DIR__.'/contact-service.php';
+ $whatsapp=trim(scalar_value($_POST,'contact_whatsapp',setting('contact_whatsapp','')));
+ $whatsappNumber=contact_whatsapp_number($whatsapp);
+ if ($whatsapp!=='' && $whatsappNumber==='') throw new FormValidationException('Enter a WhatsApp number with its international country code.',['contact_whatsapp'=>'Use an international number, such as +60 followed by the subscriber number.']);
+ $values=[text_input('brand_name',50),text_input('tagline',100),$email,text_input('contact_phone',40),$whatsappNumber,upload('logo',setting('logo'))];
+ foreach(array_combine(['brand_name','tagline','contact_email','contact_phone','contact_whatsapp','logo'],$values) as $key=>$value)query('INSERT INTO settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)',[$key,$value]);$section='settings';
 }elseif($action==='admin_customer_delete'){
  if(one('SELECT id FROM orders WHERE user_id=?',[$id]))throw new RuntimeException('Customers with orders cannot be deleted.');query("DELETE FROM users WHERE id=? AND role='customer'",[$id]);$section='customers';
 }else throw new RuntimeException('Unknown administrator action.');

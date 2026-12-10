@@ -27,6 +27,10 @@ $pipeline=one("SELECT COALESCE(SUM(CASE WHEN status='Confirmed' THEN 1 ELSE 0 EN
 $confirmed=(int)($pipeline['confirmed']??0);$processing=(int)($pipeline['processing']??0);$shipped=(int)($pipeline['shipped']??0);$pending=$confirmed+$processing;$active=$pending+$shipped;
 $lowCount=(int)(one('SELECT COUNT(*) n FROM variants v JOIN products p ON p.id=v.product_id WHERE v.active=1 AND p.active=1 AND v.stock<=v.minimum_stock_level')['n']??0);
 $customers=one("SELECT COUNT(*) total,COALESCE(SUM(CASE WHEN created_at>=? AND created_at<? THEN 1 ELSE 0 END),0) added FROM users WHERE role='customer'",$bounds)??['total'=>0,'added'=>0];
+if (($dashboardExport ?? '') === 'pdf') {
+    require __DIR__.'/admin-dashboard-report.php';
+    return;
+}
 if (!empty($dashboardExport)) {
     header('Content-Type: text/csv; charset=UTF-8');
     header('Cache-Control: private, no-store');
@@ -54,7 +58,12 @@ $recent=all('SELECT o.id,o.reference,o.total,o.status,o.created_at,u.name custom
 $low=all('SELECT v.id,v.product_id,v.color,v.size,v.stock,v.minimum_stock_level,v.image,p.name FROM variants v JOIN products p ON p.id=v.product_id WHERE v.active=1 AND p.active=1 AND v.stock<=v.minimum_stock_level ORDER BY v.stock,v.id LIMIT 5');
 ?>
 <section class="dashboard-overview" data-dashboard>
- <div class="dash-toolbar"><div><h2>Store performance</h2><p><?=e($period['dates'])?> · Malaysia time</p></div><div class="dash-toolbar-controls"><nav class="dash-period-tabs" aria-label="Sales period"><?php foreach(['7'=>'Last 7 days','30'=>'Last 30 days','year'=>'Year to date'] as $value=>$label): ?><a href="<?=e(url('admin',['section'=>'dashboard','range'=>$value]))?>" <?=$period['range']===(string)$value?'aria-current="page"':''?>><?=e($label)?></a><?php endforeach; ?></nav><div class="dash-toolbar-actions"><a class="btn" download href="<?=e(url("admin",["section"=>"dashboard","range"=>$period["range"],"export"=>"summary"]))?>" aria-label="Export summary"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>Export</a></div></div></div>
+ <div class="dash-toolbar"><div><h2>Store performance</h2><p><?=e($period['dates'])?> · Malaysia time</p></div><div class="dash-toolbar-controls"><nav class="dash-period-tabs" aria-label="Sales period"><?php foreach(['7'=>'Last 7 days','30'=>'Last 30 days','year'=>'Year to date'] as $value=>$label): ?><a href="<?=e(url('admin',['section'=>'dashboard','range'=>$value]))?>" <?=$period['range']===(string)$value?'aria-current="page"':''?>><?=e($label)?></a><?php endforeach; ?></nav><div class="dash-toolbar-actions"><details class="dash-export">
+<summary class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>Export</summary>
+<div class="dash-export-options">
+<a target="_blank" rel="noopener" href="<?=e(url('admin',['section'=>'dashboard','range'=>$period['range'],'export'=>'pdf']))?>">Summary PDF</a>
+<a download href="<?=e(url('admin',['section'=>'dashboard','range'=>$period['range'],'export'=>'csv']))?>">CSV</a>
+</div></details></div></div></div>
  <div class="dash-metrics">
  <a class="dash-metric" href="<?=e(url('admin',['section'=>'orders']))?>"><div><span>Paid test sales</span><span aria-hidden="true">↗</span></div><strong data-dash-count="<?=e($sales['amount'])?>" data-dash-currency><?=money($sales['amount'])?></strong><?php $renderTrend((float)$sales['amount'], (float)($previousSales['amount'] ?? 0)); ?><small><?=(int)$sales['paid_orders']?> paid orders · <?=e(strtolower($period['label']))?></small></a>
  <a class="dash-metric" href="<?=e(url('admin',['section'=>'orders']))?>"><div><span>Orders to prepare</span><span aria-hidden="true">↗</span></div><strong data-dash-count="<?=$pending?>"><?=$pending?></strong><small><?=$confirmed?> confirmed · <?=$processing?> processing</small></a>

@@ -2,6 +2,22 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-10 - Account and storefront controls
+
+- Aligned account panels, collapsed security forms, supplied store phone and WhatsApp defaults, and applied the shared 12 px button shape. Left-aligned the catalogue filter drawer.
+
+## 2026-12-10 - Contact enquiries
+
+- Added direct phone and optional WhatsApp links, an order-aware contact form, and a searchable admin inbox. Existing deployments require database/contact-enquiries.sql.
+
+## 2026-12-10 - A4 test receipts
+
+- Added printable test receipts to confirmed payments and order details. Receipts use saved order amounts and are available only to the owner of an eligible paid order.
+
+## 2026-12-10 - Dashboard summary export
+
+- Added an Export menu with CSV and a printable A4 summary using the selected dashboard period, a sales trend, current operations, and a test-sales label.
+
 ## 2026-12-10 - Storefront controls and dashboard export
 
 - Nested the sign-in image under website content, set the checkout promotion input to white, centered the product save and assistant icons, and restored square purchase buttons. Simplified Dashboard Export and removed the duplicate Open orders link.

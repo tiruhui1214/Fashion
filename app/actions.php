@@ -27,6 +27,10 @@ try {
     } else
         check_csrf();
     $action = (string) ($_POST['action'] ?? '');
+    if($action==='contact_submit'){
+        require_once __DIR__.'/contact-service.php';
+        contact_submit();
+    }
     if($action==='google_start'){require_once __DIR__.'/google-auth.php';google_start();}
     if(in_array($action,['email_forgot','email_verify','email_resend','email_reset'],true)||($action==='register'&&email_enabled())){
         if(user())throw new RuntimeException('Sign out before starting email verification or password recovery.');

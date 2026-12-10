@@ -153,3 +153,13 @@
 .dashboard-overview .dash-toolbar-controls { width: 100%; }
 .dashboard-overview .dash-toolbar-actions { width: auto; margin-inline-start: auto; }
 .dashboard-overview .dash-toolbar-actions .btn { display: inline-flex; align-items: center; gap: 8px; }
+
+.dash-export { position: relative; }
+.dash-export summary { display: inline-flex; align-items: center; gap: 8px; list-style: none; }
+.dash-export summary::-webkit-details-marker { display: none; }
+.dash-export-options {
+  position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 5;
+  min-width: 145px; background: var(--white); border: 1px solid var(--line);
+}
+.dash-export-options a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; }
+.dash-export-options a:is(:hover,:focus-visible) { background: var(--surface); }

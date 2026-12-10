@@ -103,9 +103,13 @@ if (in_array($page, ['account', 'wishlist', 'cart', 'checkout', 'orders', 'order
 if ($page === 'admin')
     $currentUser = admin_required();
 require __DIR__ . '/app/actions.php';
-if ($page === 'admin' && ($_GET['section'] ?? '') === 'dashboard' && ($_GET['export'] ?? '') === 'summary') {
-    $dashboardExport = true;
+if ($page === 'admin' && ($_GET['section'] ?? '') === 'dashboard' && in_array($_GET['export'] ?? '', ['summary', 'csv', 'pdf'], true)) {
+    $dashboardExport = $_GET['export'];
     require __DIR__ . '/app/admin-dashboard.php';
+    exit;
+}
+if ($page === 'order' && ($_GET['document'] ?? '') === 'receipt') {
+    require __DIR__.'/app/test-receipt.php';
     exit;
 }
 if ($page === 'product') {
@@ -187,6 +191,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <link rel="stylesheet" href="assets/skeleton.css?v=<?=filemtime(__DIR__.'/assets/skeleton.css')?>">
     <script src="assets/skeleton.js?v=<?=filemtime(__DIR__.'/assets/skeleton.js')?>" defer></script>
     <?php if (!in_array($page, ['admin','adminlogin'], true)): ?><link rel="stylesheet" href="assets/customer-interactions.css?v=<?=filemtime(__DIR__.'/assets/customer-interactions.css')?>"><?php endif; ?>
+    <link rel="stylesheet" href="assets/button-shape.css?v=<?=filemtime(__DIR__.'/assets/button-shape.css')?>">
     <script src="assets/navigation-state.js?v=<?= filemtime(__DIR__ . '/assets/navigation-state.js') ?>" defer></script>
 </head>
 
