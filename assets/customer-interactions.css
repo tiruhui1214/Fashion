@@ -437,3 +437,17 @@ body .information-page .information-sidebar nav a:focus-visible {
   color:var(--ink); font-weight:750; white-space:nowrap; pointer-events:none;
 }
 .product-grid .card-meta { justify-content:flex-start; gap:10px; text-align:start; }
+
+/* Clip the full image surface, including nested links and hover zoom. */
+body :is(.product-card .product-photo, .product-editorial .product-stage, .editorial-department > div) {
+  border-radius: var(--product-frame-radius);
+  overflow: hidden;
+}
+body .product-card .product-photo > a:first-child {
+  display: block;
+  border-radius: inherit;
+  overflow: hidden;
+}
+body .product-card .product-photo > a:first-child > img { display: block; border-radius: inherit; }
+body .new-in-queue .queue-figure { overflow: hidden; }
+body .new-in-queue .queue-figure > img { border-radius: inherit; }

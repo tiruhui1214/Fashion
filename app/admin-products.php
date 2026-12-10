@@ -4,13 +4,13 @@ $editing=$editId?one('SELECT * FROM products WHERE id=?',[$editId]):null;
 $showEditor=isset($_GET['add'])||$editId||($old['action']??'')==='admin_product_save';
 $returnParams=['section'=>'products','search'=>scalar_value($_GET,'search'),'list_page'=>max(1,(int)scalar_value($_GET,'list_page','1'))];
 $returnUrl=url('admin',$returnParams);
-if($editId&&!$editing):?><section class="admin-card"><h2>Product not found.</h2><a class="text-link" href="<?=e($returnUrl)?>">Back to products</a></section><?php return;endif;
+if($editId&&!$editing):?><section class="admin-card"><h2>Product not found.</h2><a class="text-link admin-back-link" href="<?=e($returnUrl)?>" aria-label="Back to products">← Back</a></section><?php return;endif;
 if($showEditor):
 $cats=[];foreach(all('SELECT * FROM categories ORDER BY department,name') as $c)$cats[$c['id']]=$c['department'].' / '.$c['name'];
 ?>
 <section class="admin-product-page">
  <?php if($editing)admin_product_navigation($editing,'details',$returnParams);?>
- <header class="admin-product-page-heading"><?php if(!$editing):?><a class="text-link" href="<?=e($returnUrl)?>" aria-label="Back to products">← Back</a><?php endif;?><h2><?=$editing?'Edit product':'Add product'?></h2></header>
+ <header class="admin-product-page-heading"><?php if(!$editing):?><a class="text-link admin-back-link" href="<?=e($returnUrl)?>" aria-label="Back to products">← Back</a><?php endif;?><h2><?=$editing?'Edit product':'Add product'?></h2></header>
  <form method="post" id="admin-product-form">
   <?php admin_hidden('admin_product_save','products',(int)($editing['id']??0));?>
   <div class="admin-product-page-grid">

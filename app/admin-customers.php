@@ -36,7 +36,7 @@ $statusBadge=static fn($active)=>$active?'Active':'Inactive';
   <?php page_number_links($customerPaging,'admin',['section','search','status'],'admin-pagination');?>
 </section>
 <?php else:?>
-<a class="text-link" href="<?=e(url('admin',$listParams))?>">← Back</a>
+<a class="text-link admin-back-link" href="<?=e(url('admin',$listParams))?>">← Back</a>
 <section class="admin-card customer-record">
   <div class="admin-register-heading"><h2><?=e($editing['name']??'Add customer')?></h2><?php if($editing):?><span class="badge enquiry-status <?=$editing['active']?'is-resolved':'is-new'?>"><?=e($statusBadge($editing['active']))?></span><?php endif;?></div>
   <?php if($editing):?><nav class="admin-workspace-tabs" aria-label="Customer record"><?php foreach(['profile'=>'Profile','orders'=>'Orders','addresses'=>'Addresses'] as $key=>$label):?>

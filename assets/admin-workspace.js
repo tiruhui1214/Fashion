@@ -55,17 +55,13 @@
   });
  };
  document.addEventListener('click',event=>{
-   const button=event.target.closest('[data-close-image-editor]');
-   const panel=button?.closest('details');
-   if(!panel)return;
-   button.form?.reset();
-   panel.open=false;
-   panel.querySelector('summary')?.focus();
- });
- document.addEventListener('toggle',event=>{
-   const panel=event.target;
-   if(!(panel instanceof HTMLDetailsElement)||!panel.open||!panel.closest('.homepage-department-cards'))return;
-   panel.parentElement.querySelectorAll('details[open]').forEach(other=>{if(other!==panel)other.open=false;});
+   const link=event.target.closest('.department-image-card a');
+   if(!link)return;
+   const input=link.closest('.homepage-department-cards').querySelector('[data-department-image-form] input[type="file"]');
+   if(input?.files.length&&!window.confirm('Discard the selected image and switch editors?')){
+     event.preventDefault();
+     event.stopImmediatePropagation();
+   }
  },true);
  window.addEventListener('pagehide',event=>{if(!event.persisted)for(const input of previews.keys())release(input);});
  window.addEventListener('pageshow',()=>{init();});

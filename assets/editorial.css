@@ -215,3 +215,7 @@
 .editorial-department-meta { position:absolute; z-index:2; inset:auto 0 0; padding:28px; margin:0; color:#fff; }
 .editorial-department-meta h3,.editorial-department-meta small,.editorial-department-meta > span { color:#fff; }
 @media(max-width:700px) { .editorial-department-meta { padding:14px 10px; }.editorial-department-meta h3 { font-size:clamp(20px,4.4vw,30px); } }
+
+.site-header.editorial-header { align-items:center; }
+.site-header.editorial-header > :is(.wordmark, .menu-toggle, .header-tools) { align-self:center; }
+.site-header.editorial-header .main-nav a { white-space:nowrap; }

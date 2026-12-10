@@ -59,7 +59,7 @@ $low=all('SELECT v.id,v.product_id,v.color,v.size,v.stock,v.minimum_stock_level,
 ?>
 <section class="dashboard-overview" data-dashboard>
  <div class="dash-toolbar"><div><h2>Store performance</h2><p><?=e($period['dates'])?> · Malaysia time</p></div><div class="dash-toolbar-controls"><nav class="dash-period-tabs" aria-label="Sales period"><?php foreach(['7'=>'Last 7 days','30'=>'Last 30 days','year'=>'Year to date'] as $value=>$label): ?><a href="<?=e(url('admin',['section'=>'dashboard','range'=>$value]))?>" <?=$period['range']===(string)$value?'aria-current="page"':''?>><?=e($label)?></a><?php endforeach; ?></nav><div class="dash-toolbar-actions"><details class="dash-export">
-<summary class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>Export</summary>
+<summary class="btn admin-export-action"><?=icon('download')?>Export</summary>
 <div class="dash-export-options">
 <a target="_blank" rel="noopener" href="<?=e(url('admin',['section'=>'dashboard','range'=>$period['range'],'export'=>'pdf']))?>">Summary PDF</a>
 <a download href="<?=e(url('admin',['section'=>'dashboard','range'=>$period['range'],'export'=>'csv']))?>">CSV</a>

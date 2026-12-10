@@ -2,6 +2,22 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-11 - Product image clipping and size guide
+
+- Applied small-radius clipping to product card image links, homepage department images, and New In. Removed the three department shortcuts from the size guide.
+
+## 2026-12-11 - Department image editor layout
+
+- Separated department cards from their single image editor. Preserved current images and warned before switching with an unsaved file.
+
+## 2026-12-11 - Admin back links
+
+- Used a single-line text link for admin back navigation and removed the fixed-width order back button.
+
+## 2026-12-11 - Admin navigation and export controls
+
+- Kept Contact enquiries inside the Customers submenu after responsive navigation enhancement, aligned the brand mark with the header text, and shared the download icon across export controls.
+
 ## 2026-12-10 - Shopping bag during pending payment
 
 - Restricted cart locks to reserved items while an existing payment is pending. Other bag items stay editable, and only one checkout can be pending at a time.

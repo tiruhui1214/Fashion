@@ -343,3 +343,29 @@
 .customer-record-facts { max-width:740px; margin-block:16px; }
 .customer-record-facts div { display:grid; grid-template-columns:minmax(100px,1fr) minmax(0,2fr); gap:12px; padding:12px; border-bottom:1px solid var(--line); }
 .customer-record-facts dd { margin:0; overflow-wrap:anywhere; }
+
+.page-admin .admin-sidebar .admin-brand {
+  display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; gap:10px;
+}
+.page-admin .admin-sidebar .admin-brand .brand-symbol { width:44px; height:44px; }
+.page-admin .admin-sidebar .admin-brand > span:last-child { display:none; }
+.page-admin .admin-export-action { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.admin-export-action svg { inline-size:18px; block-size:18px; flex:none; }
+
+.page-admin .admin-back-link { display:inline-flex; align-items:center; flex:none; min-height:44px; white-space:nowrap; font-size:14px; }
+
+.page-admin .homepage-department-cards .homepage-image-slots { gap:20px; }
+.department-image-card {
+ display:flex; align-items:center; gap:12px; min-width:0;
+ border:1px solid var(--line); border-radius:var(--radius-sm); padding:12px;
+}
+.department-image-card.is-current { border-color:var(--purchase); background:var(--surface); }
+.department-image-card img { width:64px; height:80px; object-fit:cover; border-radius:8px; flex:none; }
+.department-image-card h3,.department-image-editor h3 { margin:0 0 8px; }
+.department-image-editor { margin-top:20px; padding-top:20px; border-top:1px solid var(--line); }
+.page-admin .department-image-editor > form { grid-template-columns:minmax(0,140px) minmax(0,1fr); align-items:start; }
+.department-editor-thumbnail { width:140px; height:175px; object-fit:cover; border-radius:var(--radius-sm); }
+.department-upload .homepage-editor-actions { margin-top:12px; }
+@media(max-width:760px) {
+ .page-admin .department-image-editor > form { grid-template-columns:minmax(0,1fr); }
+}

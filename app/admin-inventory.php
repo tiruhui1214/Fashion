@@ -31,8 +31,8 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
     <input type="hidden" name="section" value="inventory">
     <?php aselect('product_id', 'Show product', $products, $productId); ?>
     <button class="btn btn-outline">Show variants</button>
-    <a class="btn" download href="<?=e(url('admin',['section'=>'inventory','product_id'=>$productId,'export'=>'csv']))?>">Export product CSV</a>
-    <a class="text-link" download href="<?=e(url('admin',['section'=>'inventory','export'=>'csv']))?>">Export all inventory</a>
+    <a class="btn admin-export-action" download href="<?=e(url('admin',['section'=>'inventory','product_id'=>$productId,'export'=>'csv']))?>"><?=icon('download')?>Export product CSV</a>
+    <a class="text-link admin-export-action" download href="<?=e(url('admin',['section'=>'inventory','export'=>'csv']))?>"><?=icon('download')?>Export all inventory</a>
 </form>
 
 <?php if ($restocking):

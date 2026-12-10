@@ -6,7 +6,7 @@ function admin_product_navigation(array $product,string $active,array $returnPar
  $inventory=url('admin',['section'=>'inventory','product_id'=>$id]);
  ?>
  <section class="admin-workspace-context" aria-label="Product workspace">
-  <a class="text-link" href="<?=e(url('admin',$returnParams+['section'=>'products']))?>" aria-label="Back to products">← Back</a>
+  <a class="text-link admin-back-link" href="<?=e(url('admin',$returnParams+['section'=>'products']))?>" aria-label="Back to products">← Back</a>
   <p class="admin-workspace-title"><?=e($product['name'])?></p>
   <nav class="admin-workspace-tabs" aria-label="Product management">
    <a href="<?=e($details)?>" <?=$active==='details'?'aria-current="page"':''?>>Details</a>
