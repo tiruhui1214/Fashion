@@ -2,6 +2,24 @@
 require_once __DIR__.'/admin-pagination.php';
 $section=(string)($_POST['section']??'dashboard');$id=(int)($_POST['id']??0);
 require __DIR__.'/admin-feature-actions.php';
+if ($action==='admin_site_image_save') {
+    $slot = scalar_value($_POST, 'image_slot');
+    $departments = ['women', 'men', 'kids'];
+    if ($slot==='signin') {
+        $key = 'home_signin_image';
+        $section = 'signin-image';
+    } elseif (in_array($slot, $departments, true)) {
+        $key = 'home_department_'.$slot;
+        $section = 'content';
+    } else {
+        throw new RuntimeException('Invalid image slot.');
+    }
+    $image = upload('image', '', true);
+    query('INSERT INTO settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)', [$key, $image]);
+    flash('Image saved.');
+    go('admin', ['section'=>$section]);
+    return;
+}
 if($action==='admin_home_content_save'){require __DIR__.'/admin-home-content-actions.php';return;}
 if(in_array($action,['admin_promotion_save','admin_promotion_delete'],true)){
  require __DIR__.'/admin-promotions-actions.php';
@@ -38,10 +56,11 @@ if(in_array($action,['admin_catalog_banner_save','admin_catalog_banner_reset'],t
  $section='content';
 }elseif($action==='admin_banner_delete'){query('DELETE FROM banners WHERE id=?',[$id]);$section='content';}
 elseif($action==='admin_category_save'){
- $old=$id?one('SELECT * FROM categories WHERE id=?',[$id]):null;$dep=text_input('department',10);if(!in_array($dep,['Women','Men','Kids'],true))throw new RuntimeException('Invalid department.');
- $values=[$dep,text_input('name',80),upload('image',$old['image']??'',true)];
- if($id)query('UPDATE categories SET department=?,name=?,image=? WHERE id=?',array_merge($values,[$id]));else query('INSERT INTO categories(department,name,image) VALUES(?,?,?)',$values);$section='categories';
-}elseif($action==='admin_category_delete'){query('DELETE FROM categories WHERE id=?',[$id]);$section='categories';}
+ $dep=text_input('department',10);if(!in_array($dep,['Women','Men','Kids'],true))throw new RuntimeException('Invalid department.');
+ $values=[$dep,text_input('name',80)];
+ preserve_department_card_images();
+ if($id)query('UPDATE categories SET department=?,name=? WHERE id=?',array_merge($values,[$id]));else query('INSERT INTO categories(department,name,image) VALUES(?,?,?)',array_merge($values,['assets/category-'.strtolower($dep).'.svg']));$section='categories';
+}elseif($action==='admin_category_delete'){preserve_department_card_images();query('DELETE FROM categories WHERE id=?',[$id]);$section='categories';}
 elseif(in_array($action,['admin_gallery_add','admin_gallery_save'],true)){
  require_once __DIR__.'/gallery-service.php';$product=integer_input('product_id',1);
  save_product_photo($product,$action==='admin_gallery_save'?$id:0,scalar_value($_POST,'color'));

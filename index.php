@@ -273,9 +273,9 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <?php if ($page !== 'admin'): ?>
         <?php if($page==='home'): ?>
         <section class="service-strip service-promises" aria-label="Shopping with HIFIVE">
-            <div class="service-promise"><div><h3>Thoughtfully selected</h3><p>Pieces chosen with care.</p></div></div>
+            <div class="service-promise"><div><h3>Thoughtfully selected</h3></div></div>
             <div class="service-promise"><div><h3>Complimentary delivery</h3><p>Across Malaysia on orders of RM 200 or more.</p></div></div>
-            <div class="service-promise"><div><h3>Everyday favourites</h3><p>Made for everyday moments.</p></div></div>
+            <div class="service-promise"><div><h3>Everyday favourites</h3></div></div>
         </section>
         <?php else: ?>
         <section class="service-strip"><span>Thoughtfully selected</span><span>Free Malaysia delivery over RM
@@ -285,7 +285,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
             <div><a class="wordmark footer-brand" href="index.php"><img class="brand-symbol"
                         src="<?= e(brand_asset('brand')) ?>" width="96" height="96" loading="lazy" alt=""><span
                         class="brand-name"><?= e(setting('brand_name', 'HIFIVE')) ?></span></a>
-                <p>Less, but better.<br>Considered everyday wear.</p><small>Student project · Test checkout</small>
+                <p>Considered everyday wear.</p><small>Student project · Test checkout</small>
             </div>
             <div>
                 <h3>About HIFIVE</h3><a href="<?= e(url('about')) ?>">Our story</a><a href="<?= e(url('catalog')) ?>">The

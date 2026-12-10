@@ -12,7 +12,7 @@ $canReset=$available&&is_array($grant)&&(int)$grant['expires_at']>time();
 $cooldown=$pending?max(0,60-(time()-(int)$pending['created_at'])):0;
 ?>
 <section class="auth-layout auth-editorial">
- <div class="auth-art"><img src="assets/auth-editorial.jpg" width="735" height="454" alt="Models in a fashion studio"><div><h2>Make room<br>for what matters.</h2></div></div>
+ <div class="auth-art"><img src="<?=e(safe_image(signin_image()))?>" alt=""><div><h2>Make room<br>for what matters.</h2></div></div>
  <div class="auth-panel"><div class="auth-form-wrap"><h1><?=e($title)?></h1>
  <?php if(!$available):?><p>Email verification is currently unavailable. Please try again later.</p>
  <?php elseif($isForgot):?>

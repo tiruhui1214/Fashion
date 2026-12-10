@@ -28,20 +28,20 @@ $value=static function(string $key,string $default='') use ($editing,$failed,$ol
 $dateValue=static function(string $key) use ($value): string {return substr(str_replace(' ','T',$value($key)),0,16);};
 $enabled=$failed?isset($old['active']):(bool)($editing['active']??true);
 ?>
-<p class="admin-description">Percentage discounts apply to the merchandise subtotal, excluding shipping. One code per order. All times are Malaysia time (UTC+8). Discounts are applied during checkout and saved with the order.</p>
+<p class="admin-description">Applies to items only, excluding shipping. One code per order. Dates use Malaysia time (UTC+8).</p>
 <form method="get" class="inline-form">
  <input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="promotions">
  <label>Promotion code<input name="search" value="<?=e($search)?>" maxlength="40" placeholder="Search codes"></label>
  <label>Status<select name="status"><?php foreach([''=>'All','active'=>'Active','scheduled'=>'Scheduled','expired'=>'Expired','disabled'=>'Disabled'] as $key=>$label):?><option value="<?=e($key)?>" <?=$status===$key?'selected':''?>><?=e($label)?></option><?php endforeach;?></select></label>
  <button class="btn btn-outline">Search</button><a href="<?=e(url('admin',['section'=>'promotions']))?>">Clear</a>
 </form>
-<div class="admin-split"><section class="admin-card"><h2>Promotions</h2><div class="table-wrap"><table>
+<div class="admin-split admin-promotions-layout"><section class="admin-card"><h2>Promotions</h2><div class="table-wrap"><table class="admin-promotion-table">
 <thead><tr><th>Code</th><th>Discount</th><th>Minimum spend</th><th>Validity (MYT)</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-<?php foreach($promotions as $p):?><tr>
+<?php foreach($promotions as $p):?><tr <?=((int)$p['id']===(int)($editing['id']??0))?'class="admin-current-row"':''?>>
 <td><?=e($p['promo_code'])?></td><td><?=e($p['discount_rate'])?>%</td><td><?=money($p['minimum_purchase_amount'])?></td>
 <td><?=e($p['start_date'])?><br><?=e($p['end_date'])?></td><td><span class="badge"><?=e(promotion_status($p))?></span></td>
-<td><a href="<?=e(url('admin',['section'=>'promotions','edit'=>$p['id'],'list_page'=>max(1,(int)scalar_value($_GET,'list_page','1')),'search'=>scalar_value($_GET,'search'),'status'=>scalar_value($_GET,'status')]))?>">View / edit</a>
-<form method="post" data-confirm="Delete this promotion? Existing order totals and saved discount details will be retained."><?php admin_hidden('admin_promotion_delete','promotions',(int)$p['id']);?><button class="text-button danger">Delete</button></form></td>
+<td><div class="admin-row-actions"><a href="<?=e(url('admin',['section'=>'promotions','edit'=>$p['id'],'list_page'=>max(1,(int)scalar_value($_GET,'list_page','1')),'search'=>scalar_value($_GET,'search'),'status'=>scalar_value($_GET,'status')]))?>">View / edit</a>
+<form method="post" data-confirm="Delete this promotion? Existing order totals and saved discount details will be retained."><?php admin_hidden('admin_promotion_delete','promotions',(int)$p['id']);?><button class="text-button danger">Delete</button></form></div></td>
 </tr><?php endforeach;?>
 <?php if(!$promotions):?><tr><td colspan="6">No promotions found.</td></tr><?php endif;?>
 </tbody></table></div><?php admin_page_links($promotionPaging);?></section>
@@ -54,7 +54,7 @@ $enabled=$failed?isset($old['active']):(bool)($editing['active']??true);
 <label>Start date and time · MYT<input type="datetime-local" name="start_date" value="<?=e($dateValue('start_date'))?>" required></label>
 <label>End date and time · MYT<input type="datetime-local" name="end_date" value="<?=e($dateValue('end_date'))?>" required></label>
 <label class="checkbox"><input type="checkbox" name="active" value="1" <?=$enabled?'checked':''?>>Enabled</label>
-<small>The promotion is valid through the exact end time entered above.</small>
+<small>Valid through the end time shown.</small>
 <button class="btn">Save promotion</button>
 <?php if($editing):?><a href="<?=e(url('admin',['section'=>'promotions']))?>">Add another promotion</a><?php endif;?>
 </form></details></div>

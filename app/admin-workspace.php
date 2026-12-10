@@ -16,7 +16,7 @@ function admin_product_navigation(array $product,string $active,array $returnPar
  <?php
 }
 function admin_website_navigation(string $section): void {
- $tabs=['content'=>'Homepage','catalog'=>'Category banners','settings'=>'Brand & contact'];
+ $tabs=['content'=>'Homepage','catalog'=>'Category banners','signin-image'=>'Sign-in image','settings'=>'Brand & contact'];
  if(!isset($tabs[$section]))return;
  ?>
  <nav class="admin-workspace-tabs admin-website-tabs" aria-label="Website content">

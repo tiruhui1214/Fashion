@@ -27,7 +27,7 @@
   const closeSearch=()=>{clearTimeout(timer);controller?.abort();sequence++;return window.hifiveMotion.closeDialog(dialog);};
   dialog.addEventListener('cancel',event=>{event.preventDefault();closeSearch();});
   dialog.querySelector('[data-search-close]').addEventListener('click', closeSearch);
-  dialog.addEventListener('close', () => { reset(); input.value='';status.textContent='Type at least 2 characters to discover available pieces.';all.href=new URL('index.php?page=catalog',location.href).href;all.textContent='Explore the collection ↗';opener?.focus(); });
+  dialog.addEventListener('close', () => { reset(); input.value='';status.textContent='Enter at least 2 characters.';all.href=new URL('index.php?page=catalog',location.href).href;all.textContent='Explore the collection ↗';opener?.focus(); });
   dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeSearch(); } });
   input.addEventListener('keydown', event => {
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeSearch();return;}
@@ -44,7 +44,7 @@
     const catalog = new URL('index.php', window.location.href); catalog.searchParams.set('page', 'catalog');
     if (query) catalog.searchParams.set('search', query);
     all.href = catalog.href; all.textContent = query ? 'View all catalog results ↗' : 'Explore the collection ↗';
-    if ([...query].length < 2) { status.textContent = 'Type at least 2 characters to discover available pieces.'; return; }
+    if ([...query].length < 2) { status.textContent = 'Enter at least 2 characters.'; return; }
     status.textContent = 'Searching the collection…'; list.setAttribute('aria-busy', 'true');
     const request = sequence;
     timer = setTimeout(async () => {

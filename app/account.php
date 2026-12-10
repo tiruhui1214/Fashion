@@ -8,6 +8,6 @@ if (in_array($page, ['login', 'adminlogin', 'register'], true)): require __DIR__
 <?php else:
     http_response_code(404); ?>
     <section class="container empty-state">
-        <p class="eyebrow">404 / A LITTLE DETOUR</p>
+        <p class="eyebrow">404</p>
         <h1>Let's find your way back.</h1><a class="btn" href="index.php">Back to HIFIVE →</a>
     </section><?php endif; ?>

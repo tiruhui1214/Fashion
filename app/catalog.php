@@ -1,29 +1,95 @@
 <?php if($page==='catalog'):
-$department=(string)($_GET['department']??'');
+$department=(is_string($_GET['department']??null)?$_GET['department']:'');
 if(!in_array($department,['Women','Men','Kids'],true))$department='';
-$categoryRow=!empty($_GET['category'])?one('SELECT * FROM categories WHERE id=?',[(int)$_GET['category']]):null;
+require_once __DIR__.'/search-service.php';
+require_once __DIR__.'/admin-pagination.php';
+$filterValues = static function ($value): array {
+    return array_slice(array_values(array_unique(array_filter(
+        array_map(static fn($item) => is_scalar($item) ? trim((string)$item) : '', (array)$value),
+        static fn($item) => $item !== '' && strlen($item) <= 100
+    ))), 0, 50);
+};
+$chosen = [];
+foreach (['category','color','size','kids_audience'] as $key) $chosen[$key] = $filterValues($_GET[$key] ?? []);
+$chosen['category'] = array_values(array_filter($chosen['category'], static fn($id)=>ctype_digit($id)&&(int)$id>0));
+$chosen['size'] = array_values(array_intersect($chosen['size'],size_options()));
+$chosen['kids_audience'] = array_values(array_intersect($chosen['kids_audience'],['Boys','Girls']));
+$categoryRow=count($chosen['category'])===1?one('SELECT * FROM categories WHERE id=?',[(int)$chosen['category'][0]]):null;
+if($categoryRow && $department && $categoryRow['department']!==$department)$categoryRow=null;
 if($categoryRow)$department=$categoryRow['department'];
 $scope=$categoryRow?'category_'.$categoryRow['id']:($department?'department_'.strtolower($department):'all');
 $catalogBanner=catalog_banner($scope);
-require_once __DIR__.'/search-service.php';
-require_once __DIR__.'/admin-pagination.php';
-$kidsAudience = $department==='Kids' && is_string($_GET['kids_audience']??null) && in_array($_GET['kids_audience'],['Boys','Girls'],true) ? $_GET['kids_audience'] : '';
 $kidsAudienceAvailable = $department==='Kids' && one("SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='kids_audience'")!==null;
+if (!$kidsAudienceAvailable) $chosen['kids_audience']=[];
+$addFilter = static function (&$conditions, &$parameters, $column, $values): void {
+    if (!$values) return;
+    $conditions[] = $column.' IN ('.implode(',',array_fill(0,count($values),'?')).')';
+    array_push($parameters,...$values);
+};
 $search=search_term($_GET['search']??'');$where=['p.active=1'];$params=[];
-if(in_array($department,['Women','Men','Kids'],true)){$where[]='c.department=?';$params[]=$department;}
-if($kidsAudienceAvailable && $kidsAudience!==''){$where[]='p.kids_audience=?';$params[]=$kidsAudience;}
+if($department!==''){$where[]='c.department=?';$params[]=$department;}
 if($search!==''){$where[]=search_predicate();$params=array_merge($params,search_parameters($search));}
-if(!empty($_GET['category'])){$where[]='c.id=?';$params[]=(int)$_GET['category'];}
-$variantWhere=['v.product_id=p.id','v.active=1','v.stock>0'];
-if(!empty($_GET['color'])){$variantWhere[]='v.color=?';$params[]=(string)$_GET['color'];}
-if(!empty($_GET['size'])){$variantWhere[]='v.size=?';$params[]=(string)$_GET['size'];}
-if(!empty($_GET['color'])||!empty($_GET['size']))$where[]='EXISTS(SELECT 1 FROM variants v WHERE '.implode(' AND ',$variantWhere).')';
+$addFilter($where,$params,'c.id',$chosen['category']);
+$addFilter($where,$params,'p.kids_audience',$chosen['kids_audience']);
+if($chosen['color'] || $chosen['size']){
+    $variantWhere=['v.product_id=p.id','v.active=1','v.stock>0'];
+    $addFilter($variantWhere,$params,'v.color',$chosen['color']);
+    $addFilter($variantWhere,$params,'v.size',$chosen['size']);
+    $where[]='EXISTS(SELECT 1 FROM variants v WHERE '.implode(' AND ',$variantWhere).')';
+}
 if(isset($_GET['max_price'])&&is_numeric($_GET['max_price'])){$where[]='p.price<=?';$params[]=(float)$_GET['max_price'];}
-$sorts=['new'=>'p.id DESC','price_asc'=>'p.price ASC,p.id','price_desc'=>'p.price DESC,p.id','name'=>'p.name ASC,p.id'];$sort=(string)($_GET['sort']??'new');$catalogPaging=admin_page_window((int)(one('SELECT COUNT(*) n FROM products p JOIN categories c ON c.id=p.category_id WHERE '.implode(' AND ',$where),$params)['n']??0),$_GET['list_page']??1,12);$products=all('SELECT p.*,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE '.implode(' AND ',$where).' ORDER BY '.($sorts[$sort]??$sorts['new']).' LIMIT '.$catalogPaging['size'].' OFFSET '.$catalogPaging['offset'],$params);
+$sorts=['new'=>'p.id DESC','price_asc'=>'p.price ASC,p.id','price_desc'=>'p.price DESC,p.id','name'=>'p.name ASC,p.id'];$sort=(is_string($_GET['sort']??null)?$_GET['sort']:'new');$catalogPaging=admin_page_window((int)(one('SELECT COUNT(*) n FROM products p JOIN categories c ON c.id=p.category_id WHERE '.implode(' AND ',$where),$params)['n']??0),$_GET['list_page']??1,12);$products=all('SELECT p.*,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE '.implode(' AND ',$where).' ORDER BY '.($sorts[$sort]??$sorts['new']).' LIMIT '.$catalogPaging['size'].' OFFSET '.$catalogPaging['offset'],$params);
 ?>
 <section class="catalog-banner container" style="--banner-text:<?=e($catalogBanner['text_color'])?>" aria-label="<?=e($catalogBanner['heading'])?> collection banner">
   <picture><?php if($catalogBanner['mobile_image']):?><source media="(max-width:640px)" srcset="<?=e(safe_image($catalogBanner['mobile_image']))?>"><?php endif;?><img src="<?=e(safe_image($catalogBanner['image']))?>" alt="" fetchpriority="high"></picture>
-  <div class="catalog-banner-shade"></div><div class="catalog-banner-copy"><p class="eyebrow"><?=e($department?:'HIFIVE')?> / THE COLLECTION</p><h1><?=e($search!==''?'Search: '.$search:$catalogBanner['heading'])?></h1><p><?=e($catalogBanner['subtitle'])?></p></div>
+  <div class="catalog-banner-shade"></div><div class="catalog-banner-copy"><h1><?=e($search!==''?'Search: '.$search:$catalogBanner['heading'])?></h1><?php if($search==='' && trim((string)$catalogBanner['subtitle'])!==''):?><p><?=e($catalogBanner['subtitle'])?></p><?php endif;?></div>
 </section>
-<section class="container"><div class="catalog-toolbar"><button type="button" class="btn btn-outline" data-filter-open hidden>Filters</button><span><?=$catalogPaging['total']?> pieces</span><label>Sort<select name="sort" form="catalog-filter-form" data-sort-auto><?php foreach(['new'=>'Newest first','price_asc'=>'Price: low to high','price_desc'=>'Price: high to low','name'=>'Name'] as $key=>$value):?><option value="<?=$key?>" <?=$sort===$key?'selected':''?>><?=$value?></option><?php endforeach;?></select></label></div><section class="filter-panel" data-filter-surface><header class="shop-drawer-header"><h2 id="filter-drawer-title">Filter the collection</h2><button type="button" data-drawer-close aria-label="Close filters" hidden>&times;</button></header><form class="filters" id="catalog-filter-form" method="get"><input type="hidden" name="page" value="catalog"><input type="hidden" name="department" value="<?=e($department)?>"><label class="search-field">Search<input name="search" placeholder="Find your next favourite" value="<?=e($search)?>"></label><label>Category<select name="category"><option value="">All categories</option><?php foreach(all('SELECT * FROM categories ORDER BY department,name') as $c):if($department&&$c['department']!==$department)continue;?><option value="<?=$c['id']?>" <?=(string)($_GET['category']??'')===(string)$c['id']?'selected':''?>><?=e($c['department'].' / '.$c['name'])?></option><?php endforeach;?></select></label><label>Colour<select name="color"><option value="">All colours</option><?php foreach(all('SELECT DISTINCT color FROM variants ORDER BY color') as $v):?><option <?=($_GET['color']??'')===$v['color']?'selected':''?>><?=e($v['color'])?></option><?php endforeach;?></select></label><?php if($kidsAudienceAvailable):?><label>Kids collection<select name="kids_audience"><option value="">All kids</option><?php foreach(["Boys","Girls"] as $audience):?><option <?=$kidsAudience===$audience?"selected":""?>><?=e($audience)?></option><?php endforeach;?></select></label><?php endif;?><label>Size<select name="size"><option value="">All sizes</option><?php foreach(size_options() as $s):?><option <?=($_GET['size']??'')===$s?'selected':''?>><?=e($s)?></option><?php endforeach;?></select></label><label>Max price · RM<input type="number" min="0" step="0.01" name="max_price" value="<?=e($_GET['max_price']??'')?>" placeholder="Any"></label><div class="filter-actions"><a class="text-link" href="<?=e(url('catalog',['department'=>$department]))?>">Clear all</a><button class="btn">Apply filters</button></div></form></section><div class="filter-chips" aria-label="Active filters"><?php $filterLabels=['search'=>'Search','category'=>'Category','color'=>'Colour','size'=>'Size','kids_audience'=>'Kids collection','max_price'=>'Max RM'];foreach($filterLabels as $key=>$label):if(!isset($_GET[$key])||!is_scalar($_GET[$key])||(string)$_GET[$key]==='')continue;$remaining=array_intersect_key($_GET,array_flip(['department','search','category','color','size','max_price','sort','kids_audience']));unset($remaining[$key]);?><a href="<?=e(url('catalog',$remaining))?>" aria-label="Remove <?=e($label)?> filter"><?=e($label.': '.(string)$_GET[$key])?> &times;</a><?php endforeach;?></div><?php if($products):?><div class="product-grid catalog-grid"><?php foreach($products as $p)product_card($p);?></div><?php else:?><div class="empty-state"><h2>No pieces found.</h2><p>Try another search or clear your filters.</p></div><?php endif;page_number_links($catalogPaging,'catalog',['department','search','category','color','size','max_price','sort','kids_audience']);?></section>
+<section class="container">
+<?php
+$categories=[];
+foreach(all('SELECT id,department,name FROM categories ORDER BY department,name') as $row){
+    if(!$department || $row['department']===$department)$categories[$row['id']]=$department?$row['name']:$row['department'].' / '.$row['name'];
+}
+$colours=array_column(all('SELECT DISTINCT v.color FROM variants v JOIN products p ON p.id=v.product_id JOIN categories c ON c.id=p.category_id WHERE v.active=1 AND p.active=1'.($department?' AND c.department=?':'').' ORDER BY v.color',$department?[$department]:[]),'color');
+$groups=['category'=>['Product type',$categories],'size'=>['Size',array_combine(size_options(),size_options())],'color'=>['Colour',array_combine($colours,$colours)]];
+if($kidsAudienceAvailable)$groups['kids_audience']=['Kids collection',['Boys'=>'Boys','Girls'=>'Girls']];
+$activeFilters=array_sum(array_map('count',$chosen))+((isset($_GET['max_price'])&&is_numeric($_GET['max_price']))?1:0);
+$filterQuery=['department'=>$department,'search'=>$search,'sort'=>$sort];
+foreach($chosen as $key=>$values)if($values)$filterQuery[$key]=$values;
+if(isset($_GET['max_price'])&&is_numeric($_GET['max_price']))$filterQuery['max_price']=$_GET['max_price'];
+?>
+<div class="catalog-toolbar catalog-refined-toolbar">
+ <div class="catalog-inline-search"><label class="sr-only" for="catalog-search">Search products</label><input id="catalog-search" type="search" name="search" form="catalog-filter-form" placeholder="Search products" value="<?=e($search)?>"><button class="btn btn-outline" type="submit" form="catalog-filter-form">Search</button></div>
+ <div class="catalog-toolbar-actions">
+  <details class="catalog-sort-menu"><summary>Sort by</summary><div><?php foreach(['new'=>'Newest first','price_asc'=>'Price: low to high','price_desc'=>'Price: high to low','name'=>'Name'] as $key=>$label): ?><a href="<?=e(url('catalog',array_replace($filterQuery,['sort'=>$key,'list_page'=>1])))?>" <?=$sort===$key?'aria-current="true"':''?>><?=e($label)?> <?=$sort===$key?'✓':''?></a><?php endforeach;?></div></details>
+  <button type="button" class="btn btn-outline" data-filter-open hidden>Filter<?=$activeFilters?' ('.$activeFilters.')':''?></button>
+ </div>
+</div>
+<section class="filter-panel catalog-check-filters" data-filter-surface>
+ <header class="shop-drawer-header"><h2 id="filter-drawer-title">Filter</h2><span><?=$catalogPaging['total']?> items</span><button type="button" data-drawer-close aria-label="Close filters" hidden>&times;</button></header>
+ <form class="filters" id="catalog-filter-form" method="get" action="index.php">
+  <input type="hidden" name="page" value="catalog"><input type="hidden" name="department" value="<?=e($department)?>"><input type="hidden" name="sort" value="<?=e($sort)?>">
+  <div class="catalog-filter-fields">
+   <?php foreach($groups as $key=>[$label,$options]): ?>
+    <details <?=$key==='category'||$chosen[$key]?'open':''?>><summary><?=e($label)?></summary>
+      <div role="group" aria-label="<?=e($label)?>"><?php foreach($options as $value=>$option): ?>
+      <label><input type="checkbox" name="<?=e($key)?>[]" value="<?=e($value)?>" <?=in_array((string)$value,$chosen[$key],true)?'checked':''?>><?=e($option)?></label>
+      <?php endforeach;?></div>
+    </details>
+   <?php endforeach;?>
+   <label>Max price · RM<input type="number" min="0" step="0.01" name="max_price" value="<?=e($filterQuery['max_price']??'')?>" placeholder="Any"></label>
+  </div>
+  <div class="filter-actions"><a class="text-link" href="<?=e(url('catalog',['department'=>$department,'search'=>$search,'sort'=>$sort]))?>">Clear all</a><button class="btn">View items</button></div>
+ </form>
+</section>
+<div class="filter-chips" aria-label="Active filters">
+<?php foreach($groups as $key=>[$label,$options]):foreach($chosen[$key] as $value):
+ $remaining=$filterQuery;$remaining[$key]=array_values(array_diff($chosen[$key],[$value])); ?>
+ <a href="<?=e(url('catalog',$remaining))?>" aria-label="<?=e('Remove '.($options[$value]??$value))?>"><?=e($options[$value]??$value)?> &times;</a>
+<?php endforeach;endforeach; ?>
+<?php foreach(['search'=>'Search','max_price'=>'Max RM'] as $key=>$label):if(($filterQuery[$key]??'')==='')continue;$remaining=$filterQuery;unset($remaining[$key]);?>
+ <a href="<?=e(url('catalog',$remaining))?>"><?=e($label.': '.$filterQuery[$key])?> &times;</a>
+<?php endforeach;?>
+</div>
+<?php if($products):?><div class="product-grid catalog-grid"><?php foreach($products as $p)product_card($p);?></div><?php else:?><div class="empty-state"><h2>No pieces found.</h2><p>Try another search or clear your filters.</p></div><?php endif;page_number_links($catalogPaging,'catalog',['department','search','category','color','size','max_price','sort','kids_audience']);?></section>
 <?php else:require __DIR__.'/product-detail.php';endif;?>

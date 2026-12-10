@@ -19,7 +19,7 @@ $galleryEditing=$galleryId?one('SELECT * FROM product_images WHERE id=? AND prod
 ?>
 <?php $workspaceProduct=$productId?one('SELECT id,name FROM products WHERE id=?',[$productId]):null;
 if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
-<p class="admin-description">Manage each colour / size combination here. Main photos belong to variants; additional model and detail photos belong to the product gallery. Homepage and category banners are managed under Website content.</p>
+
 <form method="get" class="inline-form" data-auto-filter>
     <input type="hidden" name="page" value="admin">
     <input type="hidden" name="section" value="inventory">
@@ -116,7 +116,7 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
         <details class="admin-gallery-editor" <?=($galleryEditing||in_array($old['action']??'',['admin_gallery_add','admin_gallery_save'],true))?'open':''?>><summary>Product gallery · model / detail photos</summary><div class="admin-editor-content">
         <div class="gallery-admin">
             <?php foreach (all('SELECT * FROM product_images WHERE product_id=?', [$productId]) as $image): ?>
-                <article>
+                <article <?=($galleryEditing && (int)$image['id']===$galleryId)?'class="admin-gallery-current"':''?>>
                     <img src="<?=e(safe_image($image['image']))?>" alt="<?=e($image['color'])?>">
                     <p><?=e($image['color'])?></p>
                     <div class="gallery-photo-actions"><a class="text-link" href="<?=e(url('admin',['section'=>'inventory','product_id'=>$productId,'gallery_edit'=>$image['id'],'list_page'=>$variantPaging['page']]))?>">Edit photo</a><?php delete_form('admin_gallery_delete', 'inventory', (int)$image['id']); ?></div>

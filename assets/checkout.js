@@ -19,35 +19,35 @@
 })();
 
 (() => {
- const track = document.querySelector('[data-payment-slide]');
- const button = document.querySelector('.checkout-submit[form="checkout-form"]');
- if (!track || !button || !window.PointerEvent) return;
- const thumb = track.querySelector('.checkout-slide-thumb');
- track.hidden = false;
- let pointer = null, start = 0, travel = 0, progress = 0;
- const reset = () => {
-  pointer = null;
-  progress = 0;
-  thumb.style.transform = '';
- };
- thumb.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || pointer !== null || button.disabled) return;
-  pointer = event.pointerId;
-  start = event.clientX;
-  travel = track.clientWidth - thumb.offsetWidth - 8;
-  thumb.setPointerCapture(pointer);
+ const button = document.querySelector('button[data-payment-slide]');
+ if (!button || !window.PointerEvent) return;
+ const thumb = document.createElement('span');
+ thumb.className = 'payment-slide-indicator';
+ thumb.setAttribute('aria-hidden','true');
+ thumb.textContent = '→';
+ button.prepend(thumb);
+ button.classList.add('has-payment-slide');
+ let pointer = null, start = 0, motion = 0, swallowClick = false;
+ button.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || button.disabled) return;
+  pointer = event.pointerId; start = event.clientX; motion = 0; swallowClick = false;
+  button.setPointerCapture(pointer);
  });
- thumb.addEventListener('pointermove', event => {
-  if (event.pointerId !== pointer || travel <= 0) return;
-  progress = Math.max(0, Math.min(travel, event.clientX - start));
-  thumb.style.transform = `translateX(${progress}px)`;
- });
- thumb.addEventListener('pointerup', event => {
+ button.addEventListener('pointermove', event => {
   if (event.pointerId !== pointer) return;
-  const confirmed = travel > 0 && progress >= travel * .9;
-  reset();
-  if (confirmed && !button.disabled) button.click();
+  motion = event.clientX - start;
+  thumb.style.transform = 'translateX(' + Math.min(button.clientWidth - 54, Math.max(0,motion)) + 'px)';
  });
- thumb.addEventListener('pointercancel', reset);
- thumb.addEventListener('lostpointercapture', reset);
+ const finish = (event, cancelled = false) => {
+  if (event.pointerId !== pointer) return;
+  pointer = null; thumb.style.transform = '';
+  swallowClick = Math.abs(motion) > 8;
+  if (!cancelled && motion >= (button.clientWidth - 54) * .9 && !button.disabled) button.click();
+ };
+ button.addEventListener('pointerup', event => finish(event));
+ button.addEventListener('pointercancel', event => finish(event, true));
+ button.addEventListener('lostpointercapture', event => finish(event, true));
+ button.addEventListener('click', event => {
+  if (swallowClick && event.detail > 0) { event.preventDefault(); event.stopImmediatePropagation(); }
+ }, true);
 })();

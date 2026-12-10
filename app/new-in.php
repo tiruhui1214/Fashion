@@ -49,7 +49,7 @@ $queueItems=new_in_presenters($queueProducts,$queueVariants);
  <p class="sr-only" data-queue-status aria-live="polite" aria-atomic="true"></p>
  </div>
 </section>
-<noscript><p class="container notice info">Browse all new arrivals below. Open a product for all colours and sizes.</p></noscript>
+
 <?php endif;?>
-<section class="container section new-in-grid-section" id="new-in-grid"><div class="section-heading"><div><p class="eyebrow">THE COMPLETE EDIT</p><h2>Fresh arrivals.</h2></div><a class="text-link" href="<?=e(url('catalog'))?>">Search & filter the collection ↗</a></div>
+<section class="container section new-in-grid-section" id="new-in-grid"><div class="section-heading"><div><h2>Fresh arrivals.</h2></div><a class="text-link" href="<?=e(url('catalog'))?>">Search & filter the collection ↗</a></div>
 <?php if($newProducts):?><div class="product-grid catalog-grid"><?php foreach($newProducts as $item)product_card($item);?></div><?php else:?><div class="empty-state"><h2>A new chapter is coming.</h2><p>New arrivals will appear here when products are published.</p><a class="btn" href="<?=e(url('catalog'))?>">Browse the collection</a></div><?php endif;?></section>

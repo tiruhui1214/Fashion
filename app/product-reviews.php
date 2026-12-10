@@ -17,7 +17,7 @@ $eligible=$currentUser&&one("SELECT o.id FROM orders o JOIN order_items i ON i.o
 
 ?>
 
-<section class="container section reviews" id="reviews"><p class="eyebrow">YOUR EVERYDAY STORIES</p><h2>Reviews</h2>
+<section class="container section reviews" id="reviews"><h2>Reviews</h2>
 
 <p><strong><?=number_format((float)$summary['average_rating'],1)?> / 5</strong> · <?=(int)$summary['review_count']?> reviews</p>
 

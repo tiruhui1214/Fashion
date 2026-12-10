@@ -50,7 +50,7 @@ function recommendations(array $prefs,string $message='',array $history=[],array
     $catalog=recommendation_catalog();$model=null;$mode='Catalogue rules';$notice='';
     if(!$selected&&$message!==''){
         try{$model=model_recommendation($catalog,$prefs,$message,$history);if($model){$prefs=context_model_preferences(is_array($model['preferences']??null)?$model['preferences']:[],$prefs,$message);$mode='AI-assisted';}}
-        catch(Throwable $e){$notice='The AI service is unavailable. Showing catalogue-rule matches instead.';}
+        catch(Throwable $e){$notice='AI is unavailable. Showing catalogue suggestions.';}
     }
     $selectedIds=array_column($selected,'product_id');$rolesByDepartment=[];
     foreach($selected as $s)$rolesByDepartment[$s['department']][]=complement_role($s['category']);
@@ -67,12 +67,12 @@ function recommendations(array $prefs,string $message='',array $history=[],array
     }
     if($selected&&$message!==''){
         try{$model=model_recommendation(array_values($matches),$prefs,$message,$history);if($model)$mode='AI-assisted';}
-        catch(Throwable $e){$notice='The AI service is unavailable. Showing catalogue-rule matches instead.';}
+        catch(Throwable $e){$notice='AI is unavailable. Showing catalogue suggestions.';}
     }
     uasort($matches,fn($a,$b)=>$b['score']<=>$a['score']);$items=[];
     if($model){
         foreach(valid_model_recommendations($model['recommendations'],array_values($matches)) as $r){$p=$matches[$r['id']];$p['reason']=$r['reason'];$items[]=$p;}
-        if(!$items){$mode='Catalogue rules';$notice='The AI did not provide a matching selection. Showing verified catalogue matches instead.';}
+        if(!$items){$mode='Catalogue rules';$notice='Showing suggestions from our catalogue.';}
     }
     if(!$items)foreach(array_slice($matches,0,4,true) as $p){
         $p['reason']=$selected?'A complementary '.complement_role($p['category']).' for your selected outfit.':'Matches your '.implode(', ',array_filter([$prefs['color']??'',$prefs['style']??'',$prefs['occasion']??'',$prefs['size']??''])).' preferences.';
@@ -107,7 +107,7 @@ function cart_recommendation_result(array $selected): array {
     });
 }
 function render_recommendations(array $result,bool $cartContext=false,bool $compact=false): void { ?>
-<?php if(!$cartContext):?><p class="eyebrow"><?=e($result['mode'])?></p><?php endif;?><?php if($result['notice']&&(!$cartContext||$result['items'])):?><p class="notice info"><?=e($result['notice'])?></p><?php endif;?>
+<?php if($result['notice']&&(!$cartContext||$result['items'])):?><p class="notice info"><?=e($result['notice'])?></p><?php endif;?>
 <?php if(!$result['items']):?><p><?=$cartContext?'No complementary pieces are in stock for these selected items. Try selecting a different item.':'No active, in-stock products match these preferences. Try changing the colour, size, style or budget.'?></p><?php else:?><div class="product-grid recommendation-grid"><?php foreach($result['items'] as $p):?><article class="product-card"><a href="<?=e(url('product',['id'=>$p['id']]))?>"><img src="<?=e(safe_image($p['image']))?>" alt="<?=e($p['name'])?>" loading="lazy"><h3><?=e($p['name'])?></h3></a><p><?=money($p['price'])?><?php if(!$compact):?> · <?=e($p['color'].' / '.$p['size'])?><?php endif;?></p><?php if(!$compact):?><p><?=e($p['reason'])?></p><?php endif;?><a class="text-link" href="<?=e(url('product',['id'=>$p['id']]))?>"><?=$compact?'Choose options →':'Choose variant and view product →'?></a></article><?php endforeach;?></div><?php endif;?>
 <?php }
 

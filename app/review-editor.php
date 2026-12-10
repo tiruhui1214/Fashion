@@ -13,7 +13,7 @@
 <?php endif;?>
 <?php if(review_photo_upload_enabled()):?>
 <label><?=$ownPhoto?'Choose replacement photo':'Choose a photo'?><input type="file" name="review_photo" accept="image/jpeg,image/png,image/webp" aria-describedby="review-photo-limits"></label>
-<small id="review-photo-limits">One JPG, PNG or WebP, up to 5 MB and 16 megapixels. Only upload a photo you’re comfortable sharing publicly.</small>
+<small id="review-photo-limits">One JPG, PNG or WebP, up to 5 MB and 16 megapixels. Review photos are public.</small>
 <img class="review-photo-thumb" alt="Selected review photo preview" width="96" height="96" data-review-photo-preview hidden>
 <?php endif;?>
 </fieldset>

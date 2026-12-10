@@ -7,7 +7,7 @@ function admin_page_window(int $total,mixed $requested,int $size=20):array {
  return ['total'=>max(0,$total),'size'=>$size,'pages'=>$pages,'page'=>$page,'offset'=>($page-1)*$size];
 }
 function page_number_links(array $paging,string $route,array $keys,string $class='page-pagination'):void {
- $params=array_filter(array_intersect_key($_GET,array_flip($keys)),fn($value)=>is_scalar($value));
+ $params=array_filter(array_intersect_key($_GET,array_flip($keys)),static fn($value,$key)=>is_scalar($value) || ($route==='catalog' && in_array($key,['category','color','size','kids_audience'],true) && is_array($value)), ARRAY_FILTER_USE_BOTH);
  $link=static fn(int $page)=>url($route,array_merge($params,['list_page'=>$page]));
  $from=$paging['total']?$paging['offset']+1:0;$to=min($paging['total'],$paging['offset']+$paging['size']);
  echo '<nav class="'.e($class).'" aria-label="List pages"><p>'.e($from.'–'.$to.' of '.$paging['total']).'</p>';

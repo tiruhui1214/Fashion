@@ -4,7 +4,7 @@ $titles=['Confirmed'=>'Your order is confirmed.','Processing'=>'Your order is be
 $stripeOrder=($o['payment_provider']??'')==='stripe';$pending=$o['status']==='PendingPayment';$accepted=in_array($o['status'],['Confirmed','Processing','Shipped','Completed'],true)&&(!$stripeOrder||$o['payment_status']==='Paid');
 $payment=one('SELECT * FROM payments WHERE order_id=?',[$o['id']]);
 ?>
-<header class="commerce-heading order-confirm-heading"><p class="eyebrow">YOUR HIFIVE / ORDER DETAILS</p><?php if($accepted):?><span class="order-check" aria-hidden="true">✓</span><?php endif;?><h1><?=e($titles[$o['status']]??'Your order record.')?></h1><p><?=$accepted?'Thank you for choosing HIFIVE. Your selection is saved below.':($pending?'Complete your test payment to confirm this selection.':'The current status and details are saved below.')?></p><div class="order-meta"><strong><?=e($o['reference'])?></strong><span class="badge"><?=e($o['status'])?></span><time><?=e($o['created_at'])?></time></div></header>
+<header class="commerce-heading order-confirm-heading"><?php if($accepted):?><span class="order-check" aria-hidden="true">✓</span><?php endif;?><h1><?=e($titles[$o['status']]??'Your order record.')?></h1><?php if($pending):?><p>Complete your test payment to confirm your order.</p><?php endif;?><div class="order-meta"><strong><?=e($o['reference'])?></strong><span class="badge"><?=e($o['status'])?></span><time><?=e($o['created_at'])?></time></div></header>
 <?php
 $timeline = [['label'=>'Order placed','time'=>$o['created_at'],'status'=>null]];
 foreach (all('SELECT to_status,changed_at FROM order_status_history WHERE order_id=? ORDER BY id', [$o['id']]) as $event) {

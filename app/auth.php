@@ -1,6 +1,6 @@
 <?php $isAdminLogin=$page==='adminlogin';$isRegister=$page==='register';$authReturn=navigation_target($_GET['return_to']??null,$isAdminLogin?'admin':'customer');$authParams=$authReturn?['return_to'=>$authReturn]:[];$authBrowse=$authReturn;if($authBrowse){parse_str(parse_url($authBrowse,PHP_URL_QUERY)??'',$authBrowseQuery);if(!in_array($authBrowseQuery['page']??'', ['home','catalog','product','newin','search','about','help'],true))$authBrowse=null;} ?>
 <section class="auth-layout auth-editorial">
- <div class="auth-art"><img src="assets/auth-editorial.jpg" width="735" height="454" alt="Models wearing autumn tailoring in a fashion studio" decoding="async"><div><h2>Make room<br>for what matters.</h2></div></div>
+ <div class="auth-art"><img src="<?=e(safe_image(signin_image()))?>" alt="" decoding="async"><div><h2>Make room<br>for what matters.</h2></div></div>
  <div class="auth-panel"><div class="auth-form-wrap">
   <h1><?=$isAdminLogin?'Admin sign in.':($isRegister?'Make yourself at home.':'Welcome back.')?></h1>
   <?php if(!$isAdminLogin):require_once __DIR__.'/google-auth.php';$googleAvailable=google_ready();?>
@@ -13,12 +13,12 @@
    <?php if($isRegister):?><label>Full name<input name="name" value="<?=old('name')?>" maxlength="100" required autocomplete="name"></label><?php endif;?>
    <label>Email address<input name="email" type="email" value="<?=old('email')?>" maxlength="190" required autocomplete="email" inputmode="email"></label>
    <label>Password<input name="password" type="password" required <?=$isRegister?'minlength="15" maxlength="72"':''?> autocomplete="<?=$isRegister?'new-password':'current-password'?>"></label>
-   <?php if($isRegister):?><label>Confirm password<input name="confirm_password" type="password" required minlength="15" maxlength="72" autocomplete="new-password"></label><small>Use at least 15 characters. This creates a customer account.</small><?php endif;?>
+   <?php if($isRegister):?><label>Confirm password<input name="confirm_password" type="password" required minlength="15" maxlength="72" autocomplete="new-password"></label><small>Use at least 15 characters.</small><?php endif;?>
    <button class="btn full"><?=$isRegister?'Create account':($isAdminLogin?'Admin sign in':'Sign in')?> <span aria-hidden="true">↗</span></button>
   </form>
   <?php if(!$isAdminLogin&&!$isRegister):?><p class="auth-forgot"><a class="text-link" href="<?=e(url('forgot_password',$authParams))?>">Forgot password?</a></p><?php endif;?>
   <?php if($isAdminLogin):?><p class="auth-switch"><a href="<?=e(url('login'))?>">Back to customer sign in</a></p>
-  <?php elseif($isRegister):?><p class="auth-switch">Already at home here? <a href="<?=e(url('login',$authParams))?>">Sign in</a></p>
+  <?php elseif($isRegister):?><p class="auth-switch">Already have an account? <a href="<?=e(url('login',$authParams))?>">Sign in</a></p>
   <?php else:?><p class="auth-switch">New to HIFIVE? <a href="<?=e(url('register',$authParams))?>">Create an account</a></p><div class="auth-secondary"><a href="<?=e($authBrowse??url('catalog'))?>"><?=$authBrowse?'Back to your selection':'Continue browsing'?></a><a href="<?=e(url('adminlogin'))?>">Admin sign in</a></div><?php endif;?>
  </div></div>
 </section>

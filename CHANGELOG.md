@@ -2,6 +2,34 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-10 - Admin table density
+
+- Gave the promotions list more desktop width and stacked its editor at narrower sizes. Grouped row actions with wrapping and tightened the mobile cards for Products, Orders, and Promotions.
+
+## 2026-12-10 - Shared primary button shape
+
+- Applied the shared 12 px radius to authentication, account save, catalogue filter apply, and admin primary buttons. Git whitespace check passed. Browser verification and deployment are pending.
+
+## 2026-12-10 - Admin selection and purchase buttons
+
+- Applied current-row highlighting to customer, promotion, category, and order records when their edit or details view is active. Purchase buttons use the shared small-radius token. PHP syntax and whitespace checks passed locally.
+
+## 2026-12-10 — Homepage department cards and sign-in image
+
+- Added independent image uploads for the homepage department cards and the shared sign-in image. Existing images serve as defaults. Removed image controls from category management and retained existing category records and files. PHP syntax and Git whitespace checks passed. Browser upload verification and deployment are pending.
+
+## 2026-12-10 - Storefront and dashboard copy
+
+- Removed redundant storefront labels and shortened review, sign-up, recommendation, promotion, and brand settings guidance. Simplified dashboard text while retaining test-sales labels and metric definitions. PHP syntax and Git whitespace checks passed. Browser verification and deployment are pending.
+
+## 2026-12-10 - First pass on storefront and admin copy
+
+- Removed redundant labels and shortened guidance in New In, Search, Checkout, Order Details, and the admin image sections. Retained payment warnings and full order references. PHP and JavaScript syntax checked locally. Browser verification and deployment are pending.
+
+## 2026-12-10 — Customer order list
+
+- Show the full order reference and placement date below the product summary in My orders. Retain order status, total, and the existing order and payment actions. Updated the customer orders template and stylesheet. PHP syntax checked locally. Browser verification and deployment are pending.
+
 ## 2026-12-09 — Admin dashboard and table refinements
 
 - Grouped dashboard metrics with subtle background colours. Paid test sales and new customer registrations show directional comparisons against the preceding interval of equal length when a percentage can be calculated and the value changed.
@@ -200,3 +228,11 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 
 - Aligned monetary values, highlighted the active product and variant row, and displayed recorded order events in a vertical timeline.
 - Added a reduced-motion-aware wishlist particle burst and an optional swipe shortcut for Stripe test checkout.
+
+## Customer account layout refinement
+
+- Grouped account content on subtle surfaces, separated rows with spacing, and replaced boxed sidebar focus with an underline.
+
+## Product photography and catalogue controls
+
+- Set product galleries to 3:4, squared primary commerce buttons, combined swipe and click checkout, and added grouped multi-select catalogue filters.
