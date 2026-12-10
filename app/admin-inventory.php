@@ -3,7 +3,7 @@ require_once __DIR__ . '/inventory-restock.php';
 if (!empty($adminCsv)) {
     $selectedId = filter_var($_GET['product_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
     admin_csv('inventory', ['Product','SKU','Colour','Size','Stock','Minimum stock','Shortfall to minimum','Active'],
-        query('SELECT p.name,v.sku,v.color,v.size,v.stock,v.minimum_stock_level,GREATEST(v.minimum_stock_level-v.stock,0),v.active FROM variants v JOIN products p ON p.id=v.product_id'.($selectedId?' WHERE v.product_id=?':'').' ORDER BY p.name,v.id',$selectedId?[$selectedId]:[]));
+        query('SELECT p.name,v.sku,v.color,v.size,v.stock,v.minimum_stock_level,GREATEST(CAST(v.minimum_stock_level AS SIGNED)-CAST(v.stock AS SIGNED),0),v.active FROM variants v JOIN products p ON p.id=v.product_id'.($selectedId?' WHERE v.product_id=?':'').' ORDER BY p.name,v.id',$selectedId?[$selectedId]:[]));
     return;
 }
 
@@ -26,13 +26,12 @@ $galleryEditing=$galleryId?one('SELECT * FROM product_images WHERE id=? AND prod
 <?php $workspaceProduct=$productId?one('SELECT id,name FROM products WHERE id=?',[$productId]):null;
 if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
 
-<form method="get" class="inline-form" data-auto-filter>
+<form method="get" class="inline-form inventory-export-toolbar" data-auto-filter>
     <input type="hidden" name="page" value="admin">
     <input type="hidden" name="section" value="inventory">
     <?php aselect('product_id', 'Show product', $products, $productId); ?>
     <button class="btn btn-outline">Show variants</button>
-    <a class="btn admin-export-action" download href="<?=e(url('admin',['section'=>'inventory','product_id'=>$productId,'export'=>'csv']))?>"><?=icon('download')?>Export product CSV</a>
-    <a class="text-link admin-export-action" download href="<?=e(url('admin',['section'=>'inventory','export'=>'csv']))?>"><?=icon('download')?>Export all inventory</a>
+    <a class="btn admin-export-action inventory-product-export" download href="<?=e(url('admin',['section'=>'inventory','product_id'=>$productId,'export'=>'csv']))?>"><?=icon('download')?>Export product CSV</a>
 </form>
 
 <?php if ($restocking):

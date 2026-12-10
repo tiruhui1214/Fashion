@@ -1,4 +1,11 @@
 <?php
+if (!empty($adminCsv)) {
+    $selectedId=filter_var($_GET['product_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    admin_csv('products', ['Product ID','Product','Department','Category','Price (MYR)','Published'],
+        query('SELECT p.id,p.name,c.department,c.name,p.price,p.active FROM products p JOIN categories c ON c.id=p.category_id'.($selectedId?' WHERE p.id=?':'').' ORDER BY p.name,p.id',$selectedId?[$selectedId]:[]));
+    return;
+}
+
 $editId=max(0,(int)scalar_value($_GET,'edit','0'));
 $editing=$editId?one('SELECT * FROM products WHERE id=?',[$editId]):null;
 $showEditor=isset($_GET['add'])||$editId||($old['action']??'')==='admin_product_save';
@@ -36,7 +43,7 @@ $cats=[];foreach(all('SELECT * FROM categories ORDER BY department,name') as $c)
 $productSearch='%'.scalar_value($_GET,'search').'%';$productPaging=admin_page_window((int)(one('SELECT COUNT(*) n FROM products WHERE name LIKE ?',[$productSearch])['n']??0),$_GET['list_page']??1);
 feature_search_form('products','Product name');
 ?>
-<div class="admin-editor-launch"><a class="btn" href="<?=e(url('admin',array_merge($returnParams,['add'=>1])))?>">Add product</a></div>
+<div class="admin-editor-launch"><a class="btn" href="<?=e(url('admin',array_merge($returnParams,['add'=>1])))?>">Add product</a><a class="btn btn-outline admin-export-action" download href="<?=e(url('admin',['section'=>'products','export'=>'csv']))?>"><?=icon('download')?>Export all products</a></div>
 <section class="admin-card"><h2>Collection</h2><div class="table-wrap"><table class="admin-product-table"><thead><tr><th>Product</th><th>Price</th><th>Visibility</th><th>Actions</th></tr></thead><tbody>
-<?php foreach(all('SELECT p.*,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.name LIKE ? ORDER BY p.id DESC LIMIT '.$productPaging['size'].' OFFSET '.$productPaging['offset'],[$productSearch]) as $p):$currentProduct=(int)$p['id']===$editId;?><tr <?=$currentProduct?'class="admin-current-row"':''?>><td><?=e($p['name'])?><?php if($currentProduct):?><small class="admin-current-label">Editing</small><?php endif;?><small><?=e($p['department'])?></small></td><td class="admin-money"><?=money($p['price'])?></td><td><span class="badge"><?=$p['active']?'Published':'Hidden'?></span><?php if($p['featured']):?> <span class="badge">Featured</span><?php endif;?></td><td><div class="admin-row-actions"><a href="<?=e(url('admin',array_merge($returnParams,['edit'=>$p['id']])))?>">Edit</a><a href="<?=e(url('admin',['section'=>'inventory','product_id'=>$p['id']]))?>">Colours, images & stock</a><?php delete_form('admin_product_delete','products',(int)$p['id']);?></div></td></tr><?php endforeach;?>
+<?php foreach(all('SELECT p.*,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.name LIKE ? ORDER BY p.id DESC LIMIT '.$productPaging['size'].' OFFSET '.$productPaging['offset'],[$productSearch]) as $p):$currentProduct=(int)$p['id']===$editId;?><tr <?=$currentProduct?'class="admin-current-row"':''?>><td><?=e($p['name'])?><?php if($currentProduct):?><small class="admin-current-label">Editing</small><?php endif;?><small><?=e($p['department'])?></small></td><td class="admin-money"><?=money($p['price'])?></td><td><span class="badge"><?=$p['active']?'Published':'Hidden'?></span><?php if($p['featured']):?> <span class="badge">Featured</span><?php endif;?></td><td><div class="admin-row-actions"><a href="<?=e(url('admin',array_merge($returnParams,['edit'=>$p['id']])))?>">Edit</a><a href="<?=e(url('admin',['section'=>'inventory','product_id'=>$p['id']]))?>">Colours, images & stock</a><a class="text-link admin-export-action" download href="<?=e(url('admin',['section'=>'products','product_id'=>$p['id'],'export'=>'csv']))?>" aria-label="Export <?=e($p['name'])?> CSV"><?=icon('download')?>Export CSV</a><?php delete_form('admin_product_delete','products',(int)$p['id']);?></div></td></tr><?php endforeach;?>
 </tbody></table></div><?php admin_page_links($productPaging);?></section>

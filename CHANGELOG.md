@@ -2,6 +2,10 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-11 - Inventory and product export fixes
+
+- Fixed inventory CSV shortfall arithmetic, moved inventory export to the right, and added single-product and all-product exports to Products. Aligned admin sidebar icons with their labels.
+
 ## 2026-12-11 - Product image clipping and size guide
 
 - Applied small-radius clipping to product card image links, homepage department images, and New In. Removed the three department shortcuts from the size guide.

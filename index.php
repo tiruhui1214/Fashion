@@ -122,7 +122,7 @@ if ($page === 'order' && ($_GET['document'] ?? '') === 'receipt') {
     require __DIR__.'/app/test-receipt.php';
     exit;
 }
-if ($page==='admin' && ($_GET['export']??'')==='csv' && in_array($_GET['section']??'', ['orders','inventory'], true)) {
+if ($page==='admin' && ($_GET['export']??'')==='csv' && in_array($_GET['section']??'', ['orders','inventory','products'], true)) {
     $adminCsv = true;
     require __DIR__.'/app/admin-csv.php';
     require __DIR__.'/app/admin-'.$_GET['section'].'.php';
