@@ -146,7 +146,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
     <?=token()?>
     <input type="hidden" name="action" value="profile_password_change">
     <label>Current password<input name="current_password" type="password" autocomplete="current-password" required></label>
-    <label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <label>New password<input data-account-email="<?=e($currentUser['email'])?>" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
     <label>Confirm new password<input name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
     <button class="btn" type="submit">Change password</button>
 </form></div></details>

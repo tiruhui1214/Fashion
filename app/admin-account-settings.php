@@ -11,9 +11,9 @@
         <form class="form-grid" method="post">
             <?php admin_hidden('admin_password_change','account-settings'); ?>
             <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
-            <label>New password<input type="password" name="password" autocomplete="new-password" required></label>
-            <label>Confirm new password<input type="password" name="confirm_password" autocomplete="new-password" required></label>
-            <small class="password-static-rule">Use at least 8 characters with uppercase, lowercase and a symbol. Numbers are optional. No spaces.</small>
+            <label>New password<input type="password" data-account-email="<?=e($currentUser['email'])?>" name="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+            <label>Confirm new password<input type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+            <small class="password-static-rule">8–72 characters · A–Z, a–z and a symbol · No spaces</small>
             <button type="submit" class="btn">Change password</button>
         </form>
     </section>

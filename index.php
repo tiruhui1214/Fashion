@@ -156,7 +156,7 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
     <link rel="preload" href="assets/fonts/CormorantGaramond.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
     <link rel="stylesheet" href="assets/password-fields.css?v=<?=filemtime(__DIR__.'/assets/password-fields.css')?>">
-    <script src="assets/password-fields.js?v=<?=filemtime(__DIR__.'/assets/password-fields.js')?>" defer></script>
+    <script data-rules="<?=e(json_encode(PASSWORD_RULES))?>" src="assets/password-fields.js?v=<?=filemtime(__DIR__.'/assets/password-fields.js')?>" defer></script>
     <?php if ($page !== 'admin'): ?>
         <link rel="stylesheet" href="assets/editorial.css?v=<?= filemtime(__DIR__ . '/assets/editorial.css') ?>">
         <script src="assets/editorial.js?v=<?= filemtime(__DIR__ . '/assets/editorial.js') ?>" defer></script><?php endif; ?>

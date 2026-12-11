@@ -40,8 +40,8 @@ function email_rate(string $name,int $window,int $maximum,string $secret,int $no
     if((int)$row['requests']>=$maximum)throw new RuntimeException('Too many requests. Please wait before trying again.');
     query('UPDATE auth_email_limits SET requests=requests+1 WHERE rate_key=?',[$key]);
 }
-function email_password(string $password,string $confirm): string {
-    return new_password_hash($password,$confirm);
+function email_password(string $password,string $confirm,string $email=''): string {
+    return new_password_hash($password,$confirm,$email);
 }
 function email_address(mixed $raw): string {
     $email=is_string($raw)?strtolower(trim($raw)):'';
@@ -72,7 +72,7 @@ function email_issue(string $purpose,string $email,array $payload,bool $deliver)
 function email_request_registration(array $data): string {
     email_settings();$email=email_address($data['email']??null);$name=is_string($data['name']??null)?trim($data['name']):'';
     if($name===''||mb_strlen($name)>100)throw new FormValidationException('Enter your full name.',['name'=>'Use 1–100 characters.']);
-    $hash=email_password((string)($data['password']??''),(string)($data['confirm_password']??''));
+    $hash=email_password((string)($data['password']??''),(string)($data['confirm_password']??''),$email);
     if(one('SELECT id FROM users WHERE email=?',[$email]))throw new FormValidationException('This email is already registered. Please sign in.',['email'=>'This email is already registered.']);
     return email_issue('register',$email,['name'=>$name,'password_hash'=>$hash,'return_to'=>navigation_target($data['return_to']??null)],true);
 }
@@ -141,7 +141,7 @@ function email_reset_password(array $data): string {
     $c=email_settings();$grant=$_SESSION['reset_grant']??null;
     if(!is_array($grant)||(int)$grant['expires_at']<=time())throw new RuntimeException('Your reset session expired. Request another code.');
     if(isset($grant['profile_id'])&&!email_flow_allowed($grant['profile_id']))throw new RuntimeException('Start a new verification request.');
-    $hash=email_password((string)($data['password']??''),(string)($data['confirm_password']??''));$now=time();
+    $hash=email_password((string)($data['password']??''),(string)($data['confirm_password']??''),$grant['email']);$now=time();
     db()->beginTransaction();
     try{
         $account=one("SELECT * FROM users WHERE id=? AND active=1 AND role='customer' FOR UPDATE",[$grant['user_id']]);

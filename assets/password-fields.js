@@ -27,50 +27,47 @@
       (node.matches('input[type="password"]') || node.querySelector('input[type="password"]'))))) enhance(document);
   }).observe(document.body, {childList:true, subtree:true});
 
-  const lettersOnly = value => value.replace(/[^A-Za-z]/g, '').toLowerCase();
-  const common = ['password','passwordpassword','qwerty','qwertyuiop','qwertyuiopasdfgh','letmein','letmeinletmeinletmein','welcome','admin','administrator','iloveyou','changeme','abc','abcdefgh','asdfgh','hifive'];
-  const passwordChecks = [
-    ['At least 8 characters', value => value.length >= 8],
-    ['English letters, numbers and symbols only', value => /^[!-~]+$/.test(value)],
-    ['Uppercase and lowercase letters', value => /[A-Z]/.test(value) && /[a-z]/.test(value)],
-    ['At least one symbol', value => /[^A-Za-z0-9\s]/.test(value)],
-    ['Avoid common or repeated passwords', value => !/^(.+)\1+$/.test(value.toLowerCase()) &&
-      !/^(.+)\1+$/.test(lettersOnly(value)) && !common.includes(lettersOnly(value))],
-    ['Passwords match', (value, confirmation) => value === confirmation],
-  ];
+  const rules = JSON.parse(document.currentScript.dataset.rules)
+    .map(([part, pattern, message]) => [part, new RegExp(pattern), message]);
   document.addEventListener('input', event => {
     const field = event.target;
-    if (!field.matches('input[autocomplete="new-password"]')) return;
+    if (!field.matches('input[autocomplete="new-password"], input[name="email"], input[name="current_password"]')) return;
     const form = field.form;
-    if (!form) return;
-    const password = form.elements.namedItem('password');
-    const confirmation = form.elements.namedItem('confirm_password');
-    if (!password || !confirmation) return;
+    const password = form?.querySelector('input[name="password"][autocomplete="new-password"]');
+    const confirm = form?.elements.namedItem('confirm_password');
+    if (!password || !confirm) return;
+    const raw = password.value;
+    if (!raw && !confirm.value && field !== password) return;
+    const lower = raw.toLowerCase();
+    const parts = {raw, lower, letters: lower.replace(/[^a-z]/g, '')};
+    const errors = rules.map(([part, regex, message]) => regex.test(parts[part]) ? message : '');
+    const email = (password.dataset.accountEmail || form.elements.namedItem('email')?.value || '').trim().toLowerCase();
+    let weak = errors.slice(3).find(Boolean);
+    if (email && lower.includes(email)) weak = 'Leave out your email address.';
+    if (raw && raw === form.elements.namedItem('current_password')?.value) weak = 'Choose a different new password.';
+    const checks = [
+      ['8–72 characters', !errors[1]],
+      [errors[0] || 'English letters, digits or symbols · No spaces', !errors[0]],
+      ['Uppercase, lowercase and a symbol', !errors[2]],
+      [weak || 'No common or repeated patterns', weak ? false : errors.slice(0,3).some(Boolean) ? null : true],
+      ['Passwords match', confirm.value ? raw === confirm.value : null],
+    ];
     let list = form.querySelector('.password-checklist');
     if (!list) {
       list = document.createElement('ul');
       list.className = 'password-checklist';
       list.setAttribute('aria-label', 'Password requirements');
       list.setAttribute('aria-live', 'polite');
-      confirmation.closest('label').after(list);
+      (password.closest('label') || password.parentElement).after(list);
       form.querySelector('.password-static-rule')?.remove();
     }
-    const value = password.value;
-    const repeated = confirmation.value;
-    if (!list.children.length) {
-      passwordChecks.forEach(([label]) => {
-        const row = document.createElement('li');
-        row.append(document.createElement('span'), document.createTextNode(label));
-        list.append(row);
-      });
-    }
-    passwordChecks.forEach(([, check], index) => {
-      const row = list.children[index];
-      const valid = String(value !== '' && check(value, repeated));
-      if (row.dataset.valid === valid) return;
-      row.dataset.valid = valid;
-      row.firstElementChild.textContent = valid === 'true' ? '✓ ' : '✗ ';
+    checks.forEach(([label, valid], i) => {
+      const row = list.children[i] || list.appendChild(document.createElement('li'));
+      const state = raw ? valid : null;
+      const text = (state === null ? '– ' : state ? '✓ ' : '✗ ') + label;
+      if (row.textContent === text) return;
+      row.dataset.valid = String(state);
+      row.textContent = text;
     });
   });
-
 })();

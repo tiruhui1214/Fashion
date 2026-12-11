@@ -5,6 +5,7 @@ date_default_timezone_set('Asia/Kuala_Lumpur');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
 session_start();
 const ROOT = __DIR__ . '/..';
+require_once __DIR__.'/validation.php';
 require_once __DIR__.'/navigation.php';
 require_once __DIR__.'/email-auth.php';
 function e($value): string { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }

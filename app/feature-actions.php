@@ -8,11 +8,14 @@ if ($action === 'profile_password_change') {
     $pdo = db();
     $pdo->beginTransaction();
     try {
-        $account = one("SELECT password_hash FROM users WHERE id=? AND role='customer' AND active=1 FOR UPDATE", [$uid]);
+        $account = one("SELECT password_hash,email FROM users WHERE id=? AND role='customer' AND active=1 FOR UPDATE", [$uid]);
         if (!$account || !password_verify($current, $account['password_hash'])) {
             throw new FormValidationException('Current password is incorrect.', ['current_password'=>'Check your current password.']);
         }
-        $hash = new_password_hash($password, $confirm);
+        if (password_verify($password, $account['password_hash'])) {
+            throw new FormValidationException('Choose a different new password.', ['password'=>'Choose a different new password.']);
+        }
+        $hash = new_password_hash($password, $confirm, $account['email']);
         query('INSERT IGNORE INTO auth_security(user_id,session_version,email_verified_at) VALUES(?,0,NULL)', [$uid]);
         query('UPDATE users SET password_hash=? WHERE id=?', [$hash, $uid]);
         query('UPDATE auth_security SET session_version=session_version+1 WHERE user_id=?', [$uid]);

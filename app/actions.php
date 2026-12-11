@@ -61,7 +61,7 @@ try {
         $password = (string) ($_POST['password'] ?? '');
         if ($action === 'register') {
             $name = text_input('name', 100);
-            $newHash=new_password_hash($password,(string)($_POST['confirm_password']??''));
+            $newHash=new_password_hash($password,(string)($_POST['confirm_password']??''),$email);
             if (one('SELECT id FROM users WHERE email=?', [$email]))
                 throw new RuntimeException('This email is already registered. Please sign in.');
             query("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'customer')", [$name, $email, $newHash]);

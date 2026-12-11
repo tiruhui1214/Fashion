@@ -2,6 +2,11 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-11 - Password validation
+
+- Share password rules across setup, registration, recovery, customer and admin forms with five live checks.
+- Reject full account emails, common passwords, four identical characters and four ascending or descending digits. Existing sign-ins are unchanged.
+
 ## 2026-12-11 - New In model images
 
 - Added a colour-specific transparent model uploader to Inventory, with checkerboard preview and server-side alpha checks.

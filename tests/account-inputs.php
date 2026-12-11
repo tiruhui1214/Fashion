@@ -8,4 +8,8 @@ check(phone_national('+60123456789'),'123456789','National display');
 foreach(['abc','+6512345678','123','00000123456789',str_repeat('1',16)] as $phone){try{validated_phone($phone);}catch(FormValidationException $e){$checks++;continue;}throw new RuntimeException('Invalid phone accepted');}
 $password='CopperTwill!';$hash=new_password_hash($password,$password);check(password_verify($password,$hash),true,'Password mismatch');
 foreach([['short','short'],[str_repeat('a',73),str_repeat('a',73)],[$password,'different'],['passwordpassword','passwordpassword']] as [$value,$confirm]){try{new_password_hash($value,$confirm);}catch(FormValidationException $e){$checks++;continue;}throw new RuntimeException('Invalid password accepted');}
+foreach(['Linen1234!', 'Linen7654!', 'Bark!!!!', 'Twillaaaa!', 'Dragon9!', 'Blue!me@example.test'] as $weak){
+ try{new_password_hash($weak,$weak,'Me@example.test');}catch(FormValidationException $e){$checks++;continue;}
+ throw new RuntimeException('Weak password accepted');
+}
 echo "$checks account phone and password checks passed.\n";
