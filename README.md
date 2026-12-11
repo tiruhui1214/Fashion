@@ -14,9 +14,18 @@ HIFIVE is a fashion storefront course project with product browsing, a shopping 
 2. Open **Shop all**, find a product, and choose its colour, size, and quantity.
 3. Add it to the bag, select the items to purchase, and open **Checkout**.
 4. Choose a delivery address, enter any promotion code, review the total, and complete a test payment.
-5. Check orders and payments under **My orders**. After a completed purchase, submit a review with an optional JPG, PNG, or WebP photo up to 5 MB and 16 megapixels.
+5. Check orders and payments under **My orders**. When an order is **Completed**, you can review its products.
 
 Use the heart to save products. After signing in, open **Style assistant** from the bottom-right corner. Select items in the bag to see complementary product recommendations.
+
+#### Write or replace a review
+
+1. Open **My account → My reviews → Ready to review** and select **Write a review** beside the product.
+2. Choose 1–5 stars, write a comment and submit. You can attach one JPG, PNG or WebP photo up to 5 MB and 16 megapixels.
+3. Find your review under **Submitted reviews**. To correct a published review, edit it on the product page.
+4. To start over, remove your review. If the product is still available in the catalogue, return to **Ready to review** and select **Write a review** again.
+
+You can have one active review per product. Removed reviews no longer count towards the public rating. If an administrator hid your previous review, its replacement stays private until approved.
 
 ### Administrators
 
@@ -29,7 +38,7 @@ Use the **Admin** entry on the sign-in page.
 | Promotions | Manage promotion codes, valid dates, and minimum spend. |
 | Customers | View profiles, addresses, and orders, and manage account status. |
 | Orders | Search orders, view payment records, and update order status. |
-| Reviews & ratings | Search, hide, or restore reviews. |
+| Reviews & ratings | Filter reviews by visibility, check removed reviews, reply to published reviews, and hide or restore reviews. |
 | Homepage content, Categories, and Banners | Manage homepage, category, and banner content. |
 | Brand settings | Update brand and contact details. |
 
@@ -42,7 +51,7 @@ Use PHP 8.2+ and MariaDB 10.4+ (MySQL compatible), for example through [XAMPP](h
 1. Place the project in `C:\xampp\htdocs\Fashion`. It should contain `index.php` directly.
 2. Start **Apache** and **MySQL** in XAMPP.
 3. Copy `config.example.php` to `config.local.php` and enter the database connection details. Typical local values are host `127.0.0.1`, port `3306`, and username `root`. Use a new database name for a fresh installation and enter the actual password if one is set.
-4. For a fresh installation, open `http://localhost/Fashion/setup.php` and create an administrator with a 10–72 character password.
+4. For a fresh installation, open `http://localhost/Fashion/setup.php` and create an administrator. Enter the same password twice. Use 8–72 characters with uppercase and lowercase English letters and a symbol. Digits are optional. Do not use spaces.
 5. Open `http://localhost/Fashion/` and register a separate customer account to try shopping.
 
 Setup creates tables, sample records, and the `.installed` marker. Serve PHP through Apache. For an existing installation, follow section 6.
@@ -96,9 +105,31 @@ Back up the database, `uploads/`, private configuration, and the `.installed` ma
 | Stripe payments | After the core features migration, run `database/migrations/20261201_payments.php` with PHP CLI. |
 | Review photos | Run `database/migrations/20261201_review_photos.php` with PHP CLI and enable PHP GD with JPEG, PNG, and WebP support, plus Fileinfo. Photos are stored in the database and follow review visibility. |
 | Admin review replies | Import `database/review-replies.sql` via phpMyAdmin. Each public review can have one optional HIFIVE reply. |
+| Review resubmissions | For existing stores, follow [Enable replacement reviews](#enable-replacement-reviews). Fresh installations already include this update. |
 | Chat history | Run `database/migrations/20261201_assistant_history.php` with PHP CLI. |
 
 Run CLI commands from the project root. Example: `C:\xampp\php\php.exe database/migrations/20261201_payments.php`.
+
+### Enable replacement reviews
+
+**Store maintainers only.** If customers see “Replacement reviews are not available yet”, check the database used by that store. Uploading the PHP files alone does not upgrade an existing database.
+
+1. Back up the database. In phpMyAdmin, select the store database, open **SQL** and run these read-only checks.
+
+   ```sql
+   SHOW COLUMNS FROM reviews LIKE 'active_review';
+   SHOW INDEX FROM reviews;
+   ```
+
+2. Skip the update if the generated column exists, the unique index `reviews_one_active` covers `user_id`, `product_id`, `active_review` in that order, and no unique index remains on just `user_id` and `product_id`. This also applies if you already upgraded manually.
+3. For an older database without the column or new index, check that `config.local.php` points to the intended database. From the project folder, run **one** command for your environment. Do not import the PHP file into phpMyAdmin.
+
+   - XAMPP PowerShell: `C:\xampp\php\php.exe database/migrations/20261211_review_resubmissions.php`
+   - Hosting terminal over SSH: `php database/migrations/20261211_review_resubmissions.php`
+
+4. Look for `Review resubmissions ready. Existing reviews preserved.` Repeat the checks in step 1. The update changes the existing `reviews` table and keeps previous reviews.
+
+If the column exists without the new index, or the command fails, stop and ask the database maintainer to inspect the table before retrying. Do not reinstall the store.
 
 ### Deploy to alwaysdata
 
