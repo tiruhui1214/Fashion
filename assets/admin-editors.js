@@ -17,7 +17,8 @@
   });
   scope.querySelectorAll('.admin-editor,.admin-gallery-editor').forEach(editor=>{
    if(editor.dataset.inlineEditorReady)return;
-   editor.dataset.inlineEditorReady='1';editor.open=true;
+   editor.dataset.inlineEditorReady='1';
+   if(!editor.closest('.inventory-images'))editor.open=true;
   });
   scope.querySelectorAll('[data-restock-card]').forEach(card=>{
    const input=card.querySelector('[data-restock-current]'),preview=card.querySelector('#restock-preview');

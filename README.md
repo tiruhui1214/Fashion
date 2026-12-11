@@ -260,3 +260,13 @@ terminal. This requires the existing auth security migration. Share the generate
 password privately and have the administrator change it immediately from **Account
 settings**. This revokes existing sessions. The generated password remains valid
 until changed. Keep SSH access restricted and protected with MFA where available.
+
+### New In model images
+
+Import database/migrations/20261211_new_in_model_images.sql once into the application database.
+Enable PHP GD with PNG and WebP support. In Inventory, select a product and expand New In model image.
+Choose a colour and upload a transparent portrait (1200 × 1800 px recommended, up to 5 MB and 12 megapixels).
+The server samples the alpha channel to reject opaque or empty images. All sizes of a colour share one image.
+The runway requires Show in New In, an active product and a stocked active variant with a model image.
+Only colours with a model image appear in this selector. Full details retains the complete range.
+After migration the runway stays hidden until the first eligible upload. Fresh arrivals uses regular photos.

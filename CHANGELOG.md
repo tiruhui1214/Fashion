@@ -2,6 +2,11 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-11 - New In model images
+
+- Added a colour-specific transparent model uploader to Inventory, with checkerboard preview and server-side alpha checks.
+- Separated the stocked model runway from the regular Fresh arrivals grid. See README for the migration and GD requirement.
+
 ## 2026-12-11 - Deployment test fixtures
 
 - Updated valid new-password fixtures to match the current policy. Kept legacy passwords in sign-in and current-password fixtures.

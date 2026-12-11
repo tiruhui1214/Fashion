@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__.'/admin-pagination.php';
 $section=(string)($_POST['section']??'dashboard');$id=(int)($_POST['id']??0);
+if (in_array($action,['admin_model_save','admin_model_remove'],true)) {
+    require_once __DIR__.'/new-in-models.php';
+    save_model_image($id, $action==='admin_model_remove');
+    return;
+}
 require __DIR__.'/admin-feature-actions.php';
 if ($action==='admin_password_change') {
     require_once __DIR__.'/admin-password.php';

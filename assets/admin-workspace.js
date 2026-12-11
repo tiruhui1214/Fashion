@@ -25,6 +25,40 @@
  const cleanup=()=>{for(const input of previews.keys())if(!input.isConnected)release(input);};
  const init=(scope=document)=>{
   cleanup();
+  scope.querySelectorAll('[data-model-editor]').forEach(editor=>{
+   if(editor.dataset.ready)return;
+   editor.dataset.ready='1';
+   const colour=editor.querySelector('select');
+   const input=editor.querySelector('input[type=file]');
+   const image=editor.querySelector('img');
+   const empty=editor.querySelector('.model-preview span');
+   const remove=editor.querySelector('form[data-confirm]');
+   const status=editor.querySelector('[data-model-status]');
+   const update=()=>{
+    release(input);
+    const photo=colour.selectedOptions[0].dataset.photo;
+    const file=input.files[0];
+    remove.hidden=!photo;
+    remove.elements.model_color.value=colour.value;
+    editor.querySelector('[data-model-label]').textContent=photo?'Replace image':'Upload image';
+    const error=file && (file.size>5242880 || !['image/png','image/webp'].includes(file.type));
+    input.setCustomValidity(error?'Choose PNG or WebP up to 5 MB.':'');
+    status.hidden=!file;
+    status.textContent=error?input.validationMessage:'Preview only. Transparency is checked on save.';
+    let src=photo;
+    if(file&&!error){
+     src=URL.createObjectURL(file);
+     previews.set(input,{url:src});
+    }
+    image.hidden=!src;
+    empty.hidden=!!src;
+    if(src)image.src=src;
+    else image.removeAttribute('src');
+   };
+   colour.addEventListener('change',()=>{input.value='';update();});
+   input.addEventListener('change',update);
+   update();
+  });
   const content=scope.matches?.('.admin-content')?scope:scope.querySelector('.admin-content');
   if(content&&!content.querySelector(':scope>.admin-filter-bar')){
    const filter=content.querySelector(':scope>form.inline-form[method="get"]');

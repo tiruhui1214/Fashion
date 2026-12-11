@@ -119,6 +119,10 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
             </table>
         </div>
         <?php admin_page_links($variantPaging);?>
+    </section>
+</div>
+<section class="admin-card inventory-images">
+        <?php if ($workspaceProduct) require __DIR__.'/admin-model-image.php'; ?>
         <details class="admin-gallery-editor" <?=($galleryEditing||in_array($old['action']??'',['admin_gallery_add','admin_gallery_save'],true))?'open':''?>><summary>Product gallery · model / detail photos</summary><div class="admin-editor-content">
         <div class="gallery-admin">
             <?php foreach (all('SELECT * FROM product_images WHERE product_id=?', [$productId]) as $image): ?>
@@ -142,6 +146,5 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
             <button class="btn"><?=$galleryEditing?'Save photo':'Add gallery photo'?></button>
             <?php if($galleryEditing):?><a class="text-link" href="<?=e($inventoryUrl)?>">Cancel editing / add another photo</a><?php endif;?>
         </form>
-    </div></details></section>
-
-</div>
+    </div></details>
+</section>
