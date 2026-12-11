@@ -140,27 +140,40 @@ if($action==='checkout'){
 }
 if($action==='review'){
     $pid=integer_input('product_id',1);$rating=integer_input('rating',1,5);$comment=text_input('comment',1500);
+    $reviewId=integer_input('review_id',0,4294967295);
     if(!one("SELECT o.id FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.user_id=? AND i.product_id=? AND o.status='Completed'",[$uid,$pid]))throw new RuntimeException('Reviews are available after your order is completed.');
     require_once __DIR__.'/review-photos.php';
     $photo=review_photo_upload();
     $removePhoto=($_POST['remove_review_photo']??'')==='1' && review_photo_available();
     db()->beginTransaction();
-    // Enforce visibility on the write itself in case moderation changes after the form opens.
-    query('INSERT INTO reviews(user_id,product_id,rating,comment) VALUES(?,?,?,?)
-           ON DUPLICATE KEY UPDATE rating=IF(is_hidden=0,VALUES(rating),rating),
-             comment=IF(is_hidden=0,VALUES(comment),comment),customer_deleted=IF(is_hidden=0,0,customer_deleted)',
-        [$uid,$pid,$rating,$comment]);
-    $savedReview=one('SELECT id,is_hidden FROM reviews WHERE user_id=? AND product_id=? FOR UPDATE',[$uid,$pid]);
-    if($savedReview['is_hidden'])throw new RuntimeException('You can’t edit this review while it is hidden by an admin.');
+    one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);
+    $active=one('SELECT id,is_hidden FROM reviews WHERE user_id=? AND product_id=? AND customer_deleted=0 FOR UPDATE',[$uid,$pid]);
+    if((int)($active['id']??0)!==$reviewId)throw new RuntimeException('Your review changed. Reload the product page before submitting again.');
+    if(!empty($active['is_hidden']))throw new RuntimeException('You can’t edit this review while it is hidden.');
+    $awaitsModeration=false;
+    if($active){
+        query('UPDATE reviews SET rating=?,comment=? WHERE id=?',[$rating,$comment,$reviewId]);
+    }else{
+        $previous=one('SELECT is_hidden FROM reviews WHERE user_id=? AND product_id=? AND customer_deleted=1 ORDER BY id DESC LIMIT 1',[$uid,$pid]);
+        $awaitsModeration=!empty($previous['is_hidden']);
+        try {
+            query('INSERT INTO reviews(user_id,product_id,rating,comment,is_hidden) VALUES(?,?,?,?,?)',[$uid,$pid,$rating,$comment,(int)$awaitsModeration]);
+        } catch (PDOException $error) {
+            if($previous&&($error->errorInfo[1]??null)===1062){
+                throw new RuntimeException('Replacement reviews are not available yet. Please try again later.',0,$error);
+            }
+            throw $error;
+        }
+        $reviewId=(int)db()->lastInsertId();
+    }
     if($photo!==null || $removePhoto){
-        $reviewId=$savedReview['id'];
         query('DELETE FROM review_photos WHERE review_id=?',[$reviewId]);
         if($photo!==null){
             query('INSERT INTO review_photos(review_id,photo_key,image) VALUES(?,?,?)',[$reviewId,bin2hex(random_bytes(16)),$photo]);
         }
     }
     db()->commit();
-    flash('Review saved.');header('Location: '.url('product',['id'=>$pid]).'#reviews',true,303);exit;
+    flash($awaitsModeration?'Review submitted for moderation.':'Review saved.');header('Location: '.url('product',['id'=>$pid]).'#reviews',true,303);exit;
 }
 if($action==='assistant_message'||$action==='assistant_reset'){
     require_once __DIR__.'/recommendations.php';require_once __DIR__.'/assistant-service.php';

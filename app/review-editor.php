@@ -4,6 +4,7 @@
     <summary>Edit review</summary>
 <?php endif;?>
 <form method="post" enctype="multipart/form-data" class="form-grid narrow"><?=token()?><input type="hidden" name="action" value="review"><input type="hidden" name="product_id" value="<?=$pid?>"><fieldset class="rating-field"><legend>Your rating</legend><div class="rating-stars"><?php for($i=5;$i>=1;$i--):?><label class="rating-choice"><input type="radio" name="rating" value="<?=$i?>" required <?=(int)($old['rating']??$own['rating']??5)===$i?'checked':''?>><span aria-hidden="true">★</span><span class="sr-only"><?=$i?> <?=$i===1?'star':'stars'?></span></label><?php endfor;?></div></fieldset><label>Your review<textarea name="comment" maxlength="1500" required><?=old('comment',$own['comment']??'')?></textarea></label>
+<input type="hidden" name="review_id" value="<?=(int)($own['id']??0)?>">
 <?php if($ownPhoto || review_photo_upload_enabled()):?>
 <fieldset class="review-photo-field" data-review-photo>
 <legend>Review photo (optional)</legend>
@@ -25,4 +26,4 @@
 </form>
 <?php if($own):?></details><?php endif;?>
 <?php endif;?>
-<?php if($own):?><form method="post" data-confirm="Delete your review?"><?=token()?><input type="hidden" name="action" value="review_delete"><input type="hidden" name="product_id" value="<?=$pid?>"><button class="text-button">Delete my review</button></form><?php endif;?>
+<?php if($own):?><form method="post" data-confirm="Delete your review?"><?=token()?><input type="hidden" name="action" value="review_delete"><input type="hidden" name="product_id" value="<?=$pid?>"><input type="hidden" name="review_id" value="<?=(int)$own['id']?>"><button class="text-button">Delete my review</button></form><?php endif;?>

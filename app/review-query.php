@@ -1,4 +1,7 @@
 <?php
+function review_awaits_moderation(array $review): bool {
+    return !empty($review['is_hidden']) && empty($review['moderated_at']);
+}
 /** Canonical public review controls. Unknown or non-scalar values use safe defaults. */
 function review_filters(array $query): array
 {

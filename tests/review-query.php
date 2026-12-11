@@ -68,7 +68,7 @@ check(substr_count($html,'data-review-editor')===1&&str_contains($html,'<details
 check(strpos($html,'data-review-editor')<strpos($html,'</article>'),'editor sits within the posted review');
 $html=render_reviews(['stars'=>'1'],1,['id'=>2]);
 check(str_contains($html,'Your review</h3>')&&str_contains($html,'Edit review</summary>'),'filtered owner can still edit from summary');
-$db->exec('UPDATE reviews SET is_hidden=1 WHERE id=5');
+$db->exec("ALTER TABLE reviews ADD moderated_at TEXT; UPDATE reviews SET is_hidden=1,moderated_at='2026-12-11 10:00:00' WHERE id=5");
 $html=render_reviews([],0,['id'=>2],['action'=>'review','product_id'=>8]);
 check(str_contains($html,'Hidden by admin')&&str_contains($html,'until the review is restored')&&!str_contains($html,'Edit review'),'hidden review explains why the edit control is unavailable');
 check(str_contains($html,'Current review photo')||str_contains($html,'Your review photo'),'owner can still see the hidden review photo');
@@ -77,3 +77,9 @@ $db->exec('UPDATE reviews SET is_hidden=0 WHERE id=5');
 $html=render_reviews([],1,['id'=>2],['action'=>'review','product_id'=>8]);
 check(str_contains($html,'data-review-editor open'),'restoring the review enables editing again and failed submissions reopen the editor');
 echo "PASS: owner review editor placement and fallback visibility\n";
+$db->exec('UPDATE reviews SET is_hidden=1,customer_deleted=1 WHERE id=5');
+$html=render_reviews([],0,['id'=>2]);
+check(str_contains($html,'Save review')&&str_contains($html,'name="review_id" value="0"')&&!str_contains($html,'Hidden by admin'),'removed hidden review allows a fresh review');
+$db->exec("INSERT INTO reviews(id,product_id,user_id,rating,is_hidden,customer_deleted,created_at,comment) VALUES(20,8,2,4,1,0,'2026-12-11','Replacement')");
+$html=render_reviews([],0,['id'=>2]);
+check(str_contains($html,'Pending moderation')&&str_contains($html,'Replacement')&&!str_contains($html,'Edit review'),'replacement awaiting moderation is visible to its author with editing locked');
