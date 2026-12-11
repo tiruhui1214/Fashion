@@ -15,9 +15,19 @@ function flash(string $message, string $type = 'success'): void { $_SESSION['fla
 function csrf(): string { if(empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32)); return $_SESSION['csrf']; }
 function token(): string { return '<input type="hidden" name="csrf" value="'.e(csrf()).'">'; }
 function check_csrf(): void { if(!hash_equals(csrf(),(string)($_POST['csrf']??''))) throw new RuntimeException('Your session expired. Refresh the page and try again.'); }
-function config(): array { $file=ROOT.'/config.local.php'; return is_file($file)?require $file:require ROOT.'/config.example.php'; }
-function db(): PDO { static $pdo; if(!$pdo) { $c=config(); $pdo=new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['database']};charset=utf8mb4",$c['username'],$c['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]); } return $pdo; }
-function query(string $sql,array $params=[]): PDOStatement { $s=db()->prepare($sql); $s->execute($params); return $s; }
+require_once __DIR__.'/entity-store.php';
+function local_id_preview(): bool { return getenv('HIFIVE_LOCAL_ID_PREVIEW')==='1'; }
+function config(): array {
+ if(local_id_preview()) return ['host'=>'127.0.0.1','port'=>3306,'database'=>'hifive_id_preview','username'=>'root','password'=>getenv('HIFIVE_LOCAL_DB_PASSWORD')?:''];
+ $file=ROOT.'/config.local.php'; return is_file($file)?require $file:require ROOT.'/config.example.php'; }
+function db(): PDO { static $pdo; if(!$pdo) { $c=config(); $format=$c['id_format']??'numeric';
+ if(!in_array($format,['numeric','prefixed'],true))throw new RuntimeException('Unknown ID format.');
+ $staged=!local_id_preview() && $format==='prefixed';
+ $driver=local_id_preview()||$staged?EntityStore::class:PDO::class; $connection=new $driver("mysql:host={$c['host']};port={$c['port']};dbname={$c['database']};charset=utf8mb4",$c['username'],$c['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]);
+ if($staged && (int)$connection->query('SELECT version FROM id_migration_ready')->fetchColumn()!==1)throw new RuntimeException('Incomplete ID migration.');
+ $pdo=$connection;
+ } return $pdo; }
+function query(string $sql,array $params=[]): PDOStatement { $pdo=db(); if($pdo instanceof EntityStore)return $pdo->run($sql,$params); $s=$pdo->prepare($sql); $s->execute($params); return $s; }
 function all(string $sql,array $params=[]): array { return query($sql,$params)->fetchAll(); }
 function one(string $sql,array $params=[]): ?array { return query($sql,$params)->fetch()?:null; }
 function user(): ?array {

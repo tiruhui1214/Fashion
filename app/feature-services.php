@@ -11,7 +11,13 @@ function feature_required_columns(): array {
     return $required;
 }
 function feature_missing_columns(array $actual): array {
-    $present=[];foreach($actual as $r)$present[$r['TABLE_NAME'].'.'.$r['COLUMN_NAME']]=true;
+    $prefixed=function_exists('local_id_preview') && (local_id_preview() || (config()['id_format']??'numeric')==='prefixed');
+    $present=[];
+    foreach($actual as $r){
+        $table=$r['TABLE_NAME'];$column=$r['COLUMN_NAME'];
+        $present[$table.'.'.$column]=true;
+        if($prefixed && defined('ENTITY_KEYS') && (ENTITY_KEYS[$table][0]??null)===$column)$present[$table.'.id']=true;
+    }
     $missing=[];foreach(feature_required_columns() as $table=>$columns)foreach($columns as $column)if(!isset($present[$table.'.'.$column]))$missing[]=$table.'.'.$column;
     return $missing;
 }

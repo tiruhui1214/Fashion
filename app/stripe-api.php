@@ -35,6 +35,7 @@ function stripe_validate_settings(array $settings): array
 
 function stripe_settings(): array
 {
+    if(getenv('HIFIVE_LOCAL_ID_PREVIEW')==='1')return stripe_validate_settings(['enabled'=>false]);
     $root = defined('ROOT') ? ROOT : dirname(__DIR__);
     $path = $root . '/payment.local.php';
     if (!is_file($path)) return stripe_validate_settings(['enabled'=>false]);

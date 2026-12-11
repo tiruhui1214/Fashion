@@ -4,6 +4,7 @@ function recommendation_catalog(): array {
     return all('SELECT p.id,p.name,p.price,p.style,p.occasion,c.name category,c.department,v.id variant_id,v.color,v.size,v.image FROM products p JOIN categories c ON c.id=p.category_id JOIN variants v ON v.product_id=p.id WHERE p.active=1 AND v.active=1 AND v.stock>0 ORDER BY p.id DESC,v.id');
 }
 function ai_settings(): array {
+    if(getenv('HIFIVE_LOCAL_ID_PREVIEW')==='1')return ['enabled'=>false];
     $path=ROOT.'/ai.local.php';return is_file($path)?require $path:['enabled'=>false];
 }
 function model_catalog_context(array $catalog, array $preferences): array {

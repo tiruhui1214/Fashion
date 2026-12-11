@@ -146,7 +146,10 @@ $cartCount = $currentUser ? (int) (one('SELECT COALESCE(SUM(quantity),0) n FROM 
 <html lang="en">
 
 <head>
-    <meta charset="utf-8"><?php require __DIR__ . '/app/ui-boot.php'; ?>
+    <meta charset="utf-8">
+    <!-- Opt in before external stylesheets load during same-origin navigation. -->
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation:auto; } }</style>
+    <?php require __DIR__ . '/app/ui-boot.php'; ?>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="HIFIVE — considered everyday wear for women, men and little ones.">
     <title>HIFIVE · <?= e($page === 'newin' ? 'New In' : ucfirst($page)) ?></title>

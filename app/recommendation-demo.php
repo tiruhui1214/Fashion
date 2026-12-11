@@ -2,10 +2,10 @@
 declare(strict_types=1);
 // Add-only, explicitly labelled catalogue fixtures. Never changes existing catalogue rows.
 function seed_recommendation_demo(PDO $pdo):array {
- $admin=$pdo->query("SELECT id FROM users WHERE role='admin' ORDER BY id LIMIT 1")->fetchColumn();
+ $admin=($pdo instanceof EntityStore?$pdo->run("SELECT id FROM users WHERE role='admin' ORDER BY id LIMIT 1"):$pdo->query("SELECT id FROM users WHERE role='admin' ORDER BY id LIMIT 1"))->fetchColumn();
  if(!$admin)throw new RuntimeException('Create an administrator before adding demo products.');
  $created=0;$skipped=0;$products=[];
- $run=static function(string $sql,array $params=[])use($pdo):PDOStatement{$s=$pdo->prepare($sql);$s->execute($params);return $s;};
+ $run=static function(string $sql,array $params=[])use($pdo):PDOStatement{if($pdo instanceof EntityStore)return $pdo->run($sql,$params);$s=$pdo->prepare($sql);$s->execute($params);return $s;};
  $pdo->beginTransaction();
  try{
   foreach(['Women','Men','Kids'] as $department){

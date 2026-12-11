@@ -2,6 +2,14 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-11 - Local alphanumeric ID preview
+
+- Added entity key formatting and transactional allocation for 15 business tables.
+- Run PHP CLI on database/migrations/20261211_id_preview.php with check, build or verify. The local-only build reads hifive_migration_test and creates hifive_id_preview once without overwriting existing databases.
+- Verified 1,404 rows and 32 foreign keys locally. Use php tests/entity-keys.php --local-preview to test allocation with rollback.
+- Added an opt-in local compatibility adapter for application reads, writes, transactional locks, recommendation data and chat history. Existing numeric URLs, sessions and payment metadata remain unchanged.
+- Added tests/preview-workflows.php for rollback-only fixtures and concurrent row locks. Keep production and workers on the original schema.
+
 ## 2026-12-11 - Product and inventory workflow
 
 - Preserve product search, pagination and entry context through editing and saving. Warn before leaving unsaved forms.
@@ -423,3 +431,15 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 ## Product photography and catalogue controls
 
 - Set product galleries to 3:4, squared primary commerce buttons, combined swipe and click checkout, and added grouped multi-select catalogue filters.
+
+## Local ID regression checks and navigation
+
+- Verified address and draft product create, edit and delete in Edge against the local preview. Verified sequence floors against source high-water marks.
+- Moved the navigation transition opt-in into the document head. Eight address navigation attempts completed without transition aborts after the fix.
+- Added database/ID-REHEARSAL.md. No hosted migration or deployment was performed.
+
+## Staged ID migration rehearsal
+
+- Added a CLI-only empty-target migration and shared verification engine. Preserved the fixed local preview entry point.
+- Added explicit prefixed runtime selection and a completion marker. Existing configurations default to numeric IDs.
+- Rehearsed local staging, workflow rollback and switching back to the numeric source. No remote cutover.

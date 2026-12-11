@@ -301,3 +301,17 @@ The server samples the alpha channel to reject opaque or empty images. All sizes
 The runway requires Show in New In, an active product and a stocked active variant with a model image.
 Only colours with a model image appear in this selector. Full details retains the complete range.
 After migration the runway stays hidden until the first eligible upload. Fresh arrivals uses regular photos.
+
+## Local ID compatibility preview (development only)
+
+The default application still uses numeric IDs. The preview maps existing numeric application IDs to prefixed database keys in a separate MariaDB database. It supports the application's current SQL patterns only. Check new queries against the preview before any cutover.
+
+With the local preview already built, run these commands from the repository root using XAMPP PHP.
+
+```powershell
+C:/xampp/php/php.exe tests/entity-keys.php --local-preview
+C:/xampp/php/php.exe tests/preview-workflows.php
+C:/xampp/php/php.exe database/migrations/20261211_id_preview.php verify
+```
+
+The workflow test enables HIFIVE_LOCAL_ID_PREVIEW=1 for its own process. It connects only to 127.0.0.1:3306/hifive_id_preview as root (optional HIFIVE_LOCAL_DB_PASSWORD), disables external integrations and rolls back its fixtures. Run verification on an unchanged preview. Do not enable preview mode on a deployed server or run installation, migration or worker scripts against it.
