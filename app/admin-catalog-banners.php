@@ -9,7 +9,7 @@ $previewParams = [];
 if ($banner['department']) $previewParams['department'] = $banner['department'];
 if ($banner['category_id']) $previewParams['category'] = $banner['category_id'];
 ?>
-<p class="admin-description">These short landscape banners appear above product filters. They are display-only: no shopping button and no destination link. Homepage department-card images remain separate.</p>
+
 <form method="get" class="inline-form" data-auto-filter>
     <input type="hidden" name="page" value="admin"><input type="hidden" name="section" value="catalog">
     <?php aselect('target', 'Choose a department or category page', $options, $scope); ?>
@@ -40,7 +40,7 @@ if ($banner['category_id']) $previewParams['category'] = $banner['category_id'];
             acheck('clear_mobile','Use desktop image on mobile',false);
             afield('text_color','Text colour',$banner['text_color'],'color');
             ?>
-            <small>Leave image fields empty to retain current images. This banner has no clickable area or link.</small>
+            <small>Leave uploads blank to keep the current images.</small>
             <button class="btn">Save category banner</button>
         </form>
         <form method="post" class="banner-reset" data-confirm="Reset this page banner? The default or department banner will be used. Uploaded files will be retained.">

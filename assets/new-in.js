@@ -169,6 +169,21 @@
     cursor.style.top = `${event.clientY - rect.top}px`;
   }, { passive: true });
   stage.addEventListener('pointerleave', () => stage.classList.remove('has-drag-cursor'));
+
+  window.hifiveQueueSelection={
+   read:()=>({active:panels[index]?.dataset.productId,items:Object.fromEntries(panels.map(panel=>[panel.dataset.productId,{variant:panel.querySelector('[data-queue-variant]')?.value,quantity:panel.querySelector('[name=quantity]')?.value}]))}),
+   restore:state=>{
+    let valid=true;
+    panels.forEach(panel=>{
+     const saved=state.items?.[panel.dataset.productId],select=panel.querySelector('[data-queue-variant]');if(!saved||!select)return;
+     const option=[...select.options].find(row=>row.value===String(saved.variant)&&Number(row.dataset.stock)>0);
+     if(!option){select.value='';select.dispatchEvent(new Event('change',{bubbles:true}));valid=false;return;}
+     panel.querySelectorAll('[data-new-color]').forEach(button=>{if(button.dataset.newColor===option.dataset.color)button.click();});
+     select.value=option.value;const quantity=panel.querySelector('[name=quantity]');quantity.value=String(Math.max(1,Math.min(Number(saved.quantity)||1,99,Number(option.dataset.stock))));select.dispatchEvent(new Event('change',{bubbles:true}));if(Number(quantity.value)!==Number(saved.quantity))valid=false;
+    });
+    const active=panels.findIndex(panel=>panel.dataset.productId===String(state.active));if(active>=0)show(active,false);else if(state.active)valid=false;schedule();return valid;
+   }
+  };
   root.classList.add('queue-ready');
   show(0, false);
   schedule();

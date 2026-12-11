@@ -15,7 +15,22 @@
     const url = new URL(value, location.href);
     return url.origin === location.origin && url.pathname === location.pathname && url.searchParams.get('page') === 'admin' ? url : null;
   };
+  // Compare against the rendered controls, including file selections. Ignore CSRF and action metadata.
+  const changed = form => [...form.elements].some(el => {
+    if (!el.name || el.name === 'model_color' || el.type === 'hidden' || el.disabled) return false;
+    if (el.type === 'file') return el.files.length > 0;
+    if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+    if (el.type === 'color') return el.value !== (el.defaultValue || '#000000').toLowerCase();
+    if (el.tagName === 'SELECT') return el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected));
+    return el.matches('input,textarea') && el.value !== el.defaultValue;
+  });
+  const dirty = except => [...content.querySelectorAll('form[data-guard-edits]')].some(f => f !== except && changed(f));
+  const canLeave = except => !dirty(except) || window.confirm('Discard unsaved changes?');
+  window.addEventListener('beforeunload', event => {
+    if (!writing && dirty()) { event.preventDefault(); event.returnValue = true; }
+  });
   const rememberScroll = () => history.replaceState({ ...history.state, hifiveAdmin: true, scroll: scrollY }, '', location.href);
+  let renderedURL = location.href;
   rememberScroll(); history.scrollRestoration = 'manual';
   window.addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
   window.addEventListener('pageshow', () => { history.scrollRestoration = 'manual'; });
@@ -43,10 +58,16 @@
   const enhance = (doc, url) => {
     window.hifiveResponsive.enhanceTables(content);
     const activeLink = doc.querySelector('.admin-sidebar nav a.active');
+    const sidebarGroup = document.querySelector('.admin-sidebar .admin-nav-group');
+    if (sidebarGroup && activeLink?.closest('.admin-nav-group')) sidebarGroup.open = true;
     const section = activeLink ? new URL(activeLink.getAttribute('href'), url).searchParams.get('section') : url.searchParams.get('section');
     window.hifiveResponsive.setAdminSection(section || 'dashboard');
     window.hifiveInitBannerPreview?.(content);
     window.hifiveAdminEditors?.init(content);
+    window.hifiveDashboard?.init(content);
+    window.hifiveAdminWorkspace?.init(content);
+    const incomingContent=doc.querySelector('.admin-content');
+    if(incomingContent)content.dataset.adminSection=incomingContent.dataset.adminSection || section;
     const csrf = doc.querySelector('input[name="csrf"]')?.value;
     if (csrf) document.querySelectorAll('input[name="csrf"]').forEach(input => { input.value = csrf; });
     const source = doc.querySelector('[data-validation-errors]');
@@ -59,6 +80,7 @@
         window.hifiveValidation.show(form, data.errors);
       } catch (_) {}
     }
+    document.dispatchEvent(new CustomEvent('hifive:admin-updated'));
     return !!source;
   };
   const closeNavigation = async () => {
@@ -66,7 +88,7 @@
     if (drawer?.open) await window.hifiveMotion.closeDrawer(drawer);
     main.querySelector('.admin-nav-trigger')?.setAttribute('aria-expanded', 'false');
   };
-  const load = async (url, { method = 'GET', body, mode = 'push', restoreScroll = null, form } = {}) => {
+  const load = async (url, { method = 'GET', body, mode = 'push', restoreScroll = null, form, focusOrder = null, orderListScroll = null } = {}) => {
     if (writing) return;
     controller?.abort(); controller = new AbortController();
     const active = controller, current = ++sequence, write = method !== 'GET';
@@ -78,14 +100,16 @@
     status.textContent = write ? 'Saving changes…' : 'Loading…';
     main.querySelector('.admin-load-error')?.remove();
     const timeout = setTimeout(() => active.abort(), write ? 60000 : 30000);
+    const stopSkeleton = write ? () => {} : (window.hifiveSkeleton?.admin(content) ?? (() => {}));
     const drawerClosed = closeNavigation();
     try {
       const response = await fetch(url, { method, body, credentials: 'same-origin', cache: 'no-store', signal: active.signal,
         headers: { Accept: 'text/html', 'X-HIFIVE-Partial': 'admin' } });
       const finalURL = adminURL(response.url);
       // Authentication redirects and intentional exits retain their normal navigation.
-      if (!finalURL) { location.assign(response.url); return; }
+      if (!finalURL) { const next=new URL(response.url);if(['login','adminlogin'].includes(next.searchParams.get('page'))&&window.hifiveNavigation)window.hifiveNavigation.signIn(response.url);else location.assign(response.url); return; }
       if (!response.ok) throw new Error('server');
+      stopSkeleton();
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       const incoming = doc.querySelector('.admin-content'), title = doc.querySelector('.admin-top h1');
       if (!incoming || !title) throw new Error('invalid page');
@@ -101,14 +125,19 @@
             window.hifiveValidation.show(form, data.errors);
           } catch (_) {}
         }
+        const errorNotice = doc.querySelector('.notice.error');
+        if(errorNotice){
+          const copy=errorNotice.cloneNode(true);copy.querySelectorAll('button').forEach(node=>node.remove());
+          const message=document.createElement('p');message.className='field-error';message.dataset.adminFormError='';message.setAttribute('role','alert');message.textContent=copy.textContent.trim();form.prepend(message);
+        }
         status.textContent = 'Please correct the marked fields. Your inputs and selected files are kept.';
         return;
       }
-      const changedAssets = ['app.js','motion.js','responsive.js','validation.js','admin-editors.js','admin-navigation.js'].some(name => {
+      const changedAssets = ['app.js','motion.js','responsive.js','validation.js','admin-editors.js','dashboard.js','ui-safety.js','navigation-state.js','admin-navigation.js','admin-workspace.js'].some(name => {
         const selector = `script[src^="assets/${name}?"]`;
         return doc.querySelector(selector)?.getAttribute('src') !== document.querySelector(selector)?.getAttribute('src');
       });
-      const changedStyles = ['style.css','motion.css','responsive.css','interactions.css','validation.css'].some(name => {
+      const changedStyles = ['style.css','motion.css','responsive.css','interactions.css','validation.css','dashboard.css','safety.css','admin-workspace.css'].some(name => {
         const selector = `link[rel="stylesheet"][href^="assets/${name}?"]`;
         return doc.querySelector(selector)?.getAttribute('href') !== document.querySelector(selector)?.getAttribute('href');
       });
@@ -116,6 +145,9 @@
         // A new deployment must load its matching assets. This is a GET, never a POST retry.
         location.assign(finalURL.href); return;
       }
+      if (!write && finalURL.searchParams.get('section') === 'content' &&
+          ['#banner-editor', '#department-editor'].includes(url.hash)) finalURL.hash = url.hash;
+      if (!write && finalURL.searchParams.get('section') === 'products' && url.hash === '#publish-product') finalURL.hash = url.hash;
       await drawerClosed;
       await window.hifiveAdminEditors?.closeAll();
       if (current !== sequence) return;
@@ -124,17 +156,26 @@
       incoming.querySelectorAll('script').forEach(script => script.remove());
       content.replaceChildren(...[...incoming.childNodes].map(node => document.importNode(node, true)));
       heading.textContent = title.textContent; document.title = doc.title;
-      const user = main.querySelector('.admin-top-actions>span'), nextUser = doc.querySelector('.admin-top-actions>span');
+      const user = main.querySelector('[data-admin-name]'), nextUser = doc.querySelector('[data-admin-name]');
       if (user && nextUser) user.textContent = nextUser.textContent;
       if (!queuedPop) {
         if (mode === 'push' && finalURL.href !== location.href) {
-          rememberScroll(); history.pushState({ hifiveAdmin: true, scroll: 0 }, '', finalURL);
+          rememberScroll(); history.pushState({ hifiveAdmin: true, scroll: restoreScroll ?? 0, orderListScroll }, '', finalURL);
         } else if (mode === 'replace') history.replaceState({ ...history.state, hifiveAdmin: true }, '', finalURL);
       }
+      renderedURL = location.href;
       syncNotices(doc);
       const hasErrors = enhance(doc, finalURL);
       if (!hasErrors) {
-        if (!write) { window.scrollTo(0, restoreScroll ?? 0); heading.focus({ preventScroll: true }); }
+        if (!write) {
+          const editor = restoreScroll == null && ['#banner-editor', '#department-editor', '#publish-product'].includes(finalURL.hash)
+            ? content.querySelector(finalURL.hash) : null;
+          if (editor) editor.scrollIntoView({block:'start', behavior:'instant'});
+          else window.scrollTo(0, restoreScroll ?? 0);
+          const trigger = focusOrder && content.querySelector(`[data-order-details-view="${CSS.escape(focusOrder)}"]`);
+          const orderTitle = content.querySelector('#admin-order-details-title');
+          if (!content.querySelector('dialog[open]')) (editor || trigger || orderTitle || heading).focus({ preventScroll: true });
+        }
         else content.focus({ preventScroll: true });
       }
       status.textContent = title.textContent.trim() + ' loaded.';
@@ -144,6 +185,7 @@
       status.textContent = 'The view could not be updated.';
       showError(write ? 'Connection interrupted. Check the latest view before submitting again; changes may already be saved.' : 'The page could not load. Your current view is kept.', url);
     } finally {
+      stopSkeleton();
       clearTimeout(timeout);
       if (current === sequence) {
         writing = false; progress.hidden = true; content.removeAttribute('aria-busy');
@@ -158,7 +200,14 @@
     if (!link || !link.closest('.admin-sidebar,.admin-main') || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
     const url = adminURL(link.href);
     if (!url || (url.hash && url.pathname + url.search === location.pathname + location.search)) return;
-    event.preventDefault(); if (!writing) load(url);
+    event.preventDefault();
+    if (writing || !canLeave()) return;
+    const orderPage = link.matches('[data-order-details-back]') ? link.closest('[data-order-details]') : null;
+    load(url, {
+      restoreScroll: orderPage ? history.state?.orderListScroll ?? null : null,
+      focusOrder: orderPage?.dataset.orderDetails,
+      orderListScroll: link.matches('[data-order-details-view]') ? scrollY : null,
+    });
   });
   document.addEventListener('submit', event => {
     if (event.defaultPrevented) return;
@@ -170,6 +219,10 @@
     const url = adminURL(event.submitter?.getAttribute('formaction') || form.getAttribute('action') || location.href);
     if (!url) return;
     event.preventDefault(); if (writing) return;
+    if (!canLeave(form)) {
+      if (form.matches('.inventory-product-toolbar')) form.reset();
+      return;
+    }
     let data;
     try { data = new FormData(form, event.submitter); }
     catch (_) { data = new FormData(form); if (event.submitter?.name) data.append(event.submitter.name, event.submitter.value); }
@@ -179,6 +232,10 @@
     } else load(url, { method, body: data, form, mode: 'replace' });
   });
   window.addEventListener('popstate', event => {
+    if (!writing && !canLeave()) {
+      history.pushState({hifiveAdmin:true,scroll:scrollY}, '', renderedURL);
+      return;
+    }
     const url = adminURL(location.href);
     if (!url) { location.reload(); return; }
     if (writing) queuedPop = { url, scroll: event.state?.scroll ?? 0 };

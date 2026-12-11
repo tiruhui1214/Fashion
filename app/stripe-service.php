@@ -2,6 +2,19 @@
 declare(strict_types=1);
 require_once __DIR__.'/stripe-api.php';
 
+/** New orders snapshot their method set; legacy retries keep their original card request. */
+function stripe_multi_method_ready():bool {
+ static $ready;if($ready!==null)return $ready;
+ foreach(all('SELECT TABLE_NAME,COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()') as $column)if($column['TABLE_NAME']==='orders'&&$column['COLUMN_NAME']==='stripe_payment_methods')return $ready=true;
+ return $ready=false;
+}
+function stripe_order_payment_methods(array $order):array {
+ if(($order['stripe_payment_methods']??null)===null)return ['card'];
+ $methods=json_decode((string)$order['stripe_payment_methods'],true);
+ if(!is_array($methods)||!array_is_list($methods)||!$methods||count($methods)!==count(array_unique($methods,SORT_REGULAR)))throw new InvalidArgumentException('Invalid stored payment methods.');
+ foreach($methods as $method)if(!is_string($method)||!in_array($method,['card','fpx'],true))throw new InvalidArgumentException('Invalid stored payment methods.');
+ return $methods;
+}
 function stripe_enabled():bool {return stripe_settings()['enabled'];}
 function stripe_schema_ready():bool {
  static $ready;if($ready!==null)return $ready;
@@ -20,8 +33,19 @@ function stripe_pending_order(int $uid):?array {
  return one("SELECT * FROM orders WHERE user_id=? AND payment_provider='stripe' AND status='PendingPayment' ORDER BY id LIMIT 1",[$uid]);
 }
 // Caller holds the user row lock used by both cart mutations and checkout creation.
-function stripe_guard_cart(int $uid):void {
- if(stripe_pending_order($uid))throw new RuntimeException('A test payment is pending. Open My orders to finish or cancel it before changing your bag.');
+function stripe_reserved_cart_items(?array $pending): array {
+ return $pending ? all('SELECT cart_item_id,variant_id FROM stripe_cart_items WHERE order_id=?',[$pending['id']]) : [];
+}
+
+function stripe_guard_cart(int $uid,?int $cartItemId=null,?int $variantId=null):void {
+ $pending=stripe_pending_order($uid);
+ if(!$pending)return;
+ if($cartItemId===null&&$variantId===null)throw new RuntimeException('Finish or cancel your pending test payment before starting another checkout.');
+ foreach(stripe_reserved_cart_items($pending) as $row) {
+  if(($cartItemId!==null&&(int)$row['cart_item_id']===$cartItemId)||($variantId!==null&&(int)$row['variant_id']===$variantId)) {
+   throw new RuntimeException('This colour and size is in a pending checkout. Finish or cancel its payment before changing it.');
+  }
+ }
 }
 function stripe_request(?callable $request,string $method,string $path,array $params=[],string $key=''):array {
  return ($request??'stripe_api_request')($method,$path,$params,$key);
@@ -81,7 +105,7 @@ function stripe_session_for_order(int $id,?callable $request=null):array {
   query('UPDATE payments SET payment_status=? WHERE order_id=?',[($payment['payment_status']==='Pending'?'Creating':'Recovering'),$id]);
   db()->commit();
  }catch(Throwable $e){if(db()->inTransaction())db()->rollBack();throw $e;}
- $params=['mode'=>'payment','allowed_payment_method_types'=>['card'],'client_reference_id'=>(string)$id,
+ $params=['mode'=>'payment','allowed_payment_method_types'=>stripe_order_payment_methods($order),'client_reference_id'=>(string)$id,
   'metadata'=>['app'=>'hifive','order_id'=>(string)$id,'order_reference'=>$order['reference']],
   'success_url'=>$settings['public_url'].'/index.php?page=payment&order='.$id.'&return=1',
   'cancel_url'=>$settings['public_url'].'/index.php?page=payment&order='.$id,
@@ -157,6 +181,7 @@ function stripe_begin_checkout(int $uid,string $key,array $address,string $signa
    $reference='HF-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(6)));$until=date('Y-m-d H:i:s',time()+1860);
    query("INSERT INTO orders(user_id,reference,recipient,phone,address,subtotal,shipping,total,checkout_key,promotion_id,promo_code_used,discount_amount,shipping_address_id,status,payment_status,payment_provider,reserved_until,stock_reserved) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'PendingPayment','Pending','stripe',?,1)",[$uid,$reference,$address['recipient'],$address['phone'],address_snapshot($address),from_cents($quote['subtotal']),from_cents($quote['shipping']),from_cents($quote['total']),$key,$quote['promotion_id'],$quote['code']?:null,from_cents($quote['discount']),$address['id'],$until]);
    $id=(int)db()->lastInsertId();
+   if(stripe_multi_method_ready())query('UPDATE orders SET stripe_payment_methods=? WHERE id=?',[json_encode(['card','fpx']),$id]);
    foreach($rows as $r){
     query('INSERT INTO order_items(order_id,variant_id,product_id,name,color,size,image,unit_price,quantity) VALUES(?,?,?,?,?,?,?,?,?)',[$id,$r['variant_id'],$r['product_id'],$r['name'],$r['color'],$r['size'],$r['image'],$r['price'],$r['quantity']]);
     query('UPDATE variants SET stock=stock-? WHERE id=?',[$r['quantity'],$r['variant_id']]);
@@ -182,5 +207,15 @@ function stripe_handle_event(array $event,?callable $request=null):string {
  if(($object['object']??'')!=='checkout.session'||!preg_match('/^cs_test_[A-Za-z0-9]+$/D',(string)($object['id']??''))||!preg_match('/^evt_[A-Za-z0-9]+$/D',(string)($event['id']??'')))throw new RuntimeException('Invalid payment notification.');
  if(one('SELECT event_id FROM stripe_events WHERE event_id=?',[$event['id']]))return 'duplicate';
  $session=stripe_request($request,'GET','/checkout/sessions/'.$object['id']);
- stripe_apply_session($session,$event['id'],$event['type']);return 'processed';
+ try{
+  stripe_apply_session($session,$event['id'],$event['type']);return 'processed';
+ }catch(RuntimeException $e){
+  // An expiry notification can arrive after the administrator deletes the closed order.
+  $orderId=filter_var($session['metadata']['order_id']??null,FILTER_VALIDATE_INT);
+  if($event['type']==='checkout.session.expired'&&$orderId>0
+      &&($session['id']??null)===$object['id']&&($session['livemode']??null)===false
+      &&($session['status']??'')==='expired'&&($session['payment_status']??'')==='unpaid'
+      &&!one('SELECT id FROM orders WHERE id=?',[$orderId]))return 'ignored';
+  throw $e;
+ }
 }

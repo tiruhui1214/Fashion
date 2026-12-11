@@ -49,3 +49,28 @@ function homepage_campaign(array $banner): array {
     if(in_array($banner['image']??'',['','assets/hero-sand.svg','assets/hero-sage.svg'],true))$banner['image']='assets/home-campaign.jpg';
     return $banner;
 }
+
+function department_card_images(): array {
+    $settings = homepage_settings();
+    $legacy = [];
+    foreach (all('SELECT department,image FROM categories ORDER BY id') as $category) {
+        $legacy[$category['department']] ??= $category['image'];
+    }
+    $images = [];
+    foreach (['Women', 'Men', 'Kids'] as $department) {
+        $images[$department] = $settings['home_department_'.strtolower($department)]
+            ?? homepage_department_image($department, $legacy[$department] ?? null);
+    }
+    return $images;
+}
+
+function preserve_department_card_images(): void {
+    foreach (department_card_images() as $department => $image) {
+        query('INSERT INTO settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_key=setting_key',
+            ['home_department_'.strtolower($department), $image]);
+    }
+}
+
+function signin_image(): string {
+    return homepage_settings()['home_signin_image'] ?? 'assets/auth-editorial.jpg';
+}

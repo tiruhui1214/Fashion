@@ -11,7 +11,13 @@ function feature_required_columns(): array {
     return $required;
 }
 function feature_missing_columns(array $actual): array {
-    $present=[];foreach($actual as $r)$present[$r['TABLE_NAME'].'.'.$r['COLUMN_NAME']]=true;
+    $prefixed=function_exists('local_id_preview') && (local_id_preview() || (config()['id_format']??'numeric')==='prefixed');
+    $present=[];
+    foreach($actual as $r){
+        $table=$r['TABLE_NAME'];$column=$r['COLUMN_NAME'];
+        $present[$table.'.'.$column]=true;
+        if($prefixed && defined('ENTITY_KEYS') && (ENTITY_KEYS[$table][0]??null)===$column)$present[$table.'.id']=true;
+    }
     $missing=[];foreach(feature_required_columns() as $table=>$columns)foreach($columns as $column)if(!isset($present[$table.'.'.$column]))$missing[]=$table.'.'.$column;
     return $missing;
 }
@@ -20,6 +26,7 @@ function feature_schema_ready(): bool {
         && feature_missing_columns(all('SELECT TABLE_NAME,COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()'))===[];
 }
 function selected_cart(int $uid,bool $lock=false): array {return array_values(array_filter(cart_rows($uid,$lock),fn($r)=>(bool)$r['is_selected']));}
+const FREE_DELIVERY_THRESHOLD_CENTS = 20000;
 function checkout_quote(array $rows,string $code='',bool $lock=false): array {
     $subtotal=cart_subtotal($rows);$discount=0;$promotion=null;
     if($code!==''){
@@ -28,7 +35,7 @@ function checkout_quote(array $rows,string $code='',bool $lock=false): array {
         if($subtotal<to_cents((string)$promotion['minimum_purchase_amount'])){$message='This code requires a merchandise subtotal of '.money($promotion['minimum_purchase_amount']).'.';throw new FormValidationException($message,['promo_code'=>$message]);}
         $discount=discount_cents($subtotal,(string)$promotion['discount_rate']);
     }
-    $shipping=$rows&&$subtotal<20000?800:0;
+    $shipping=$rows&&$subtotal<FREE_DELIVERY_THRESHOLD_CENTS?800:0;
     $total=$subtotal-$discount+$shipping;
     if($total>9999999999)throw new RuntimeException('Order total exceeds the supported limit. Reduce the quantity.');
     return ['subtotal'=>$subtotal,'discount'=>$discount,'shipping'=>$shipping,'total'=>$total,'code'=>$promotion['promo_code']??'','promotion_id'=>$promotion['id']??null];

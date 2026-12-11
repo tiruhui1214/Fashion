@@ -1,9 +1,46 @@
 <?php
 // Included only after login_required() and check_csrf() in actions.php.
+if ($action === 'profile_password_change') {
+    if ($u['role'] !== 'customer') throw new RuntimeException('Customer account required.');
+    $current = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $confirm = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $account = one("SELECT password_hash,email FROM users WHERE id=? AND role='customer' AND active=1 FOR UPDATE", [$uid]);
+        if (!$account || !password_verify($current, $account['password_hash'])) {
+            throw new FormValidationException('Current password is incorrect.', ['current_password'=>'Check your current password.']);
+        }
+        if (password_verify($password, $account['password_hash'])) {
+            throw new FormValidationException('Choose a different new password.', ['password'=>'Choose a different new password.']);
+        }
+        $hash = new_password_hash($password, $confirm, $account['email']);
+        query('INSERT IGNORE INTO auth_security(user_id,session_version,email_verified_at) VALUES(?,0,NULL)', [$uid]);
+        query('UPDATE users SET password_hash=? WHERE id=?', [$hash, $uid]);
+        query('UPDATE auth_security SET session_version=session_version+1 WHERE user_id=?', [$uid]);
+        $version = email_current_version($uid);
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $error;
+    }
+    session_regenerate_id(true);
+    $_SESSION['auth_version'] = $version;
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    flash('Password changed.');
+    go('account', ['tab'=>'details']);
+}
 if($action==='profile'){
     $name=text_input('name',100);$email=strtolower(text_input('email',190));$phone=validated_phone(scalar_value($_POST,'phone'),true);
     if(!filter_var($email,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Enter a valid email address.');
     if(one('SELECT id FROM users WHERE email=? AND id<>?',[$email,$uid]))throw new RuntimeException('Email is already in use.');
+    if(strcasecmp($email,$u['email'])!==0){
+        if(strcasecmp(scalar_value($_POST,'confirm_email'),$email)!==0)throw new FormValidationException('Confirm your new email address.',['confirm_email'=>'Enter the same new email address.']);
+        $account=one('SELECT password_hash FROM users WHERE id=?',[$uid]);
+        if(!$account||!password_verify(is_string($_POST['current_password']??null)?$_POST['current_password']:'',$account['password_hash']))throw new FormValidationException('Confirm your current password to change email.',['current_password'=>'Your current password is incorrect.']);
+        if(email_schema_ready())query('UPDATE auth_security SET email_verified_at=NULL WHERE user_id=?',[$uid]);
+    }
     query('UPDATE users SET name=?,email=?,phone=? WHERE id=?',[$name,$email,$phone,$uid]);flash('Profile updated.');go('account',['tab'=>'details']);
 }
 if($action==='address_save'){
@@ -28,10 +65,13 @@ if($action==='address_delete'){
 if($action==='cart_select'){
     $ids=$_POST['selected']??[];if(!is_array($ids))throw new RuntimeException('Invalid cart selection.');
     $ids=array_values(array_unique(array_map(function($id){if(!is_scalar($id)||!ctype_digit((string)$id))throw new RuntimeException('Invalid cart selection.');return (int)$id;},$ids)));
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);
+    $lockedIds=array_map('intval',array_column(stripe_reserved_cart_items(stripe_pending_order($uid)),'cart_item_id'));
     $own=array_map('intval',array_column(all('SELECT id FROM cart_items WHERE user_id=?',[$uid]),'id'));
     if(array_diff($ids,$own))throw new RuntimeException('Cart item not found.');
-    query('UPDATE cart_items SET is_selected=0 WHERE user_id=?',[$uid]);
+    $ids=array_values(array_diff($ids,$lockedIds));
+    $exclude=$lockedIds?' AND id NOT IN ('.implode(',',array_fill(0,count($lockedIds),'?')).')':'';
+    query('UPDATE cart_items SET is_selected=0 WHERE user_id=?'.$exclude,[$uid,...$lockedIds]);
     if($ids)query('UPDATE cart_items SET is_selected=1 WHERE user_id=? AND id IN ('.implode(',',array_fill(0,count($ids),'?')).')',array_merge([$uid],$ids));
     db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Selection updated.']);flash('Selection updated.');go('cart');
 }
@@ -44,13 +84,13 @@ if($action==='cart_variant_edit'){
 }
 if($action==='cart_update'){
     $id=integer_input('id',1);$quantity=integer_input('quantity',1,99);
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid,$id);
     $r=one('SELECT c.id,v.stock,v.active variant_active,p.active FROM cart_items c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id WHERE c.id=? AND c.user_id=? FOR UPDATE',[$id,$uid]);
     if(!$r||!$r['active']||!$r['variant_active'])throw new FormValidationException('This item is unavailable. Remove or unselect it.',[], $id);if($quantity>(int)$r['stock']){$message='Only '.(int)$r['stock'].' available. Reduce the quantity.';throw new FormValidationException($message,['quantity'=>$message],$id);}
     query('UPDATE cart_items SET quantity=? WHERE id=? AND user_id=?',[$quantity,$id,$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Bag updated.']);flash('Bag updated.');go('cart');
 }
 if($action==='cart_delete'){
-    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);stripe_guard_cart($uid);query('DELETE FROM cart_items WHERE id=? AND user_id=?',[integer_input('id',1),$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Item removed.']);flash('Item removed.');go('cart');
+    db()->beginTransaction();one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);$id=integer_input('id',1);stripe_guard_cart($uid,$id);query('DELETE FROM cart_items WHERE id=? AND user_id=?',[$id,$uid]);db()->commit();if($cartJson??false)$asyncReply(cart_drawer_payload($uid)+['message'=>'Item removed.']);flash('Item removed.');go('cart');
 }
 if($action==='promotion_apply'){
     $code=strtoupper(text_input('promo_code',40));$rows=selected_cart($uid);if(!$rows)throw new RuntimeException('Select at least one item before applying a code.');
@@ -65,7 +105,10 @@ if(in_array($action,['stripe_resume','stripe_refresh','stripe_cancel'],true)){
   if($paymentOrder['status']==='PendingPayment'&&($session['status']??'')==='open'){header('Location: '.stripe_checkout_url($session),true,303);exit;}
  }else $paymentOrder=stripe_reconcile_order($oid,$action==='stripe_cancel');
  flash($paymentOrder['payment_status']==='Paid'?'Test payment confirmed.':'Payment status: '.$paymentOrder['status'].'.');
- if(($u['role']??'')==='admin')go('admin',['section'=>'orders','view'=>$oid]);
+ if(($u['role']??'')==='admin'){
+  require_once __DIR__.'/admin-pagination.php';
+  go('admin',admin_list_return('orders',['view'=>$oid]));
+ }
  go($paymentOrder['payment_status']==='Paid'?'order':'payment',[($paymentOrder['payment_status']==='Paid'?'id':'order')=>$oid]);
 }
 if($action==='checkout'&&stripe_enabled()){
@@ -100,9 +143,40 @@ if($action==='checkout'){
 }
 if($action==='review'){
     $pid=integer_input('product_id',1);$rating=integer_input('rating',1,5);$comment=text_input('comment',1500);
+    $reviewId=integer_input('review_id',0,4294967295);
     if(!one("SELECT o.id FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.user_id=? AND i.product_id=? AND o.status='Completed'",[$uid,$pid]))throw new RuntimeException('Reviews are available after your order is completed.');
-    // Editing does not undo moderation. A hidden review remains hidden until admin restores it.
-    query('INSERT INTO reviews(user_id,product_id,rating,comment) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE rating=VALUES(rating),comment=VALUES(comment),customer_deleted=0',[$uid,$pid,$rating,$comment]);flash('Review saved.');go('product',['id'=>$pid]);
+    require_once __DIR__.'/review-photos.php';
+    $photo=review_photo_upload();
+    $removePhoto=($_POST['remove_review_photo']??'')==='1' && review_photo_available();
+    db()->beginTransaction();
+    one('SELECT id FROM users WHERE id=? FOR UPDATE',[$uid]);
+    $active=one('SELECT id,is_hidden FROM reviews WHERE user_id=? AND product_id=? AND customer_deleted=0 FOR UPDATE',[$uid,$pid]);
+    if((int)($active['id']??0)!==$reviewId)throw new RuntimeException('Your review changed. Reload the product page before submitting again.');
+    if(!empty($active['is_hidden']))throw new RuntimeException('You can’t edit this review while it is hidden.');
+    $awaitsModeration=false;
+    if($active){
+        query('UPDATE reviews SET rating=?,comment=? WHERE id=?',[$rating,$comment,$reviewId]);
+    }else{
+        $previous=one('SELECT is_hidden FROM reviews WHERE user_id=? AND product_id=? AND customer_deleted=1 ORDER BY id DESC LIMIT 1',[$uid,$pid]);
+        $awaitsModeration=!empty($previous['is_hidden']);
+        try {
+            query('INSERT INTO reviews(user_id,product_id,rating,comment,is_hidden) VALUES(?,?,?,?,?)',[$uid,$pid,$rating,$comment,(int)$awaitsModeration]);
+        } catch (PDOException $error) {
+            if($previous&&($error->errorInfo[1]??null)===1062){
+                throw new RuntimeException('Replacement reviews are not available yet. Please try again later.',0,$error);
+            }
+            throw $error;
+        }
+        $reviewId=(int)db()->lastInsertId();
+    }
+    if($photo!==null || $removePhoto){
+        query('DELETE FROM review_photos WHERE review_id=?',[$reviewId]);
+        if($photo!==null){
+            query('INSERT INTO review_photos(review_id,photo_key,image) VALUES(?,?,?)',[$reviewId,bin2hex(random_bytes(16)),$photo]);
+        }
+    }
+    db()->commit();
+    flash($awaitsModeration?'Review submitted for moderation.':'Review saved.');header('Location: '.url('product',['id'=>$pid]).'#reviews',true,303);exit;
 }
 if($action==='assistant_message'||$action==='assistant_reset'){
     require_once __DIR__.'/recommendations.php';require_once __DIR__.'/assistant-service.php';

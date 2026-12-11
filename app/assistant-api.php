@@ -14,7 +14,7 @@ try {
   if(!$uid){$status=401;throw new RuntimeException('Please sign in to continue chatting.');}
   try{check_csrf();}catch(Throwable $e){$status=419;throw new RuntimeException('Your session changed. Please send your request again.');}
   $action=scalar_value($_POST,'action');
-  if(!in_array($action,['reset','message'],true)){$status=422;throw new RuntimeException('Unknown chat action.');}
+  if(!in_array($action,['reset','message','resume'],true)){$status=422;throw new RuntimeException('Unknown chat action.');}
   if($action==='reset'&&scalar_value($_POST,'confirm_reset')!=='1'){$status=422;throw new RuntimeException('Confirm before restarting your conversation.');}
   if($historyAvailable&&(scalar_value($_POST,'conversation_id')!==($conversationId??'')||scalar_value($_POST,'revision')!==(string)$revision))throw new AssistantHistoryConflict('Your conversation changed. Refresh chat before retrying.');
   $before=$_SESSION['assistant']??null;$beforeIds=$_SESSION['assistant_request_ids']??[];
@@ -22,6 +22,12 @@ try {
    if($action==='reset'){
     if($historyAvailable&&$conversationId)$store->archive($uid,$conversationId,$revision);
     assistant_reset_conversation();$conversationId=null;$revision=0;
+   }elseif($action==='resume'){
+    if(!$historyAvailable)throw new OutOfBoundsException('Conversation not found.');
+    $saved=$store->resume($uid,scalar_value($_POST,'resume_id'));
+    $_SESSION['assistant']=$saved['state'];
+    unset($_SESSION['assistant_request_ids']);
+    $conversationId=$saved['id'];$revision=$saved['revision'];
    }else{
     assistant_send_message(scalar_value($_POST,'message'),scalar_value($_POST,'request_id'));
     if($historyAvailable){$saved=$store->save($uid,$conversationId,$revision,$_SESSION['assistant']);$conversationId=$saved['id'];$revision=$saved['revision'];}

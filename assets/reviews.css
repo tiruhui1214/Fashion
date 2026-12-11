@@ -5,5 +5,21 @@
 .reviews .review-controls button{min-height:44px}
 .reviews .review-active-filter{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
 .reviews .review-results-count{font-size:.9rem}
+.reviews .review-photo-link{display:inline-block;margin-top:.5rem}
+.reviews .review-photo-link .review-photo-thumb{display:block}
+.reviews .review-photo-thumb{width:96px;height:96px;object-fit:cover}
+.review-photo-dialog{box-sizing:border-box;width:fit-content;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);margin:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+.review-photo-dialog::backdrop{background:rgb(0 0 0 / .65)}
+.review-photo-dialog form{display:flex;justify-content:flex-end;margin:0 0 8px}
+.review-photo-dialog button{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);font:26px/1 var(--sans)}
+.review-photo-dialog img{display:block;width:auto;height:auto;max-width:min(880px,calc(100vw - 50px));max-height:calc(100dvh - 102px);object-fit:contain}
+.reviews .review-photo-field{display:grid;gap:.5rem;min-width:0;margin:0;padding:12px;border:1px solid var(--line)}
+.reviews .review-photo-field input[type="file"]{max-width:100%}
+.reviews .review-reply{margin-top:1rem;padding-inline-start:1rem;border-inline-start:2px solid var(--line);overflow-wrap:anywhere}
+.reviews .review-reply p{white-space:pre-wrap}
+.reviews .review-editor summary{width:fit-content;min-height:44px;align-content:center;text-decoration:underline;cursor:pointer}
+.reviews .review-editor[open] form{margin-block:8px 16px}
+.reviews .review-editor-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.reviews .review-editor-actions .text-button{min-height:44px}
 .reviews .review-controls select:focus-visible,.reviews .review-controls button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:540px){.reviews .review-controls label{width:100%;min-width:0}.reviews .review-controls button{width:100%}}

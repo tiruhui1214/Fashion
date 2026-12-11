@@ -9,7 +9,7 @@
         <aside class="account-sidebar">
             <nav aria-label="Your account">
                 <?php foreach (['overview' => 'Overview', 'details' => 'My details', 'orders' => 'My orders', 'addresses' => 'Saved addresses', 'reviews' => 'My reviews', 'wishlist' => 'Wishlist'] as $key => $label):
-                    $href = in_array($key, ['orders', 'wishlist'], true) ? url($key) : url('account', ['tab' => $key]); ?><a
+                    $href = in_array($key, ['orders', 'wishlist'], true) ? url($key, $key==='wishlist'?['from'=>'account']:[]) : url('account', ['tab' => $key]); ?><a
                         href="<?= e($href) ?>"
                         <?= $accountTab === $key ? 'aria-current="page"' : '' ?>><?= e($label) ?></a><?php endforeach; ?>
                 <?php if ($currentUser['role'] === 'admin'): ?><a href="<?= e(url('admin')) ?>">Manage store

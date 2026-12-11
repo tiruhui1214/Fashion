@@ -9,8 +9,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
         $name = text_input('name', 100);
         $email = text_input('email', 190);
         $password = (string) ($_POST['password'] ?? '');
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 10 || strlen($password) > 72)
-            throw new RuntimeException('Use a valid email and an administrator password of 10–72 characters.');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL))
+            throw new RuntimeException('Use a valid email address.');
+        $passwordHash = new_password_hash($password, string_password_field('confirm_password'), $email);
         $c = config();
         if (!preg_match('/^[A-Za-z0-9_]+$/D', $c['database']))
             throw new RuntimeException('Invalid database name.');
@@ -30,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
         if (one("SELECT id FROM users WHERE role='admin'"))
             throw new RuntimeException('An administrator already exists. Setup cannot create another. See the installation guide.');
         db()->beginTransaction();
-        query("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin')", [$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+        query("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin')", [$name, $email, $passwordHash]);
         require __DIR__ . '/app/seed.php';
         seed_demo();
         if (file_put_contents(__DIR__ . '/.installed', date(DATE_ATOM)) === false)
@@ -57,6 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
     <link rel="icon" type="image/svg+xml" sizes="any" href="<?= e(brand_asset('favicon')) ?>">
     <title>HIFIVE · Local setup</title>
     <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
+    <link rel="stylesheet" href="assets/password-fields.css?v=<?=filemtime(__DIR__.'/assets/password-fields.css')?>">
+    <script data-rules="<?=e(json_encode(PASSWORD_RULES))?>" src="assets/password-fields.js?v=<?=filemtime(__DIR__.'/assets/password-fields.js')?>" defer></script>
 </head>
 
 <body class="setup-body">
@@ -74,9 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
                 administrator account. Run only on your own computer.</p>
             <form method="post" class="form-grid"><?= token() ?><label>Administrator name<input name="name" required
                         maxlength="100" autocomplete="name"></label><label>Email<input name="email" type="email" required
-                        maxlength="190" autocomplete="email"></label><label>Password · at least 10 characters<input
-                        name="password" type="password" required minlength="10" maxlength="72"
-                        autocomplete="new-password"></label><button class="btn">Create local store</button></form>
+                        maxlength="190" autocomplete="email"></label><label>Password<input
+                        name="password" type="password" required minlength="8" maxlength="72"
+                        autocomplete="new-password"></label><label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label><button class="btn">Create local store</button></form>
             <small>Default database connection: 127.0.0.1:3306, database hifive (new local installs), user root, empty
                 password. If different, copy config.example.php to config.local.php and edit it. Never use these defaults on
                 a public server.</small><?php endif; ?>

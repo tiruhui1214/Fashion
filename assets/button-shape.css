@@ -1,0 +1,4 @@
+/* Shared shape for visible button surfaces. */
+body :is(button, .btn, [role="button"], .queue-prev, .queue-next, .payment-slide-indicator, input[type="submit"], input[type="reset"]) {
+  border-radius: var(--radius-sm, 12px) !important;
+}

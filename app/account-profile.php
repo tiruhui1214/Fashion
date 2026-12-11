@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/review-query.php';
 $accountTab = (string) ($_GET['tab'] ?? 'overview');
 if (isset($_GET['address']) || isset($_GET['new_address']))
     $accountTab = 'addresses';
@@ -9,7 +10,11 @@ $addresses = all('SELECT * FROM addresses WHERE user_id=? ORDER BY is_default DE
 $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['action'] ?? '') === 'address_save';
 ?>
 <?php require __DIR__ . '/account-shell-start.php'; ?>
-            <?php if ($accountTab === 'overview'): $recentOrders = all('SELECT * FROM orders WHERE user_id=? ORDER BY id DESC LIMIT 3', [$currentUser['id']]); ?>
+            <?php if ($accountTab === 'overview'):
+                require_once __DIR__.'/order-groups.php';
+                $recentOrders = all('SELECT * FROM orders WHERE user_id=? ORDER BY id DESC LIMIT 3', [$currentUser['id']]);
+                $recentOrderLabels = customer_order_labels($recentOrders);
+            ?>
                 <div class="account-section-heading">
                     <h2>Your account</h2><a class="text-link" href="<?= e(url('account', ['tab' => 'details'])) ?>">Edit details
                         →</a>
@@ -44,7 +49,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                 <?php endif; ?>
                 <?php foreach ($recentOrders as $o): ?>
                     <article class="account-list-row">
-                        <div><strong><?= e($o['reference']) ?></strong>
+                        <div><strong><?= e($recentOrderLabels[$o['id']] ?? 'Order items unavailable') ?></strong>
                             <p><?= e($o['created_at']) ?> · <?= money($o['total']) ?></p>
                         </div><span class="badge"><?= e($o['status']) ?></span><a class="text-link"
                             href="<?= e(url('order', ['id' => $o['id']])) ?>">View →</a>
@@ -53,20 +58,17 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                 <h2>My details</h2>
                 <form method="post" class="form-grid account-details-form"><?= token() ?><input type="hidden" name="action"
                         value="profile">
-                    <?php foreach (['name' => 'Full name', 'email' => 'Email address', 'phone' => 'Phone (optional)'] as $key => $label): ?><label><?= e($label) ?><input
-                                name="<?= e($key) ?>" type="<?= $key === 'email' ? 'email' : ($key === 'phone' ? 'tel' : 'text') ?>"
-                                value="<?= old($key, $currentUser[$key] ?? '') ?>"
-                                maxlength="<?= $key === 'email' ? 190 : ($key === 'phone' ? 30 : 100) ?>"
-                                <?= $key === 'phone' ? '' : 'required' ?>></label><?php endforeach; ?><button class="btn">Save
-                        details</button></form>
+                    <label>Full name<input name="name" value="<?=old('name',$currentUser['name'])?>" maxlength="100" autocomplete="name" required></label>
+                    <label>Email address<input name="email" type="email" value="<?=old('email',$currentUser['email'])?>" maxlength="190" autocomplete="email" data-profile-email="<?=e($currentUser['email'])?>" required></label>
+                    <div class="profile-email-proof"><p>Changing your email? Confirm the new address and your current password.</p><label>Confirm new email<input type="email" name="confirm_email" maxlength="190" autocomplete="off" value="<?=old('confirm_email')?>"></label><label>Current password<input type="password" name="current_password" autocomplete="current-password"></label></div>
+                    <label>Phone (optional)<?php require_once __DIR__.'/phone.php';phone_input('phone',old('phone',$currentUser['phone']??''),false);?></label><button class="btn">Save details</button></form>
             <?php elseif ($accountTab === 'addresses'): ?>
                 <div class="account-section-heading">
-                    <h2>Saved addresses</h2><?php if (!$showAddressForm): ?><a class="btn secondary"
+                    <h2><?= $showAddressForm ? ($editingAddress ? 'Edit address' : 'Add address') : 'Saved addresses' ?></h2><?php if (!$showAddressForm): ?><a class="btn secondary"
                             href="<?= e(url('account', ['tab' => 'addresses', 'new_address' => 1])) ?>">Add address +</a><?php endif; ?>
                 </div>
                 <?php if ($showAddressForm): ?>
-                    <section>
-                        <h2><?= $editingAddress ? 'Edit address' : 'Add address' ?></h2>
+                    <section class="account-summary account-address-editor">
                         <form method="post" class="form-grid"><?= token() ?><input type="hidden" name="action"
                                 value="address_save"><input type="hidden" name="id"
                                 value="<?= e($editingAddress['id'] ?? 0) ?>"><label>Address label<input name="label"
@@ -76,11 +78,11 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                             require __DIR__ . '/address-fields.php'; ?>
                             <label class="checkbox"><input type="checkbox" name="is_default" value="1"
                                     <?= ($old['is_default'] ?? $editingAddress['is_default'] ?? !$addresses) ? 'checked' : '' ?>>Use as
-                                default address</label><button class="btn">Save address</button><?php if ($editingAddress): ?><a
-                                    href="<?= e(url('account', ['tab' => 'addresses'])) ?>">Add another address</a><?php endif; ?>
+                                default address</label>
+                            <div class="account-address-actions"><button class="btn">Save address</button>
+                            <a class="text-link" href="<?= e(url('account', ['tab' => 'addresses'])) ?>">Cancel</a></div>
                         </form>
                     </section>
-                    <a class="text-link" href="<?= e(url('account', ['tab' => 'addresses'])) ?>">Cancel and return to addresses</a>
                 <?php else: ?>
                     <?php if (!$addresses): ?>
                         <p>No saved addresses yet. Add one to make checkout easier.</p><?php endif; ?>
@@ -94,7 +96,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                                 <form method="post"
                                     data-confirm="Remove this address? Existing order delivery details will be retained.">
                                     <?= token() ?><input type="hidden" name="action" value="address_delete"><input type="hidden"
-                                        name="id" value="<?= $a['id'] ?>"><button class="text-button">Remove</button></form>
+                                        name="id" value="<?= $a['id'] ?>"><button class="text-button danger">Remove</button></form>
                             </article><?php endforeach; ?>
                     </div>
                 <?php endif; ?>
@@ -102,33 +104,60 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                 $myReviews = all('SELECT r.*,p.name product_name,p.active product_active FROM reviews r JOIN products p ON p.id=r.product_id WHERE r.user_id=? AND r.customer_deleted=0 ORDER BY r.id DESC', [$currentUser['id']]);
                 $reviewable = all("SELECT DISTINCT p.id,p.name FROM products p JOIN order_items i ON i.product_id=p.id JOIN orders o ON o.id=i.order_id WHERE o.user_id=? AND o.status='Completed' AND p.active=1 AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.user_id=o.user_id AND r.product_id=p.id AND r.customer_deleted=0) ORDER BY p.id DESC", [$currentUser['id']]); ?>
                 <h2>My reviews</h2>
-                <p>Share your experience with a written review and 1–5 stars. Reviews are available after a completed
-                    purchase.</p>
+                <section class="account-summary account-review-group">
                 <h3>Ready to review</h3><?php if (!$reviewable): ?>
                     <p>No products awaiting a review.</p><?php endif; ?>
                 <?php foreach ($reviewable as $product): ?>
-                    <article class="account-list-row"><strong><?= e($product['name']) ?></strong><a class="text-link"
+                    <article class="account-list-row review-ready-row"><strong><?= e($product['name']) ?></strong><a class="text-link"
                             href="<?= e(url('product', ['id' => $product['id']])) ?>#reviews">Write a review →</a></article>
                 <?php endforeach; ?>
-                <h3>Your reviews</h3><?php if (!$myReviews): ?>
+                </section>
+                <section class="account-summary account-review-group">
+                <h3>Submitted reviews</h3><?php if (!$myReviews): ?>
                     <p>You have not submitted a review yet.</p><?php endif; ?>
                 <?php foreach ($myReviews as $review): ?>
                     <article class="account-review">
                         <div class="account-section-heading">
                             <h3><?= e($review['product_name']) ?></h3><span
-                                class="badge"><?= $review['is_hidden'] ? 'Hidden by moderation' : 'Published' ?></span>
+                                class="badge"><?= review_awaits_moderation($review) ? 'Pending moderation' : ($review['is_hidden'] ? 'Hidden by admin' : 'Published') ?></span>
                         </div>
                         <p class="review-stars" aria-label="<?= (int) $review['rating'] ?> out of 5 stars">
                             <?= str_repeat('★', (int) $review['rating']) . str_repeat('☆', 5 - (int) $review['rating']) ?></p>
                         <p><?= e($review['comment']) ?></p>
                         <div class="account-review-actions"><?php if ($review['product_active']): ?><a class="text-link"
-                                    href="<?= e(url('product', ['id' => $review['product_id']])) ?>#reviews">Edit review
+                                    href="<?= e(url('product', ['id' => $review['product_id']])) ?>#reviews"><?= $review['is_hidden'] ? 'View review' : 'Edit review' ?>
                                     →</a><?php endif; ?>
                             <form method="post" data-confirm="Remove your review?"><?= token() ?><input type="hidden"
-                                    name="action" value="review_delete"><input type="hidden" name="product_id"
-                                    value="<?= (int) $review['product_id'] ?>"><button class="text-button"
+                                    name="action" value="review_delete"><input type="hidden" name="review_id" value="<?= (int) $review['id'] ?>"><input type="hidden" name="product_id"
+                                    value="<?= (int) $review['product_id'] ?>"><button class="text-button danger"
                                     type="submit">Remove</button></form>
                         </div>
                     </article><?php endforeach; ?>
+                </section>
             <?php endif; ?>
+<?php if($accountTab==='details'&&$currentUser['role']==='customer'):require_once __DIR__.'/email-auth.php';$googleAvailable=google_ready();$googleLinked=google_schema_ready()?one('SELECT user_id FROM auth_google_identities WHERE user_id=?',[(int)$currentUser['id']]):null;?>
+<section class="account-summary account-security" id="account-security"><h3>Account security</h3>
+<details class="account-security-item" <?=($old['action']??'')==='google_start'?'open':''?>><summary>Google sign-in</summary>
+<div class="account-security-fields">
+<?php if($googleLinked):?><p>Your Google account is linked. Use Continue with Google to sign in.</p>
+<?php elseif($googleAvailable):?><p>Confirm your current password, then choose a Google account to link.</p><form method="post" class="form-grid"><?=token()?><input type="hidden" name="action" value="google_start"><input type="hidden" name="google_mode" value="link"><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><button class="btn" type="submit">Link Google account</button></form>
+<?php else:?><p>Google sign-in is currently unavailable.</p><button class="btn" type="button" disabled>Link Google account</button><?php endif;?></div></details>
+<details class="account-security-item" <?=($old['action']??'')==='profile_password_change'?'open':''?>><summary>Change password</summary><div class="account-security-fields">
+<form method="post" class="form-grid">
+    <?=token()?>
+    <input type="hidden" name="action" value="profile_password_change">
+    <label>Current password<input name="current_password" type="password" autocomplete="current-password" required></label>
+    <label>New password<input data-account-email="<?=e($currentUser['email'])?>" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <label>Confirm new password<input name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <button class="btn" type="submit">Change password</button>
+</form></div></details>
+<details class="account-security-item" <?=($old['action']??'')==='profile_password_reset'?'open':''?>><summary>Forgot password?</summary>
+<div class="account-security-fields">
+<?php if(email_enabled()&&email_schema_ready()):?>
+<p>Request a verification code at your account email. After resetting your password, sign in again.</p>
+<form method="post" class="form-grid"><?=token()?><input type="hidden" name="action" value="profile_password_reset"><button class="btn" type="submit">Request reset code</button></form>
+<?php else:?><p>Email password reset is currently unavailable.</p><?php endif;?>
+</div>
+</details></section>
+<?php endif;?>
 <?php require __DIR__ . '/account-shell-end.php'; ?>

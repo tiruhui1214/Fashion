@@ -1,0 +1,30 @@
+/* Destructive actions are explicit and separated from normal continuation actions. */
+:root { --danger:#983f3a; --danger-hover:#7c2f2c; }
+body :is(button,a,input).danger,body form.danger-action :is(button,input[type=submit]) { color:var(--danger); }
+body :is(button,a,input).danger:hover,body form.danger-action :is(button,input[type=submit]):hover { color:var(--danger-hover); }
+body .btn.btn-danger,body .btn.danger { background:var(--danger); border-color:var(--danger); color:#fff; }
+body .btn.btn-danger:hover,body .btn.danger:hover { background:var(--danger-hover); border-color:var(--danger-hover); color:#fff; }
+.motion-confirm-actions { justify-content:space-between; gap:32px; }
+.motion-confirm-actions>.btn { min-height:44px; min-width:110px; }
+.admin-main td:last-child:has(form.danger-action)>form.danger-action { display:block; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
+.admin-main td:last-child>form.danger-action:only-child { margin-top:0; border:0; padding-top:0; }
+.account-review-actions>form.danger-action { margin-left:auto; padding-left:24px; }
+.address-card>form.danger-action { margin-top:20px; padding-top:12px; border-top:1px solid var(--line); }
+.payment-actions>form.danger-action { flex-basis:100%; margin-top:16px; padding-top:16px; border-top:1px solid var(--line); }
+.order-detail-summary>form.danger-action { margin-top:24px; padding-top:16px; border-top:1px solid var(--line); }
+.bag-remove-form.danger-action { margin-top:16px; }
+.page-pagination { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px 24px; margin:36px 0; padding-top:24px; border-top:1px solid var(--line); }
+.page-pagination p { color:var(--muted); font-size:12px; }
+.page-pagination>div { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.page-pagination a { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:8px 12px; border:1px solid transparent; font-size:12px; transition:background-color 180ms,border-color 180ms; }
+.page-pagination a:hover,.page-pagination a[aria-current] { border-color:var(--line); background:var(--surface); }
+@media(max-width:420px) { .motion-confirm-actions { flex-direction:column; gap:24px; }.motion-confirm-actions>.btn { width:100%; }.page-pagination>div { width:100%; gap:4px; }.page-pagination a { padding-inline:10px; } }
+@media(prefers-reduced-motion:reduce) { html,body,* { scroll-behavior:auto!important; }.page-pagination a { transition:none; } }
+
+@media(max-width:600px) {
+ .page-pagination>div,.admin-pagination>div { gap:4px; }
+ .page-pagination a[aria-label="Previous page"],.page-pagination a[aria-label="Next page"],.admin-pagination a[aria-label="Previous page"],.admin-pagination a[aria-label="Next page"] { width:44px; padding:8px; font-size:0; }
+ .page-pagination a[aria-label="Previous page"]:before,.admin-pagination a[aria-label="Previous page"]:before { content:'←'; font-size:16px; }
+ .page-pagination a[aria-label="Next page"]:before,.admin-pagination a[aria-label="Next page"]:before { content:'→'; font-size:16px; }
+ .page-pagination a[data-page-number]:not([data-page-window]),.admin-pagination a[data-page-number]:not([data-page-near]),.page-pagination span[aria-hidden],.admin-pagination span[aria-hidden] { display:none; }
+}

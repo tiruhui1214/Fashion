@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS products (
  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, category_id INT UNSIGNED NOT NULL,
  name VARCHAR(150) NOT NULL, price DECIMAL(10,2) NOT NULL, description TEXT NOT NULL,
- material VARCHAR(255) NOT NULL, featured TINYINT(1) NOT NULL DEFAULT 0,
+ material VARCHAR(255) NOT NULL, featured TINYINT(1) NOT NULL DEFAULT 0, new_in_at DATETIME NULL,
  active TINYINT(1) NOT NULL DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(category_id) REFERENCES categories(id)
 ) ENGINE=InnoDB;
@@ -50,6 +50,13 @@ CREATE TABLE IF NOT EXISTS product_images (
  color VARCHAR(60) NOT NULL, image VARCHAR(255) NOT NULL,
  FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS new_in_model_images (
+    product_id INT UNSIGNED NOT NULL,
+    color VARCHAR(60) NOT NULL,
+    image VARCHAR(255) NOT NULL,
+    PRIMARY KEY (product_id, color),
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS inventory_restocks (
  request_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
  variant_id INT UNSIGNED NOT NULL,
@@ -116,6 +123,7 @@ CREATE TABLE IF NOT EXISTS orders (
  CONSTRAINT orders_promotion_fk FOREIGN KEY(promotion_id) REFERENCES promotions(id) ON DELETE SET NULL,
  status VARCHAR(40) NOT NULL DEFAULT 'Confirmed',
  payment_status VARCHAR(40) NOT NULL DEFAULT 'Simulated paid',
+ stripe_payment_methods VARCHAR(64) DEFAULT NULL,
  checkout_key VARCHAR(64) NOT NULL UNIQUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
@@ -137,10 +145,25 @@ CREATE TABLE IF NOT EXISTS reviews (
  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL,
  product_id INT UNSIGNED NOT NULL, rating TINYINT UNSIGNED NOT NULL, comment VARCHAR(1500) NOT NULL,
- created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY(user_id,product_id),
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ active_review TINYINT GENERATED ALWAYS AS (IF(customer_deleted=0,1,NULL)) STORED,
+ UNIQUE KEY reviews_one_active (user_id,product_id,active_review),
  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
  FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS review_photos (
+ review_id INT UNSIGNED PRIMARY KEY,
+ photo_key CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+ image MEDIUMBLOB NOT NULL,
+ FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS review_replies (
+ review_id INT UNSIGNED PRIMARY KEY,
+ reply VARCHAR(1500) NOT NULL,
+ FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS settings (
  setting_key VARCHAR(60) PRIMARY KEY, setting_value VARCHAR(255) NOT NULL
@@ -198,4 +221,18 @@ CREATE TABLE IF NOT EXISTS assistant_conversations (
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  KEY assistant_history_owner (user_id,is_archived,updated_at),
  CONSTRAINT assistant_history_user_fk FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS contact_enquiries (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  reference CHAR(19) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  topic VARCHAR(32) NOT NULL,
+  message TEXT NOT NULL,
+  order_reference VARCHAR(40) DEFAULT NULL,
+  status ENUM('New','In progress','Resolved') NOT NULL DEFAULT 'New',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY contact_status_created (status, created_at),
+  KEY contact_email_created (email, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

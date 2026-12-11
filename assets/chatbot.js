@@ -85,6 +85,12 @@
       const response = await fetch(root.dataset.endpoint + (query ? '&' + query : ''), options);
       const data = await response.json();
       if (!data || typeof data.ok !== 'boolean') throw new Error('invalid response');
+      if(response.status===401){
+        feedbackText('Your session expired. Sign in to continue chatting.',true);retry.hidden=true;
+        const link=document.createElement('a');link.className='chat-text-button';link.textContent='Sign in';
+        const target=new URL('index.php',location.href);target.searchParams.set('page','login');target.searchParams.set('return_to','index.php'+location.search+location.hash);link.href=target.href;
+        link.addEventListener('click',event=>{if(!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&window.hifiveNavigation){event.preventDefault();window.hifiveNavigation.signIn(link.href);}});status.append(' ',link);return false;
+      }
       if (response.status === 409) {
         // Synchronise state without replaying a message or destructive restart.
         try {
@@ -159,7 +165,7 @@
     clearTimeout(resumeTimer);resumeAfterDrag=false;cancelPanelMotion();closing = false;panel.hidden = false;panel.inert = false;fitPanel();
     panel.style.transformOrigin = '0 0';
     const version = motionVersion;
-    panelAnimation = animate(panel, [ballFrame(), fullFrame], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    panelAnimation = animate(panel, [ballFrame(), fullFrame], { duration: 280, easing: 'cubic-bezier(.22,.61,.36,1)' });
     panelAnimation?.finished.then(() => { if(version===motionVersion)panel.style.transformOrigin=''; },()=>{});
     launcher.setAttribute('aria-expanded', 'true');launcher.setAttribute('aria-label', 'Minimize style assistant');store(true);
     if(focus){if(!resetDialog.hidden)root.querySelector('[data-chat-reset-cancel]').focus();else if(form.hidden)close.focus();else input.focus({preventScroll:true});}
@@ -170,7 +176,7 @@
     if(!resetDialog.hidden)closeReset(false,true);
     cancelPanelMotion();closing=true;panel.inert=true;
     panel.style.transformOrigin='0 0';const version=motionVersion;
-    panelAnimation=animate(panel,[fullFrame,ballFrame()],{duration:180,easing:'cubic-bezier(.4,0,.8,.3)',fill:'forwards'});
+    panelAnimation=animate(panel,[fullFrame,ballFrame()],{duration:280,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'});
     const finish=()=>{if(version!==motionVersion)return;panel.hidden=true;closing=false;panel.inert=false;panelAnimation?.cancel();panelAnimation=null;panel.style.transformOrigin='';};
     if(panelAnimation)panelAnimation.finished.then(finish,()=>{});else finish();
     launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-label','Open style assistant');
@@ -230,7 +236,7 @@
     if(!panel.hidden&&!closing)shrinkPanel();else store(false);
   },true);
 
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden && resetDialog.hidden) { event.preventDefault(); closePanel(); } });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open], .main-nav.open') && !panel.hidden && resetDialog.hidden) { event.preventDefault(); closePanel(); } });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || view !== 'current' || Date.now() < cooldownUntil || !form.reportValidity()) return;
@@ -280,7 +286,7 @@
     const page = event.target.closest('[data-chat-history-page]');
     if (page) { request(null, 'history=1&history_page=' + encodeURIComponent(page.dataset.chatHistoryPage)); return; }
     const entry = event.target.closest('[data-chat-history-id]');
-    if (entry) request(null, 'conversation=' + encodeURIComponent(entry.dataset.chatHistoryId));
+    if (entry) request({action:'resume',resume_id:entry.dataset.chatHistoryId});
     else if (event.target.closest('[data-chat-current]')) request();
   });
   retry.addEventListener('click', () => request());

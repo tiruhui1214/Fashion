@@ -33,17 +33,22 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   // Position every flash/AJAX toast below the currently visible navigation.
-  const navigation = document.querySelector('.site-header') || document.querySelector('.admin-top');
+  let navigation = document.querySelector('.site-header') || document.querySelector('.admin-top');
   let navFrame = 0;
   const positionNotices = () => {
     navFrame = 0;
+    navigation = document.querySelector('.site-header') || document.querySelector('.admin-top');
     let bottom = navigation?.getBoundingClientRect().bottom || 0;
+    const accountPanel=document.querySelector('.admin-account-panel:not([hidden])');
+    if(accountPanel)bottom=Math.max(bottom,accountPanel.getBoundingClientRect().bottom);
     const menu = navigation?.querySelector('.main-nav.open');
     if (menu) bottom = Math.max(bottom, menu.getBoundingClientRect().bottom);
     document.documentElement.style.setProperty('--notification-top', `${Math.max(0,bottom)+12}px`);
   };
   const scheduleNotices = () => { if (!navFrame) navFrame = requestAnimationFrame(positionNotices); };
   positionNotices();
+  document.addEventListener('DOMContentLoaded',scheduleNotices);
+  if('MutationObserver' in window)new MutationObserver(records=>{if(records.some(record=>record.type==='attributes'?record.target.matches('.admin-account-panel,.admin-account-trigger'):[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches('.admin-top,.notice.toast')||node.querySelector?.('.admin-top,.notice.toast')))))scheduleNotices();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-expanded']});
   window.addEventListener('scroll', scheduleNotices, { passive:true });
   window.addEventListener('resize', scheduleNotices, { passive:true });
   window.addEventListener('pageshow', scheduleNotices);
@@ -95,33 +100,45 @@
   })).observe(document.body,{childList:true,subtree:true});
   document.addEventListener('visibilitychange',() => toasts.forEach(item => document.hidden ? item.pause() : item.resume()));
 
-  // Native details remain functional without JS. Close only after the height animation.
+  // Native details remain functional; manual and navigation changes share one transition.
+  const detailTransitions = new WeakMap();
   const setupDetails = details => {
     if (details.dataset.collapseReady) return;
     const summary = details.querySelector(':scope > summary');
     if (!summary || !details.animate) return;
     details.dataset.collapseReady = '1';
     let animation, closing = false;
-    summary.addEventListener('click', event => {
-      if (reduced.matches || event.target.closest('a,button,input,select,textarea')) return;
-      event.preventDefault();
+    const setExpanded = expand => {
+      if ((!animation && details.open === expand) || (animation && closing && !expand)) return;
+      if (details.matches('.account-security-item')) {
+        if (expand) details.parentElement.querySelectorAll(':scope > .account-security-item[open]').forEach(sibling => {
+          if (sibling !== details) window.hifiveMotion.setDetails(sibling, false);
+        });
+        const fields = details.querySelector(':scope > .account-security-fields');
+        if (fields) fields.inert = !expand;
+        details.toggleAttribute('data-security-closing', !expand);
+      }
       const start = details.getBoundingClientRect().height;
-      const expand = closing || !details.open;
-      if (animation) { animation.cancel(); animation = null; }
-      closing = !expand;
-      details.style.overflow = 'hidden'; details.style.height = '';
-      details.open = true;
-      const styles = getComputedStyle(details);
-      const collapsed = summary.getBoundingClientRect().height + parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom) + parseFloat(styles.borderTopWidth || 0) + parseFloat(styles.borderBottomWidth || 0);
-      const end = expand ? details.getBoundingClientRect().height : collapsed;
-      animation = animate(details, [{ height: `${start}px` }, { height: `${end}px` }], { duration: 260, easing: 'cubic-bezier(.2,.7,.3,1)' });
-      const current = animation;
-      if (!current) { details.open = expand; details.style.overflow = ''; closing = false; return; }
-      current.finished.then(() => {
-        if (animation !== current) return;
-        details.open = expand; details.style.overflow = ''; animation = null; closing = false;
-      }, () => {});
+      animation?.cancel(); animation = null; closing = !expand;
+      if (reduced.matches) { details.open=expand;details.style.overflow='';closing=false;return; }
+      details.style.overflow='hidden'; details.open=true;
+      const styles=getComputedStyle(details);
+      const collapsed=summary.getBoundingClientRect().height+parseFloat(styles.paddingTop)+parseFloat(styles.paddingBottom)+parseFloat(styles.borderTopWidth||0)+parseFloat(styles.borderBottomWidth||0);
+      const end=expand?details.getBoundingClientRect().height:collapsed;
+      animation=animate(details,[{height:`${start}px`},{height:`${end}px`}],{duration:260,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'});
+      const current=animation;
+      if(!current){details.open=expand;details.style.overflow='';closing=false;return;}
+      current.finished.then(()=>{if(animation!==current)return;details.open=expand;current.cancel();details.style.overflow='';animation=null;closing=false;},()=>{});
+    };
+    detailTransitions.set(details,setExpanded);
+    summary.addEventListener('click',event=>{
+      if(event.target.closest('a,button,input,select,textarea'))return;
+      event.preventDefault();setExpanded(closing||!details.open);
     });
+  };
+  window.hifiveMotion.setDetails=(details,expand)=>{
+    setupDetails(details);const update=detailTransitions.get(details);
+    if(update)update(expand);else details.open=expand;
   };
   document.querySelectorAll('details').forEach(setupDetails);
   new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
@@ -161,9 +178,15 @@
     event.preventDefault();
     if (dialog.open) return;
     pending = { form, submitter: event.submitter };
-    dialog.querySelector('#confirm-title').textContent = form.dataset.confirmTitle || 'Please confirm';
-    dialog.querySelector('[data-confirm-accept]').textContent = form.dataset.confirmLabel || 'Confirm';
-    dialog.querySelector('[data-confirm-cancel]').textContent = form.dataset.confirmCancelLabel || 'Cancel';
+    const action=form.elements.namedItem('action')?.value||'';
+    const dangerous=window.hifiveSafety?.isDestructive(form)??(/_delete$/.test(action)||['cancel_order','stripe_cancel','admin_catalog_banner_reset'].includes(action)||(action==='admin_customer_save'&&!form.elements.namedItem('active')?.checked));
+    const accept=dialog.querySelector('[data-confirm-accept]');
+    accept.classList.toggle('btn-danger',dangerous);
+    dialog.classList.toggle('is-danger',dangerous);
+    const defaultLabel=/_delete$/.test(action)?'Delete':action==='cancel_order'?'Cancel order':action==='stripe_cancel'?'Close checkout':'Confirm';
+    dialog.querySelector('#confirm-title').textContent=form.dataset.confirmTitle||(dangerous?(action==='cancel_order'?'Cancel this order?':/_delete$/.test(action)?'Delete this record?':action==='stripe_cancel'?'Close unpaid checkout?':'Confirm this change?'):'Please confirm');
+    accept.textContent = form.dataset.confirmLabel || defaultLabel;
+    dialog.querySelector('[data-confirm-cancel]').textContent = form.dataset.confirmCancelLabel || (dangerous?(action==='cancel_order'?'Keep order':/_delete$/.test(action)?'Keep record':action==='stripe_cancel'?'Keep checkout':'Go back'):'Cancel');
     dialog.querySelector('#confirm-message').textContent = message;
     dialog.showModal();
   });

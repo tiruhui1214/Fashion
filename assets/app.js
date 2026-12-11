@@ -1,4 +1,5 @@
 'use strict';
+
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const decorativeAnimations = new Set();
@@ -61,7 +62,53 @@ if (hero && slides.length > 1) {
   hero.addEventListener('dragstart', event => { if (!event.target.closest('a')) event.preventDefault(); });
   paint();
 }
-window.hifiveInitBannerPreview=(scope=document)=>{const bannerForm=scope.querySelector('[data-banner-form]');if(!bannerForm||bannerForm.dataset.previewReady)return;bannerForm.dataset.previewReady='1';const preview=bannerForm.querySelector('[data-banner-preview]');let objectURL;bannerForm.addEventListener('input',e=>{preview.style.color=bannerForm.elements.text_color.value;preview.querySelector('[data-preview-title]').textContent=bannerForm.elements.title.value||'Your heading';preview.querySelector('[data-preview-subtitle]').textContent=bannerForm.elements.subtitle.value||'Supporting text';preview.querySelector('div').style.textAlign=bannerForm.elements.alignment.value;});bannerForm.elements.image.addEventListener('change',e=>{const file=e.target.files[0];if(file&&['image/jpeg','image/png','image/webp'].includes(file.type)){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(file);preview.querySelector('img').src=objectURL;}});};
+window.hifiveInitBannerPreview = (scope = document) => {
+  const form = scope.querySelector('[data-banner-form]');
+  if (!form || form.dataset.previewReady) return;
+  form.dataset.previewReady = '1';
+  const previews = [...form.querySelectorAll('[data-banner-preview]')];
+  const localImages = new Map();
+  const accepted = ['image/jpeg', 'image/png', 'image/webp'];
+
+  const render = () => {
+    const desktop = localImages.get('desktop') || previews[0].querySelector('img').dataset.savedSource;
+    previews.forEach(preview => {
+      const device = preview.dataset.bannerPreview;
+      const image = preview.querySelector('img');
+      const source = localImages.get(device) || image.dataset.savedSource || desktop;
+      if (image.getAttribute('src') !== source) image.setAttribute('src', source);
+      preview.style.color = form.elements.text_color.value;
+      preview.querySelector('div').style.textAlign = form.elements.alignment.value;
+      preview.querySelector('[data-preview-title]').textContent = form.elements.title.value || 'Your heading';
+      const subtitle = preview.querySelector('[data-preview-subtitle]');
+      subtitle.textContent = form.elements.subtitle.value;
+      subtitle.hidden = form.elements.placement.value === 'hero' || !subtitle.textContent;
+      const button = preview.querySelector('[data-preview-button]');
+      button.textContent = form.elements.button_text.value ? form.elements.button_text.value + ' →' : '';
+    });
+  };
+  form.addEventListener('input', render);
+  [['desktop', 'image'], ['mobile', 'mobile_image']].forEach(([device, name]) => {
+    form.elements[name].addEventListener('change', event => {
+      const previous = localImages.get(device);
+      if (previous) URL.revokeObjectURL(previous);
+      const file = event.target.files[0];
+      if (file && accepted.includes(file.type) && file.size <= 5 * 1024 * 1024 && form.isConnected) {
+        localImages.set(device, URL.createObjectURL(file));
+      } else {
+        localImages.delete(device);
+      }
+      render();
+    });
+  });
+  const observer = new MutationObserver(() => {
+    if (form.isConnected) return;
+    localImages.forEach(source => URL.revokeObjectURL(source));
+    observer.disconnect();
+  });
+  observer.observe(form.closest('.admin-main') || document.body, { childList: true, subtree: true });
+  render();
+};
 window.hifiveInitBannerPreview();
 
 // Keyboard navigation and motion are progressive enhancements; all content remains visible without JS.
@@ -190,6 +237,7 @@ if (selectionForm) {
     toast.append(text, close); document.body.append(toast);
   };
   document.addEventListener('submit', async event => {
+    if (event.defaultPrevented) return;
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || form.elements.namedItem('action')?.value !== 'wishlist') return;
     event.preventDefault();
@@ -207,6 +255,7 @@ if (selectionForm) {
       });
       if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Please sign in again and retry saving this item.');
       const data = await response.json();
+      if(response.status===401&&data.login_url){window.hifiveNavigation?.save();location.assign(data.login_url);return;}
       if (!response.ok || !data.ok) throw new Error(data.message || 'Could not update your wishlist. Please try again.');
       document.querySelectorAll('form').forEach(other => {
         if (other.elements.namedItem('action')?.value !== 'wishlist' || other.elements.namedItem('id')?.value !== id) return;
@@ -221,6 +270,25 @@ if (selectionForm) {
         if (control?.dataset.wishlistName) control.setAttribute('aria-label', `${data.saved ? 'Remove' : 'Save'} ${control.dataset.wishlistName} ${data.saved ? 'from' : 'to'} wishlist`);
         const label = control?.querySelector('[data-wishlist-label]'); if (label) label.textContent = data.saved ? 'Saved to wishlist' : 'Save to wishlist';
       });
+      if (data.saved && button?.isConnected && button.animate &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const bounds = button.getBoundingClientRect();
+        for (let index = 0; index < 8; index++) {
+          const particle = document.createElement('span');
+          particle.className = 'wishlist-particle';
+          particle.setAttribute('aria-hidden', 'true');
+          particle.style.left = (bounds.left + bounds.width / 2) + 'px';
+          particle.style.top = (bounds.top + bounds.height / 2) + 'px';
+          document.body.append(particle);
+          const angle = index * Math.PI / 4;
+          const distance = index % 2 ? 23 : 32;
+          const animation = particle.animate([
+            {opacity: 1, transform: 'translate(-50%, -50%) scale(.65)'},
+            {opacity: 0, transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(.2)`}
+          ], {duration: 390, easing: 'ease-out'});
+          animation.finished.then(() => particle.remove(), () => particle.remove());
+        }
+      }
       const grid = document.querySelector('[data-wishlist-grid]');
       if (grid && !data.saved) {
         const card = form.closest('.product-card');

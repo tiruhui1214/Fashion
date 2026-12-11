@@ -1,18 +1,22 @@
 <?php
 
 require_once __DIR__.'/review-query.php';
+require_once __DIR__.'/review-photos.php';
+require_once __DIR__.'/review-replies.php';
+require_once __DIR__.'/navigation.php';
 
 $reviewFilters=review_filters($_GET);
 
 $pid=(int)$p['id'];$summary=$productRating??review_summary($pid);
 
 $own=$currentUser?one('SELECT * FROM reviews WHERE product_id=? AND user_id=? AND customer_deleted=0',[$pid,$currentUser['id']]):null;
+$reviewLocked=!empty($own['is_hidden']);
 
 $eligible=$currentUser&&one("SELECT o.id FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.user_id=? AND i.product_id=? AND o.status='Completed' LIMIT 1",[$currentUser['id'],$pid]);
 
 ?>
 
-<section class="container section reviews" id="reviews"><p class="eyebrow">YOUR EVERYDAY STORIES</p><h2>Reviews</h2>
+<section class="container section reviews" id="reviews"><h2>Reviews</h2>
 
 <p><strong><?=number_format((float)$summary['average_rating'],1)?> / 5</strong> · <?=(int)$summary['review_count']?> reviews</p>
 
@@ -21,6 +25,9 @@ $eligible=$currentUser&&one("SELECT o.id FROM orders o JOIN order_items i ON i.o
 $reviewQuery=review_public_query($pid,$reviewFilters);
 
 $reviews=all($reviewQuery['sql'],$reviewQuery['params']);
+$replies=review_replies_for($reviews);
+$reviewPhotos=review_photo_tokens($own?array_merge($reviews,[$own]):$reviews);
+$ownPhoto=$reviewPhotos[$own['id']??0]??null;
 
 $reviewContext=[];
 
@@ -56,14 +63,43 @@ foreach(($variants??[]) as $reviewVariant){
 
 <?php if(!$reviews):?><p><?=(int)$summary['review_count']===0?'No published reviews yet.':'No reviews match this rating. Choose another rating or clear the review filters.'?></p><?php endif;?>
 
-<?php foreach($reviews as $r):?><article class="review"><strong><?=e($r['name'])?></strong><span><?=str_repeat('★',(int)$r['rating'])?></span><p><?=e($r['comment'])?></p></article><?php endforeach;?>
+<?php $ownShown=false;foreach($reviews as $r):?><article class="review"><strong><?=e($r['name'])?></strong><span><?=str_repeat('★',(int)$r['rating'])?></span><p><?=e($r['comment'])?></p>
+<?php if(isset($reviewPhotos[$r['id']])):$photoUrl=review_photo_url($reviewPhotos[$r['id']]);?>
+<a class="review-photo-link" href="<?=e($photoUrl)?>" data-review-photo-open aria-label="Enlarge review photo by <?=e($r['name'])?>">
+    <img class="review-photo-thumb" src="<?=e($photoUrl)?>" alt="Review photo by <?=e($r['name'])?>" width="96" height="96" loading="lazy">
+</a>
+<?php endif;?>
+<?php if(isset($replies[$r['id']])):?>
+<div class="review-reply"><strong>HIFIVE reply</strong><p><?=e($replies[$r['id']])?></p></div>
+<?php endif;?>
+<?php if($own && (int)$own['id']===(int)$r['id']):$ownShown=true;require __DIR__.'/review-editor.php';endif;?>
+</article><?php endforeach;?>
 
-<?php if($eligible):?>
+<?php if(array_intersect_key($reviewPhotos,array_flip(array_column($reviews,'id')))):?>
+<dialog class="review-photo-dialog" data-review-photo-dialog aria-label="Review photo">
+    <form method="dialog"><button type="submit" aria-label="Close review photo" autofocus>&times;</button></form>
+    <img alt="">
+</dialog>
+<?php endif;?>
 
-<?php if($own&&$own['is_hidden']):?><p class="notice info">Your review is hidden by moderation. Editing it does not automatically publish it.</p><?php endif;?>
-
-<form method="post" class="form-grid narrow"><?=token()?><input type="hidden" name="action" value="review"><input type="hidden" name="product_id" value="<?=$pid?>"><fieldset class="rating-field"><legend>Your rating</legend><div class="rating-stars"><?php for($i=5;$i>=1;$i--):?><label class="rating-choice"><input type="radio" name="rating" value="<?=$i?>" required <?=(int)($old['rating']??$own['rating']??5)===$i?'checked':''?>><span aria-hidden="true">★</span><span class="sr-only"><?=$i?> <?=$i===1?'star':'stars'?></span></label><?php endfor;?></div></fieldset><label>Your review<textarea name="comment" maxlength="1500" required><?=old('comment',$own['comment']??'')?></textarea></label><button class="btn"><?=$own?'Update review':'Save review'?></button></form>
-
-<?php elseif($currentUser):?><p>Reviews are available after a completed purchase of this product.</p><?php else:?><a href="<?=e(url('login'))?>">Sign in to review a completed purchase.</a><?php endif;?>
-
-<?php if($own):?><form method="post" data-confirm="Delete your review?"><?=token()?><input type="hidden" name="action" value="review_delete"><input type="hidden" name="product_id" value="<?=$pid?>"><button class="text-button">Delete my review</button></form><?php endif;?></section>
+<?php if(!$ownShown):?>
+    <?php if($own):?>
+    <div class="review review-own-summary">
+        <h3>Your review</h3>
+        <p><?=e((string)$own['rating'])?> / 5 · <?=e($reviewLocked?$own['comment']:mb_strimwidth($own['comment'],0,120,'…'))?><?php if($ownPhoto&&!$reviewLocked):?> · 1 photo<?php endif;?></p>
+        <?php if($reviewLocked):?>
+        <?php if($ownPhoto):?><img class="review-photo-thumb" src="<?=e(review_photo_url($ownPhoto))?>" alt="Your review photo" width="96" height="96"><?php endif;?>
+        <?php if(review_awaits_moderation($own)):?>
+        <p class="notice info"><strong>Pending moderation</strong><br>Your new review will be visible to shoppers after an administrator approves it.</p>
+        <?php else:?>
+        <p class="notice info"><strong>Hidden by admin</strong><br>An administrator has hidden your review. Shoppers can’t see it, and you can’t edit it until the review is restored.</p>
+        <?php endif;?>
+        <?php endif;?>
+        <?php require __DIR__.'/review-editor.php';?>
+    </div>
+    <?php elseif($eligible):require __DIR__.'/review-editor.php';?>
+    <?php elseif($currentUser):?><p>Reviews are available after a completed purchase of this product.</p>
+    <?php else:?><a href="<?=e(navigation_login_url('customer',url('product',array_merge(['id'=>$pid],array_filter(array_intersect_key($_GET,array_flip(['stars','sort','variant_id','color','from'])),fn($value)=>is_scalar($value)))).'#reviews'))?>">Sign in to review a completed purchase.</a>
+    <?php endif;?>
+<?php endif;?>
+</section>

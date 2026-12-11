@@ -5,9 +5,9 @@ import posixpath
 import subprocess
 import tempfile
 
-ROOT_FILES = {"index.php", "setup.php", ".htaccess", "config.example.php", "ai.example.php", "payment.example.php", "stripe-webhook.php"}
+ROOT_FILES = {"index.php", "setup.php", ".htaccess", "config.example.php", "auth.example.php", "ai.example.php", "payment.example.php", "stripe-webhook.php"}
 APP_DIRS = {"app", "assets", "database"}
-PRIVATE_NAMES = {"config.local.php", "ai.local.php", "payment.local.php", ".installed", "sftp.json"}
+PRIVATE_NAMES = {"config.local.php", "auth.local.php", "ai.local.php", "payment.local.php", ".installed", "sftp.json"}
 
 
 def allowed(path):
@@ -63,7 +63,7 @@ def main():
             with client.open_sftp() as sftp:
                 sftp.get_channel().settimeout(60)
                 # Refuse a wrong/uninitialised destination before uploading anything.
-                for name in ("index.php", "config.local.php", ".installed"):
+                for name in ("index.php", "config.local.php", "auth.local.php", ".installed"):
                     sftp.stat(posixpath.join(remote, name))
                 directories = {remote}
                 for file in files:
