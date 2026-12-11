@@ -87,9 +87,9 @@ elseif(in_array($action,['admin_gallery_add','admin_gallery_save'],true)){
  query('DELETE FROM product_images WHERE id=?',[$id]);flash('Product photo removed.');go('admin',admin_list_return('inventory',['product_id'=>(int)$photo['product_id']]));
 }
 elseif($action==='admin_order_delete'){
- db()->beginTransaction();$order=one('SELECT * FROM orders WHERE id=? FOR UPDATE',[$id]);
- if(($order['payment_provider']??'')==='stripe')throw new RuntimeException('Stripe test orders are retained for payment audit.');
- if(!$order||$order['status']!=='Cancelled')throw new RuntimeException('Only cancelled demonstration orders can be deleted.');
+ db()->beginTransaction();
+ $order=one('SELECT o.*,p.payment_status AS recorded_payment_status,p.paid_at AS recorded_paid_at FROM orders o LEFT JOIN payments p ON p.order_id=o.id WHERE o.id=? FOR UPDATE',[$id]);
+ if(!$order||!admin_order_can_delete($order))throw new RuntimeException('Only cancelled simulated orders and cancelled unpaid Stripe test orders can be deleted.');
  query('DELETE FROM orders WHERE id=?',[$id]);db()->commit();$section='orders';
 }elseif($action==='admin_settings_save'){
  $email=text_input('contact_email',190);if(!filter_var($email,FILTER_VALIDATE_EMAIL))throw new FormValidationException('Enter a valid contact email.',['contact_email'=>'Enter a valid email address.']);

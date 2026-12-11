@@ -207,5 +207,15 @@ function stripe_handle_event(array $event,?callable $request=null):string {
  if(($object['object']??'')!=='checkout.session'||!preg_match('/^cs_test_[A-Za-z0-9]+$/D',(string)($object['id']??''))||!preg_match('/^evt_[A-Za-z0-9]+$/D',(string)($event['id']??'')))throw new RuntimeException('Invalid payment notification.');
  if(one('SELECT event_id FROM stripe_events WHERE event_id=?',[$event['id']]))return 'duplicate';
  $session=stripe_request($request,'GET','/checkout/sessions/'.$object['id']);
- stripe_apply_session($session,$event['id'],$event['type']);return 'processed';
+ try{
+  stripe_apply_session($session,$event['id'],$event['type']);return 'processed';
+ }catch(RuntimeException $e){
+  // An expiry notification can arrive after the administrator deletes the closed order.
+  $orderId=filter_var($session['metadata']['order_id']??null,FILTER_VALIDATE_INT);
+  if($event['type']==='checkout.session.expired'&&$orderId>0
+      &&($session['id']??null)===$object['id']&&($session['livemode']??null)===false
+      &&($session['status']??'')==='expired'&&($session['payment_status']??'')==='unpaid'
+      &&!one('SELECT id FROM orders WHERE id=?',[$orderId]))return 'ignored';
+  throw $e;
+ }
 }

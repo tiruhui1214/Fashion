@@ -12,6 +12,17 @@ function to_cents(string $value): int {
     return (int)$whole*100+(int)str_pad($fraction,2,'0');
 }
 function from_cents(int $value): string {return intdiv($value,100).'.'.str_pad((string)($value%100),2,'0',STR_PAD_LEFT);}
+function admin_order_can_delete(array $order): bool {
+    if (($order['status'] ?? '') !== 'Cancelled') return false;
+    if (($order['payment_provider'] ?? 'simulated') !== 'stripe') return true;
+
+    return ($order['payment_status'] ?? '') === 'Cancelled'
+        && ($order['recorded_payment_status'] ?? '') === 'Cancelled'
+        && empty($order['paid_at'])
+        && empty($order['recorded_paid_at'])
+        && empty($order['stripe_payment_intent'])
+        && (int)($order['stock_reserved'] ?? 1) === 0;
+}
 function discount_cents(int $subtotal,string $rate): int {
     $basis=to_cents($rate);
     if($basis<=0||$basis>10000)throw new InvalidArgumentException('Invalid discount percentage.');
