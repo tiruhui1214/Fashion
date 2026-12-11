@@ -3,7 +3,7 @@ declare(strict_types=1);
 class AssistantHistoryConflict extends RuntimeException {}
 final class AssistantHistoryStore {
  public function __construct(private PDO $pdo){}
- private function run(string $sql,array $params=[]):PDOStatement{$s=$this->pdo->prepare($sql);$s->execute($params);return $s;}
+ private function run(string $sql,array $params=[]):PDOStatement{if($this->pdo instanceof EntityStore)return $this->pdo->run($sql,$params);$s=$this->pdo->prepare($sql);$s->execute($params);return $s;}
  public function available():bool{try{$this->run('SELECT id,user_id,state_json,is_archived,revision FROM assistant_conversations LIMIT 0');return true;}catch(PDOException $e){return false;}}
  private function decode(array $row):array{
   $state=json_decode($row['state_json'],true,64,JSON_THROW_ON_ERROR);

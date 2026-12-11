@@ -1,5 +1,5 @@
 /* Progressive motion, retaining HIFIVE's existing fonts and palette. */
-@view-transition { navigation:auto; }
+
 ::view-transition-old(root) { animation:none; mix-blend-mode:normal; }
 ::view-transition-new(root) { animation:page-in .24s ease both; mix-blend-mode:normal; }
 @keyframes page-out { to { opacity:0; } }

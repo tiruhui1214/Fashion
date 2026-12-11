@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 function google_config(): array {
+    if(getenv('HIFIVE_LOCAL_ID_PREVIEW')==='1')return ['google_enabled'=>false,'email_enabled'=>false];
     $file=ROOT.'/auth.local.php';
     return is_file($file)?require $file:require ROOT.'/auth.example.php';
 }
