@@ -1,12 +1,15 @@
 <?php
 // Shared context links use existing routes; no duplicate product/image storage.
-function admin_product_navigation(array $product,string $active,array $returnParams=[]): void {
+function admin_product_navigation(array $product,string $active): void {
  $id=(int)$product['id'];
- $details=url('admin',array_merge($returnParams,['section'=>'products','edit'=>$id]));
- $inventory=url('admin',['section'=>'inventory','product_id'=>$id]);
+ $details=url('admin',product_details_params($id));
+ $inventory=url('admin',inventory_params($id,['list_page'=>max(1,(int)scalar_value($_GET,$active==='inventory'?'list_page':'variant_page','1'))]));
+ $standalone=$active==='inventory' && product_context()['source']==='inventory';
+ $pickerRoot=$standalone && !isset($_GET['edit']) && !isset($_GET['restock']) && !isset($_GET['gallery_edit']);
+ $back=$standalone?$inventory: url('admin',product_back_params($id));
  ?>
  <section class="admin-workspace-context" aria-label="Product workspace">
-  <a class="text-link admin-back-link" href="<?=e(url('admin',$returnParams+['section'=>'products']))?>" aria-label="Back to products">← Back</a>
+  <?php if(!$pickerRoot):?><a class="text-link admin-back-link" href="<?=e($back)?>" aria-label="Back">← Back</a><?php endif;?>
   <p class="admin-workspace-title"><?=e($product['name'])?></p>
   <nav class="admin-workspace-tabs" aria-label="Product management">
    <a href="<?=e($details)?>" <?=$active==='details'?'aria-current="page"':''?>>Details</a>

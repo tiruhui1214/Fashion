@@ -19,14 +19,18 @@ $products = array_column(all('SELECT id, name FROM products ORDER BY name'), 'na
 $requestedProductId = filter_var($_GET['product_id'] ?? null, FILTER_VALIDATE_INT) ?: null;
 $productId = (int)($restocking['product_id'] ?? $requestedProductId ?? $editing['product_id'] ?? array_key_first($products) ?? 0);
 $variantPaging=admin_page_window((int)(one('SELECT COUNT(*) n FROM variants WHERE product_id=?',[$productId])['n']??0),$_GET['list_page']??1);
-$inventoryUrl = url('admin', ['section' => 'inventory', 'product_id' => $productId]);
+$inventoryUrl = url('admin',inventory_params($productId,['list_page'=>$variantPaging['page']]));
 $galleryId=max(0,(int)scalar_value($_GET,'gallery_edit','0'));
 $galleryEditing=$galleryId?one('SELECT * FROM product_images WHERE id=? AND product_id=?',[$galleryId,$productId]):null;
 ?>
-<?php $workspaceProduct=$productId?one('SELECT id,name FROM products WHERE id=?',[$productId]):null;
-if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
+<?php $workspaceProduct=$productId?one('SELECT p.id,p.name,p.active,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=?',[$productId]):null;
+if(!$workspaceProduct || ($editing && (int)$editing['product_id']!==$productId)){
+    echo '<p>Choose an available product from <a class="text-link" href="'.e(url('admin',['section'=>'products'])).'">Products</a>.</p>';return;
+}
+$sizes=department_size_options($workspaceProduct['department']);
+admin_product_navigation($workspaceProduct,'inventory'); ?>
 
-<?php if (!$editId && !$restockId && !$galleryId && (!$requestedProductId || ($_GET['source']??'')==='inventory')): ?>
+<?php if (!$editId && !$restockId && !$galleryId && product_context()['source']==='inventory'): ?>
 <form method="get" class="inline-form inventory-product-toolbar" data-auto-filter>
     <input type="hidden" name="page" value="admin">
     <input type="hidden" name="section" value="inventory">
@@ -48,7 +52,7 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
         <h2>Add Stock</h2>
         <p><strong><?=e($restocking['product_name'])?></strong> · <?=e($restocking['color'] . ' / ' . $restocking['size'])?></p>
         <p>Current stock: <strong><?=(int)$restocking['stock']?></strong></p>
-        <form method="post" class="inline-form" id="inventory-restock">
+        <form method="post" class="inline-form" id="inventory-restock" data-guard-edits>
             <?php admin_hidden('admin_variant_restock', 'inventory', (int)$restocking['id']); ?>
             <input type="hidden" name="restock_request_id" value="<?=e($requestId)?>">
             <label>Quantity to Add
@@ -67,14 +71,15 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
 
 <div class="admin-split admin-editor-layout"><details class="admin-card admin-editor" id="admin-variant-editor" <?=($editing||isset($_GET['add'])||($old['action']??'')==='admin_variant_save')?'open':''?>>
         <summary><?=$editing ? 'Edit variant' : 'Add variant'?></summary><div class="admin-editor-content">
-        <form method="post" enctype="multipart/form-data" class="form-grid">
+        <form data-guard-edits method="post" action="<?=e(url('admin',inventory_params($productId,['list_page'=>$variantPaging['page']]+($editing?['edit'=>$editId]:[]))))?>" enctype="multipart/form-data" class="form-grid">
             <?php
             admin_hidden('admin_variant_save', 'inventory', (int)($editing['id'] ?? 0));
-            aselect('product_id', 'Product', $products, $editing['product_id'] ?? $productId);
+            echo '<input type="hidden" name="product_id" value="'.$productId.'">';
             afield('color', 'Colour name', $editing['color'] ?? '');
             afield('hex', 'Colour swatch', $editing['hex'] ?? '#89947E', 'color');
-            $sizes = size_options();
-            aselect('size', 'Size', array_combine($sizes, $sizes), $editing['size'] ?? 'M');
+            $defaultSize=$editing['size']??(in_array('M',$sizes,true)?'M':$sizes[0]);
+            if(!in_array($defaultSize,$sizes,true))echo '<p role="alert">Choose a new size for this department.</p>';
+            aselect('size','Size',[''=>'Choose size']+array_combine($sizes,$sizes),$defaultSize);
             afield('sku', 'Unique SKU', $editing['sku'] ?? '');
             if (!$editing):
                 $initialStock = is_string($old['stock'] ?? null) ? $old['stock'] : '12';
@@ -112,8 +117,8 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
                                 <?php if(!$variant['active']):?><span class="badge">Disabled</span><?php elseif((int)$variant['stock']===0):?><span class="badge">Out of stock</span><?php elseif($variant['stock'] <= $variant['minimum_stock_level']):?><span class="badge">Low stock</span><?php endif;?>
                             </td>
                             <td>
-                                <a href="<?=e(url('admin', ['section' => 'inventory', 'product_id' => $productId, 'restock' => $variant['id'], 'list_page'=>$variantPaging['page']]))?>">Add Stock</a>
-                                <a href="<?=e(url('admin', ['section' => 'inventory', 'edit' => $variant['id'], 'list_page'=>$variantPaging['page'], 'product_id' => $productId]))?>">Edit</a>
+                                <a href="<?=e(url('admin', product_context()+['section' => 'inventory', 'product_id' => $productId, 'restock' => $variant['id'], 'list_page'=>$variantPaging['page']]))?>">Add Stock</a>
+                                <a href="<?=e(url('admin', product_context()+['section' => 'inventory', 'edit' => $variant['id'], 'list_page'=>$variantPaging['page'], 'product_id' => $productId]))?>">Edit</a>
                                 <?php delete_form('admin_variant_delete', 'inventory', (int)$variant['id']); ?>
                             </td>
                         </tr>
@@ -125,18 +130,17 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
     </section>
 </div>
 <section class="admin-card inventory-images">
-        <?php if ($workspaceProduct) require __DIR__.'/admin-model-image.php'; ?>
         <details class="admin-gallery-editor" <?=($galleryEditing||in_array($old['action']??'',['admin_gallery_add','admin_gallery_save'],true))?'open':''?>><summary>Product gallery · model / detail photos</summary><div class="admin-editor-content">
         <div class="gallery-admin">
             <?php foreach (all('SELECT * FROM product_images WHERE product_id=?', [$productId]) as $image): ?>
                 <article <?=($galleryEditing && (int)$image['id']===$galleryId)?'class="admin-gallery-current"':''?>>
                     <img src="<?=e(safe_image($image['image']))?>" alt="<?=e($image['color'])?>">
                     <p><?=e($image['color'])?></p>
-                    <div class="gallery-photo-actions"><a class="text-link" href="<?=e(url('admin',['section'=>'inventory','product_id'=>$productId,'gallery_edit'=>$image['id'],'list_page'=>$variantPaging['page']]))?>">Edit photo</a><?php delete_form('admin_gallery_delete', 'inventory', (int)$image['id']); ?></div>
+                    <div class="gallery-photo-actions"><a class="text-link" href="<?=e(url('admin',product_context()+['section'=>'inventory','product_id'=>$productId,'gallery_edit'=>$image['id'],'list_page'=>$variantPaging['page']]))?>">Edit photo</a><?php delete_form('admin_gallery_delete', 'inventory', (int)$image['id']); ?></div>
                 </article>
             <?php endforeach; ?>
         </div>
-        <form method="post" enctype="multipart/form-data" class="form-grid">
+        <form data-guard-edits method="post" enctype="multipart/form-data" class="form-grid">
             <?php if($galleryId&&!$galleryEditing):?><p class="notice error">Photo not found for this product.</p><?php endif;?>
             <h3><?=$galleryEditing?'Edit detail photo':'Add detail photo'?></h3>
             <?php admin_hidden($galleryEditing?'admin_gallery_save':'admin_gallery_add', 'inventory',(int)($galleryEditing['id']??0)); ?>
@@ -150,4 +154,8 @@ if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
             <?php if($galleryEditing):?><a class="text-link" href="<?=e($inventoryUrl)?>">Cancel editing / add another photo</a><?php endif;?>
         </form>
     </div></details>
+    <?php require __DIR__.'/admin-model-image.php'; ?>
 </section>
+<?php if(!$workspaceProduct['active'] && one('SELECT id FROM variants WHERE product_id=? AND active=1 AND size IN ('.implode(',',array_fill(0,count($sizes),'?')).') LIMIT 1',[$productId,...$sizes])): ?>
+<footer class="admin-product-save"><a class="btn" href="<?=e(url('admin',product_details_params($productId)))?>#publish-product">Review &amp; publish</a></footer>
+<?php endif; ?>

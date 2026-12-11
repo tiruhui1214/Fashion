@@ -18,10 +18,15 @@ if($action==='admin_customer_save'){
     flash('Customer saved.');go('admin',admin_list_return('customers'));
 }
 if($action==='admin_product_save'){
-    $category=integer_input('category_id',1);if(!one('SELECT id FROM categories WHERE id=?',[$category]))throw new FormValidationException('Choose a category.',['category_id'=>'Choose an existing category.']);
+    $category=integer_input('category_id',1);$targetCategory=one('SELECT id,department FROM categories WHERE id=?',[$category]);if(!$targetCategory)throw new FormValidationException('Choose a category.',['category_id'=>'Choose an existing category.']);
     $price=scalar_value($_POST,'price');try{$cents=to_cents($price);}catch(InvalidArgumentException $e){throw new FormValidationException('Enter a valid price with up to two decimal places.',['price'=>'Enter a valid price with up to two decimal places.']);}if($cents<1||$cents>99999999)throw new FormValidationException('Price must be RM 0.01–999999.99.',['price'=>'Enter a price between RM 0.01 and RM 999999.99.']);
     $published=$id && isset($_POST['active']);
-    if ($published && !one('SELECT id FROM variants WHERE product_id=? AND active=1 LIMIT 1',[$id])) {
+    $allowed=department_size_options($targetCategory['department']);
+    $marks=implode(',',array_fill(0,count($allowed),'?'));
+    if($id && one("SELECT p.id FROM products p JOIN categories c ON c.id=p.category_id JOIN variants v ON v.product_id=p.id WHERE p.id=? AND c.department<>? AND v.size NOT IN ($marks) LIMIT 1",[$id,$targetCategory['department'],...$allowed])){
+        throw new FormValidationException('Incompatible variant sizes.',['category_id'=>'Choose a department compatible with the existing sizes.']);
+    }
+    if ($published && !one("SELECT id FROM variants WHERE product_id=? AND active=1 AND size IN ($marks) LIMIT 1",[$id,...$allowed])) {
         throw new FormValidationException('Add an active variant before publishing.',['active'=>'Add an active colour and size variant first.']);
     }
     $values=[$category,text_input('name',150),from_cents($cents),text_input('description',10000),text_input('material',255),isset($_POST['featured'])?1:0,(int)$published];
@@ -35,8 +40,12 @@ if($action==='admin_product_save'){
         if(isset($_POST['show_in_new_in']))query('UPDATE products SET new_in_at=COALESCE(new_in_at,CURRENT_TIMESTAMP) WHERE id=?',[$createdProductId]);
         else query('UPDATE products SET new_in_at=NULL WHERE id=?',[$createdProductId]);
     }
-    if(!$id){flash('Product saved as a draft. Add its first variant, then publish it from Products.');go('admin',['section'=>'inventory','product_id'=>$createdProductId,'add'=>'1']);}
-    flash('Product saved.');go('admin',['section'=>'products','list_page'=>max(1,(int)scalar_value($_POST,'list_page','1')),'search'=>mb_substr(scalar_value($_POST,'list_search'),0,100)]);
+    if(!$id){
+        flash('Draft saved. Add an active variant, then choose Review & publish.');
+        go('admin',inventory_params($createdProductId,['add'=>1]));
+    }
+    flash('Product saved.');
+    go('admin',product_details_params($id));
 }
 if($action==='admin_product_delete'){
     db()->beginTransaction();one('SELECT id FROM products WHERE id=? FOR UPDATE',[$id]);
@@ -50,7 +59,7 @@ if ($action === 'admin_variant_restock') {
     $restock = restock_variant($variantId, $quantity, scalar_value($_POST, 'restock_request_id'));
     $message = $restock['already_recorded'] ? 'Restock already recorded.' : 'Restock saved.';
     flash($message . ' Current stock: ' . $restock['stock'] . '.');
-    go('admin', ['section' => 'inventory', 'product_id' => $restock['product_id'], 'list_page'=>max(1,(int)scalar_value($_POST,'list_page','1'))]);
+    go('admin', product_context()+['section' => 'inventory', 'product_id' => $restock['product_id'], 'list_page'=>max(1,(int)scalar_value($_POST,'list_page','1'))]);
 }
 if ($action === 'admin_variant_save') {
     require_once __DIR__ . '/inventory-restock.php';
@@ -59,15 +68,15 @@ if ($action === 'admin_variant_save') {
         throw new RuntimeException('Variant not found.');
     }
     $productId = integer_input('product_id', 1);
-    if (!one('SELECT id FROM products WHERE id=?', [$productId])) {
-        throw new RuntimeException('Product not found.');
-    }
-    if ($variant && (int)$variant['product_id'] !== $productId && one('SELECT id FROM order_items WHERE variant_id=? LIMIT 1', [$id])) {
-        throw new RuntimeException('A purchased variant cannot be moved to another product.');
+    $owner=one('SELECT p.id,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=?',[$productId]);
+    if (!$owner || ($variant && (int)$variant['product_id']!==$productId)
+        || (int)scalar_value($_GET,'product_id')!==$productId
+        || ($id && (int)scalar_value($_GET,'edit')!==$id)) {
+        throw new RuntimeException('Product or variant changed. Reopen the product and try again.');
     }
     $size = text_input('size', 10);
-    if (!in_array($size, size_options(), true)) {
-        throw new FormValidationException('Choose a valid size.',['size'=>'Choose a size from the list.']);
+    if (!in_array($size, department_size_options($owner['department']), true)) {
+        throw new FormValidationException('Choose a valid size.',['size'=>'Choose a size for this department.']);
     }
     $color = text_input('color', 60);
     $sku = text_input('sku', 80);
@@ -84,13 +93,13 @@ if ($action === 'admin_variant_save') {
     $minimumStock = integer_input('minimum_stock_level', 0, 100000);
     $image = upload('image', $variant['image'] ?? '', true);
     $values = [$productId, $color, $hex, $size, $sku, $image, $minimumStock, isset($_POST['active']) ? 1 : 0];
-    if ($variant && ((int)$variant['product_id']!==$productId || !isset($_POST['active']))) {
+    if ($variant && !isset($_POST['active'])) {
         require_alternative_published_variant((int)$variant['product_id'], $id);
     }
     if ($id) {
         query(
-            'UPDATE variants SET product_id=?,color=?,hex=?,size=?,sku=?,image=?,minimum_stock_level=?,active=? WHERE id=?',
-            [...$values, $id]
+            'UPDATE variants SET color=?,hex=?,size=?,sku=?,image=?,minimum_stock_level=?,active=? WHERE id=? AND product_id=?',
+            [...array_slice($values,1), $id, $productId]
         );
     } else {
         query(
@@ -99,10 +108,10 @@ if ($action === 'admin_variant_save') {
         );
     }
     flash('Variant saved.');
-    go('admin', ['section' => 'inventory', 'product_id' => $productId, 'list_page'=>max(1,(int)scalar_value($_POST,'list_page','1'))]);
+    go('admin', product_context()+['section' => 'inventory', 'product_id' => $productId, 'list_page'=>max(1,(int)scalar_value($_POST,'list_page','1'))]);
 }
 if($action==='admin_variant_delete'){
-    db()->beginTransaction();$variant=one('SELECT product_id FROM variants WHERE id=? FOR UPDATE',[$id]);if($variant)require_alternative_published_variant((int)$variant['product_id'],$id);ensure_deletable_variant($id);query('DELETE FROM variants WHERE id=?',[$id]);db()->commit();flash('Variant deleted.');go('admin',['section'=>'inventory','product_id'=>max(0,(int)scalar_value($_POST,'list_product_id')),'list_page'=>max(1,(int)scalar_value($_POST,'list_page','1'))]);
+    db()->beginTransaction();$variant=one('SELECT product_id FROM variants WHERE id=? FOR UPDATE',[$id]);if($variant)require_alternative_published_variant((int)$variant['product_id'],$id);ensure_deletable_variant($id);query('DELETE FROM variants WHERE id=?',[$id]);db()->commit();flash('Variant deleted.');go('admin',admin_list_return('inventory',['product_id'=>(int)($variant['product_id']??0)]));
 }
 if($action==='admin_review_moderate'){
     $hidden=integer_input('hidden',0,1);if(!one('SELECT id FROM reviews WHERE id=?',[$id]))throw new RuntimeException('Review not found.');

@@ -2,6 +2,12 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-11 - Product and inventory workflow
+
+- Preserve product search, pagination and entry context through editing and saving. Warn before leaving unsaved forms.
+- Bind variants to the current product and validate sizes against its department. Block incompatible department changes.
+- Keep saved details open, show gallery before New In and link eligible unpublished products to publication controls.
+
 ## 2026-12-11 - Admin inventory and content navigation
 
 - Keep the product picker in standalone Inventory and flag models not featured in New In.

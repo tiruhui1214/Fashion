@@ -81,6 +81,13 @@ elseif($action==='admin_category_save'){
  $dep=text_input('department',10);if(!in_array($dep,['Women','Men','Kids'],true))throw new RuntimeException('Invalid department.');
  $values=[$dep,text_input('name',80)];
  preserve_department_card_images();
+ if($id){
+     $sizes=department_size_options($dep);
+     $marks=implode(',',array_fill(0,count($sizes),'?'));
+     if(one("SELECT p.id FROM products p JOIN categories c ON c.id=p.category_id JOIN variants v ON v.product_id=p.id WHERE c.id=? AND c.department<>? AND v.size NOT IN ($marks) LIMIT 1",[$id,$dep,...$sizes])){
+         throw new FormValidationException('Incompatible product sizes.',['department'=>'Existing products have sizes outside this department.']);
+     }
+ }
  if($id)query('UPDATE categories SET department=?,name=? WHERE id=?',array_merge($values,[$id]));else query('INSERT INTO categories(department,name,image) VALUES(?,?,?)',array_merge($values,['assets/category-'.strtolower($dep).'.svg']));$section='categories';
 }elseif($action==='admin_category_delete'){preserve_department_card_images();query('DELETE FROM categories WHERE id=?',[$id]);$section='categories';}
 elseif(in_array($action,['admin_gallery_add','admin_gallery_save'],true)){

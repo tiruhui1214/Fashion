@@ -9,7 +9,7 @@ $selectedColour = $old['model_color'] ?? $_GET['model_color'] ?? '';
 <details class="admin-gallery-editor model-editor" <?= $selectedColour!==''?'open':'' ?>>
     <summary>New In model image<?php if ($notFeatured): ?> <span class="badge">Not featured</span><?php endif; ?></summary>
     <?php if ($notFeatured): ?>
-        <p>Enable “Show in New In” in <a class="text-link" href="<?=e(url('admin',['section'=>'products','edit'=>$productId]))?>">Details</a> to feature this model.</p>
+        <p>Enable “Show in New In” in <a class="text-link" href="<?=e(url('admin',product_details_params($productId)))?>">Details</a> to feature this model.</p>
     <?php endif; ?>
     <?php if (!$modelReady): ?>
         <p>Import 20261211_new_in_model_images.sql to enable model uploads.</p>
@@ -19,7 +19,7 @@ $selectedColour = $old['model_color'] ?? $_GET['model_color'] ?? '';
     <div class="admin-editor-content model-layout" data-model-editor>
         <div class="model-preview"><img hidden alt="New In model preview"><span>No image</span></div>
         <div class="model-fields">
-            <form method="post" enctype="multipart/form-data" class="form-grid">
+            <form data-guard-edits method="post" enctype="multipart/form-data" class="form-grid">
                 <?php admin_hidden('admin_model_save','inventory',$productId); ?>
                 <label>Colour
                     <select name="model_color" required>

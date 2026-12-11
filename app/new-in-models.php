@@ -72,5 +72,5 @@ function save_model_image(int $productId, bool $remove): void {
         throw $error;
     }
     flash($remove?'Model image removed.':'Model image saved.');
-    go('admin',['section'=>'inventory','product_id'=>$productId,'model_color'=>$colour]);
+    go('admin',admin_list_return('inventory',['product_id'=>$productId,'model_color'=>$colour]));
 }

@@ -9,6 +9,6 @@ function admin_stock_alerts():array {
 function render_stock_alert_items(array $alerts):void {
     if(!$alerts['count']){echo '<p class="stock-alert-empty">No low-stock items.</p>';return;}
     echo '<ul>';
-    foreach($alerts['items'] as $item){$stock=(int)$item['stock'];echo '<li><div><strong>'.e($item['name']).'</strong><span>'.e($item['color'].' / '.$item['size']).'</span><span class="stock-warning '.($stock===0?'stock-empty':'').'">'.e($stock===0?'Out of stock':$stock.' left').'</span></div><a class="text-link" href="'.e(url('admin',['section'=>'inventory','product_id'=>$item['product_id'],'restock'=>$item['id']])).'">Add stock ↗</a></li>';}
+    foreach($alerts['items'] as $item){$stock=(int)$item['stock'];echo '<li><div><strong>'.e($item['name']).'</strong><span>'.e($item['color'].' / '.$item['size']).'</span><span class="stock-warning '.($stock===0?'stock-empty':'').'">'.e($stock===0?'Out of stock':$stock.' left').'</span></div><a class="text-link" href="'.e(url('admin',['section'=>'inventory','source'=>'dashboard','range'=>in_array($_GET['range']??null,['7','year'],true)?$_GET['range']:'30','product_id'=>$item['product_id'],'restock'=>$item['id']])).'">Add stock ↗</a></li>';}
     echo '</ul>';if($alerts['count']>10)echo '<p class="stock-alert-empty">Showing the 10 lowest-stock variants.</p>';
 }

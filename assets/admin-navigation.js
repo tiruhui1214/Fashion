@@ -15,7 +15,22 @@
     const url = new URL(value, location.href);
     return url.origin === location.origin && url.pathname === location.pathname && url.searchParams.get('page') === 'admin' ? url : null;
   };
+  // Compare against the rendered controls, including file selections. Ignore CSRF and action metadata.
+  const changed = form => [...form.elements].some(el => {
+    if (!el.name || el.name === 'model_color' || el.type === 'hidden' || el.disabled) return false;
+    if (el.type === 'file') return el.files.length > 0;
+    if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+    if (el.type === 'color') return el.value !== (el.defaultValue || '#000000').toLowerCase();
+    if (el.tagName === 'SELECT') return el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected));
+    return el.matches('input,textarea') && el.value !== el.defaultValue;
+  });
+  const dirty = except => [...content.querySelectorAll('form[data-guard-edits]')].some(f => f !== except && changed(f));
+  const canLeave = except => !dirty(except) || window.confirm('Discard unsaved changes?');
+  window.addEventListener('beforeunload', event => {
+    if (!writing && dirty()) { event.preventDefault(); event.returnValue = true; }
+  });
   const rememberScroll = () => history.replaceState({ ...history.state, hifiveAdmin: true, scroll: scrollY }, '', location.href);
+  let renderedURL = location.href;
   rememberScroll(); history.scrollRestoration = 'manual';
   window.addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
   window.addEventListener('pageshow', () => { history.scrollRestoration = 'manual'; });
@@ -132,6 +147,7 @@
       }
       if (!write && finalURL.searchParams.get('section') === 'content' &&
           ['#banner-editor', '#department-editor'].includes(url.hash)) finalURL.hash = url.hash;
+      if (!write && finalURL.searchParams.get('section') === 'products' && url.hash === '#publish-product') finalURL.hash = url.hash;
       await drawerClosed;
       await window.hifiveAdminEditors?.closeAll();
       if (current !== sequence) return;
@@ -147,11 +163,12 @@
           rememberScroll(); history.pushState({ hifiveAdmin: true, scroll: restoreScroll ?? 0, orderListScroll }, '', finalURL);
         } else if (mode === 'replace') history.replaceState({ ...history.state, hifiveAdmin: true }, '', finalURL);
       }
+      renderedURL = location.href;
       syncNotices(doc);
       const hasErrors = enhance(doc, finalURL);
       if (!hasErrors) {
         if (!write) {
-          const editor = restoreScroll == null && ['#banner-editor', '#department-editor'].includes(finalURL.hash)
+          const editor = restoreScroll == null && ['#banner-editor', '#department-editor', '#publish-product'].includes(finalURL.hash)
             ? content.querySelector(finalURL.hash) : null;
           if (editor) editor.scrollIntoView({block:'start', behavior:'instant'});
           else window.scrollTo(0, restoreScroll ?? 0);
@@ -184,7 +201,7 @@
     const url = adminURL(link.href);
     if (!url || (url.hash && url.pathname + url.search === location.pathname + location.search)) return;
     event.preventDefault();
-    if (writing) return;
+    if (writing || !canLeave()) return;
     const orderPage = link.matches('[data-order-details-back]') ? link.closest('[data-order-details]') : null;
     load(url, {
       restoreScroll: orderPage ? history.state?.orderListScroll ?? null : null,
@@ -202,6 +219,10 @@
     const url = adminURL(event.submitter?.getAttribute('formaction') || form.getAttribute('action') || location.href);
     if (!url) return;
     event.preventDefault(); if (writing) return;
+    if (!canLeave(form)) {
+      if (form.matches('.inventory-product-toolbar')) form.reset();
+      return;
+    }
     let data;
     try { data = new FormData(form, event.submitter); }
     catch (_) { data = new FormData(form); if (event.submitter?.name) data.append(event.submitter.name, event.submitter.value); }
@@ -211,6 +232,10 @@
     } else load(url, { method, body: data, form, mode: 'replace' });
   });
   window.addEventListener('popstate', event => {
+    if (!writing && !canLeave()) {
+      history.pushState({hifiveAdmin:true,scroll:scrollY}, '', renderedURL);
+      return;
+    }
     const url = adminURL(location.href);
     if (!url) { location.reload(); return; }
     if (writing) queuedPop = { url, scroll: event.state?.scroll ?? 0 };

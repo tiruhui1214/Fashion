@@ -467,3 +467,6 @@
   .page-admin .homepage-banner-list .homepage-section-heading > .btn { padding-inline:12px; font-size:12px; }
   .page-admin .homepage-banner-list .homepage-section-heading > h2 { font-size:1rem; min-width:0; }
 }
+
+.page-admin #publish-product { scroll-margin-top:100px; }
+.page-admin .inventory-images + .admin-product-save { margin-top:20px; }
