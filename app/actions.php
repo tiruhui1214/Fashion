@@ -136,17 +136,20 @@ try {
         require_once __DIR__.'/review-photos.php';
         require_once __DIR__.'/review-replies.php';
         $productId = integer_input('product_id', 1);
+        $reviewId = integer_input('review_id', 1, 4294967295);
         $withPhotoTable = review_photo_available();
         $withReplyTable = review_replies_available();
-        if ($withPhotoTable || $withReplyTable) db()->beginTransaction();
-        query('UPDATE reviews SET customer_deleted=1 WHERE user_id=? AND product_id=?', [$uid, $productId]);
+        db()->beginTransaction();
+        one('SELECT id FROM users WHERE id=? FOR UPDATE', [$uid]);
+        $removed = query('UPDATE reviews SET customer_deleted=1 WHERE id=? AND user_id=? AND product_id=? AND customer_deleted=0', [$reviewId, $uid, $productId]);
+        if (!$removed->rowCount()) throw new RuntimeException('This review is no longer available to remove.');
         if ($withPhotoTable) {
-            query('DELETE rp FROM review_photos rp JOIN reviews r ON r.id=rp.review_id WHERE r.user_id=? AND r.product_id=?', [$uid, $productId]);
+            query('DELETE FROM review_photos WHERE review_id=?', [$reviewId]);
         }
         if ($withReplyTable) {
-            query('DELETE rr FROM review_replies rr JOIN reviews r ON r.id=rr.review_id WHERE r.user_id=? AND r.product_id=?', [$uid, $productId]);
+            query('DELETE FROM review_replies WHERE review_id=?', [$reviewId]);
         }
-        if ($withPhotoTable || $withReplyTable) db()->commit();
+        db()->commit();
         flash('Review removed.');
         if (($_GET['page'] ?? '') === 'account')
             go('account', ['tab' => 'reviews']);

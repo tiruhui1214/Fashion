@@ -9,9 +9,8 @@ $reviewFilters=review_filters($_GET);
 
 $pid=(int)$p['id'];$summary=$productRating??review_summary($pid);
 
-$customerReview=$currentUser?one('SELECT * FROM reviews WHERE product_id=? AND user_id=?',[$pid,$currentUser['id']]):null;
-$reviewLocked=!empty($customerReview['is_hidden']);
-$own=empty($customerReview['customer_deleted'])?$customerReview:null;
+$own=$currentUser?one('SELECT * FROM reviews WHERE product_id=? AND user_id=? AND customer_deleted=0',[$pid,$currentUser['id']]):null;
+$reviewLocked=!empty($own['is_hidden']);
 
 $eligible=$currentUser&&one("SELECT o.id FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.user_id=? AND i.product_id=? AND o.status='Completed' LIMIT 1",[$currentUser['id'],$pid]);
 
@@ -90,11 +89,14 @@ foreach(($variants??[]) as $reviewVariant){
         <p><?=e((string)$own['rating'])?> / 5 · <?=e($reviewLocked?$own['comment']:mb_strimwidth($own['comment'],0,120,'…'))?><?php if($ownPhoto&&!$reviewLocked):?> · 1 photo<?php endif;?></p>
         <?php if($reviewLocked):?>
         <?php if($ownPhoto):?><img class="review-photo-thumb" src="<?=e(review_photo_url($ownPhoto))?>" alt="Your review photo" width="96" height="96"><?php endif;?>
+        <?php if(review_awaits_moderation($own)):?>
+        <p class="notice info"><strong>Pending moderation</strong><br>Your new review will be visible to shoppers after an administrator approves it.</p>
+        <?php else:?>
         <p class="notice info"><strong>Hidden by admin</strong><br>An administrator has hidden your review. Shoppers can’t see it, and you can’t edit it until the review is restored.</p>
+        <?php endif;?>
         <?php endif;?>
         <?php require __DIR__.'/review-editor.php';?>
     </div>
-    <?php elseif($reviewLocked):?><p class="notice info">You can submit another review for this product after an administrator restores your previous review.</p>
     <?php elseif($eligible):require __DIR__.'/review-editor.php';?>
     <?php elseif($currentUser):?><p>Reviews are available after a completed purchase of this product.</p>
     <?php else:?><a href="<?=e(navigation_login_url('customer',url('product',array_merge(['id'=>$pid],array_filter(array_intersect_key($_GET,array_flip(['stars','sort','variant_id','color','from'])),fn($value)=>is_scalar($value)))).'#reviews'))?>">Sign in to review a completed purchase.</a>

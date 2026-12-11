@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/review-query.php';
 $accountTab = (string) ($_GET['tab'] ?? 'overview');
 if (isset($_GET['address']) || isset($_GET['new_address']))
     $accountTab = 'addresses';
@@ -118,7 +119,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                     <article class="account-review">
                         <div class="account-section-heading">
                             <h3><?= e($review['product_name']) ?></h3><span
-                                class="badge"><?= $review['is_hidden'] ? 'Hidden by admin' : 'Published' ?></span>
+                                class="badge"><?= review_awaits_moderation($review) ? 'Pending moderation' : ($review['is_hidden'] ? 'Hidden by admin' : 'Published') ?></span>
                         </div>
                         <p class="review-stars" aria-label="<?= (int) $review['rating'] ?> out of 5 stars">
                             <?= str_repeat('★', (int) $review['rating']) . str_repeat('☆', 5 - (int) $review['rating']) ?></p>
@@ -127,7 +128,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
                                     href="<?= e(url('product', ['id' => $review['product_id']])) ?>#reviews"><?= $review['is_hidden'] ? 'View review' : 'Edit review' ?>
                                     →</a><?php endif; ?>
                             <form method="post" data-confirm="Remove your review?"><?= token() ?><input type="hidden"
-                                    name="action" value="review_delete"><input type="hidden" name="product_id"
+                                    name="action" value="review_delete"><input type="hidden" name="review_id" value="<?= (int) $review['id'] ?>"><input type="hidden" name="product_id"
                                     value="<?= (int) $review['product_id'] ?>"><button class="text-button danger"
                                     type="submit">Remove</button></form>
                         </div>
