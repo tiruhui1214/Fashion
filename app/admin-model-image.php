@@ -1,11 +1,16 @@
 <?php
 require_once __DIR__.'/new-in-models.php';
+require_once __DIR__.'/new-in-selection.php';
+$notFeatured = new_in_selection_available() && !one('SELECT id FROM products WHERE id=? AND new_in_at IS NOT NULL',[$productId]);
 $modelReady = new_in_models_ready();
 $modelColours = $modelReady ? all('SELECT DISTINCT v.color,m.image FROM variants v LEFT JOIN new_in_model_images m ON m.product_id=v.product_id AND m.color=v.color WHERE v.product_id=? ORDER BY v.color',[$productId]) : [];
 $selectedColour = $old['model_color'] ?? $_GET['model_color'] ?? '';
 ?>
 <details class="admin-gallery-editor model-editor" <?= $selectedColour!==''?'open':'' ?>>
-    <summary>New In model image</summary>
+    <summary>New In model image<?php if ($notFeatured): ?> <span class="badge">Not featured</span><?php endif; ?></summary>
+    <?php if ($notFeatured): ?>
+        <p>Enable “Show in New In” in <a class="text-link" href="<?=e(url('admin',['section'=>'products','edit'=>$productId]))?>">Details</a> to feature this model.</p>
+    <?php endif; ?>
     <?php if (!$modelReady): ?>
         <p>Import 20261211_new_in_model_images.sql to enable model uploads.</p>
     <?php elseif (!$modelColours): ?>

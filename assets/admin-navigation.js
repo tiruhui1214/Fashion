@@ -130,6 +130,8 @@
         // A new deployment must load its matching assets. This is a GET, never a POST retry.
         location.assign(finalURL.href); return;
       }
+      if (!write && finalURL.searchParams.get('section') === 'content' &&
+          ['#banner-editor', '#department-editor'].includes(url.hash)) finalURL.hash = url.hash;
       await drawerClosed;
       await window.hifiveAdminEditors?.closeAll();
       if (current !== sequence) return;
@@ -149,10 +151,13 @@
       const hasErrors = enhance(doc, finalURL);
       if (!hasErrors) {
         if (!write) {
-          window.scrollTo(0, restoreScroll ?? 0);
+          const editor = restoreScroll == null && ['#banner-editor', '#department-editor'].includes(finalURL.hash)
+            ? content.querySelector(finalURL.hash) : null;
+          if (editor) editor.scrollIntoView({block:'start', behavior:'instant'});
+          else window.scrollTo(0, restoreScroll ?? 0);
           const trigger = focusOrder && content.querySelector(`[data-order-details-view="${CSS.escape(focusOrder)}"]`);
           const orderTitle = content.querySelector('#admin-order-details-title');
-          if (!content.querySelector('dialog[open]')) (trigger || orderTitle || heading).focus({ preventScroll: true });
+          if (!content.querySelector('dialog[open]')) (editor || trigger || orderTitle || heading).focus({ preventScroll: true });
         }
         else content.focus({ preventScroll: true });
       }

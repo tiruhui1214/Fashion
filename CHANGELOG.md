@@ -2,6 +2,11 @@
 
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
 
+## 2026-12-11 - Admin inventory and content navigation
+
+- Keep the product picker in standalone Inventory and flag models not featured in New In.
+- Link Sign-in image under Website content, align campaign controls and target the selected homepage editor.
+
 ## 2026-12-11 - Password validation
 
 - Share password rules across setup, registration, recovery, customer and admin forms with five live checks.

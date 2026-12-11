@@ -14,7 +14,7 @@ $listParams = ['section'=>'content','list_page'=>max(1,(int)scalar_value($_GET,'
         <article class="department-image-card <?=$editingSlot===$slot?'is-current':''?>">
           <img src="<?=e(safe_image($image))?>" alt="">
           <div><h3><?=e($label)?></h3>
-          <a class="text-link" href="<?=e(url('admin',$listParams+['image_slot'=>$slot]))?>" aria-label="Edit <?=e($label)?> image" <?=$editingSlot===$slot?'aria-current="true"':''?>>Edit image</a></div>
+          <a class="text-link" href="<?=e(url('admin',$listParams+['image_slot'=>$slot]))?>#department-editor" aria-label="Edit <?=e($label)?> image" <?=$editingSlot===$slot?'aria-current="true"':''?>>Edit image</a></div>
         </article>
       <?php endforeach; ?>
     </div>
@@ -23,7 +23,7 @@ $listParams = ['section'=>'content','list_page'=>max(1,(int)scalar_value($_GET,'
     $slot = $isSigninImage ? 'signin' : strtolower($label);
     if (!$isSigninImage && $editingSlot!==$slot) continue;
   ?>
-    <section class="department-image-editor">
+    <section id="department-editor" tabindex="-1" class="department-image-editor">
       <h3><?=$isSigninImage?'Sign-in image':'Edit '.e($label).' image'?></h3>
       <?php if($isSigninImage):?><p>Shared by customer and admin sign-in, registration, verification and password reset.</p><?php endif;?>
       <form method="post" enctype="multipart/form-data" class="form-grid" <?=$isSigninImage?'':'data-department-image-form'?>>

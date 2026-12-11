@@ -26,12 +26,15 @@ $galleryEditing=$galleryId?one('SELECT * FROM product_images WHERE id=? AND prod
 <?php $workspaceProduct=$productId?one('SELECT id,name FROM products WHERE id=?',[$productId]):null;
 if($workspaceProduct)admin_product_navigation($workspaceProduct,'inventory'); ?>
 
+<?php if (!$editId && !$restockId && !$galleryId && (!$requestedProductId || ($_GET['source']??'')==='inventory')): ?>
 <form method="get" class="inline-form inventory-product-toolbar" data-auto-filter>
     <input type="hidden" name="page" value="admin">
     <input type="hidden" name="section" value="inventory">
+    <input type="hidden" name="source" value="inventory">
     <?php aselect('product_id', 'Show product', $products, $productId); ?>
     <button class="btn btn-outline">Show variants</button>
 </form>
+<?php endif; ?>
 
 <?php if ($restocking):
     $sameAttempt = ($old['action'] ?? '') === 'admin_variant_restock' && ($old['id'] ?? '') === (string)$restocking['id'];

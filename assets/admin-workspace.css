@@ -452,3 +452,18 @@
   .model-editor .model-preview { width:150px; justify-self:center; }
   .model-fields .form-grid .btn { justify-self:stretch; }
 }
+
+.page-admin .homepage-banner-list .homepage-section-heading {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:12px;
+}
+.page-admin .homepage-banner-list .homepage-section-heading > :is(h2,.btn),
+.page-admin .homepage-banner-list .homepage-banner-actions > :is(form,a),
+.page-admin .homepage-banner-list .homepage-banner-actions form button { margin:0; }
+.page-admin .homepage-banner-list .homepage-section-heading > .btn { flex:0 0 auto; width:auto; white-space:nowrap; }
+.page-admin .homepage-banner-list .banner-admin { align-items:center; }
+.page-admin .homepage-banner-list .homepage-banner-actions { align-items:center; }
+.page-admin :is(#banner-editor,#department-editor) { scroll-margin-top:100px; }
+@media(max-width:520px){
+  .page-admin .homepage-banner-list .homepage-section-heading > .btn { padding-inline:12px; font-size:12px; }
+  .page-admin .homepage-banner-list .homepage-section-heading > h2 { font-size:1rem; min-width:0; }
+}
