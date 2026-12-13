@@ -16,7 +16,8 @@ function review_photo_upload_enabled(): bool
 
 function review_photo_tokens(array $reviews): array
 {
-    if (!$reviews || !review_photo_available()) return [];
+    if (!$reviews || !review_photo_available())
+        return [];
     $ids = array_unique(array_map('intval', array_column($reviews, 'id')));
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
     return array_column(all("SELECT review_id, photo_key FROM review_photos WHERE review_id IN ($placeholders)", array_values($ids)), 'photo_key', 'review_id');
@@ -30,23 +31,29 @@ function review_photo_url(string $key): string
 function review_photo_upload(): ?string
 {
     $file = $_FILES['review_photo'] ?? null;
-    if (!$file || $file['error'] === UPLOAD_ERR_NO_FILE) return null;
+    if (!$file || $file['error'] === UPLOAD_ERR_NO_FILE)
+        return null;
     $invalid = static fn(string $message) => new FormValidationException($message, ['review_photo' => $message]);
-    if (!review_photo_upload_enabled()) throw $invalid('Review photo uploads are currently unavailable.');
+    if (!review_photo_upload_enabled())
+        throw $invalid('Review photo uploads are currently unavailable.');
     if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
         throw $invalid('The photo could not be uploaded. Choose it again and retry.');
     }
-    if ($file['size'] > 5 * 1024 * 1024) throw $invalid('Choose an image of 5 MB or smaller.');
+    if ($file['size'] > 5 * 1024 * 1024)
+        throw $invalid('Choose an image of 5 MB or smaller.');
 
     $info = @getimagesize($file['tmp_name']);
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-    if (!$info || !in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) ||
-        $mime !== $info['mime'] || $info[0] * $info[1] > 16000000) {
+    if (
+        !$info || !in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) ||
+        $mime !== $info['mime'] || $info[0] * $info[1] > 16000000
+    ) {
         throw $invalid('Choose a valid JPG, PNG or WebP photo up to 16 megapixels.');
     }
     $bytes = file_get_contents($file['tmp_name']);
     $source = $bytes === false ? false : @imagecreatefromstring($bytes);
-    if (!$source) throw $invalid('This photo could not be read. Try another JPG, PNG or WebP image.');
+    if (!$source)
+        throw $invalid('This photo could not be read. Try another JPG, PNG or WebP image.');
 
     $width = imagesx($source);
     $height = imagesy($source);
@@ -62,8 +69,9 @@ function review_photo_upload(): ?string
     if (in_array($orientation, [2, 4, 5, 7], true)) {
         imageflip($photo, $orientation === 4 ? IMG_FLIP_VERTICAL : IMG_FLIP_HORIZONTAL);
     }
-    $rotation = match ($orientation) { 3 => 180, 5, 8 => 90, 6, 7 => -90, default => 0 };
-    if ($rotation) $photo = imagerotate($photo, $rotation, 0) ?: $photo;
+    $rotation = match ($orientation) { 3 => 180, 5, 8 => 90, 6, 7 => -90, default => 0};
+    if ($rotation)
+        $photo = imagerotate($photo, $rotation, 0) ?: $photo;
     ob_start();
     try {
         $encoded = imagejpeg($photo, null, 83);
@@ -103,5 +111,6 @@ function review_photo_response(?array $viewer): void
     }
     header('Content-Type: image/jpeg');
     header('Content-Length: ' . strlen($photo['image']));
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') echo $photo['image'];
+    if ($_SERVER['REQUEST_METHOD'] === 'GET')
+        echo $photo['image'];
 }

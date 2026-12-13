@@ -1,6 +1,7 @@
 <?php
 /** Display-only catalogue banners. Settings storage keeps existing installations compatible. */
-function catalog_banner_targets(): array {
+function catalog_banner_targets(): array
+{
     $targets = [
         'all' => ['label' => 'All products / New In', 'department' => '', 'category_id' => 0, 'title' => 'The collection'],
         'department_women' => ['label' => 'Women department', 'department' => 'Women', 'category_id' => 0, 'title' => 'Women'],
@@ -11,16 +12,18 @@ function catalog_banner_targets(): array {
         $targets['category_' . $category['id']] = [
             'label' => $category['department'] . ' / ' . $category['name'],
             'department' => $category['department'],
-            'category_id' => (int)$category['id'],
+            'category_id' => (int) $category['id'],
             'title' => $category['name'],
         ];
     }
     return $targets;
 }
-function catalog_banner(string $scope): array {
+function catalog_banner(string $scope): array
+{
     $targets = catalog_banner_targets();
     $target = $targets[$scope] ?? $targets['all'];
-    if (!isset($targets[$scope])) $scope = 'all';
+    if (!isset($targets[$scope]))
+        $scope = 'all';
     $department = strtolower($target['department'] ?: 'women');
     $taglines = [
         'women' => 'An effortless wardrobe, in your own way.',
@@ -40,6 +43,7 @@ function catalog_banner(string $scope): array {
         'text_color' => setting('catalog_' . $scope . '_text_color', $fallbackColor),
     ];
 }
-function catalog_banner_keys(string $scope): array {
-    return array_map(fn($field) => 'catalog_' . $scope . '_' . $field, ['image','mobile_image','title','subtitle','text_color']);
+function catalog_banner_keys(string $scope): array
+{
+    return array_map(fn($field) => 'catalog_' . $scope . '_' . $field, ['image', 'mobile_image', 'title', 'subtitle', 'text_color']);
 }

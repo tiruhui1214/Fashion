@@ -1,53 +1,12 @@
 # HIFIVE Changelog
 
+## 2026-12-13 - Product sizing and account details
+
+- Filtered incompatible variant sizes from shopping bag options and recommendations and rejected incompatible selections at purchase entry points.
+- Simplified the password length hint while retaining 8–72 character validation.
+- Moved Edit details into the account summary card and added review photos with clearer rating and action layout.
+
 Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
-
-## 2026-12-11 - Installation and user documentation
-
-- Reorganised the guide by task and separated new installations from existing stores.
-- Consolidated account, payment, catalogue and administration instructions. Moved developer-only ID checks to the migration guide.
-- Recorded account and form updates covering Google linking, Malaysian phone inputs, password feedback, order tabs, shopping bag updates and upload controls.
-
-## 2026-12-11 - Local alphanumeric ID preview
-
-- Added entity key formatting and transactional allocation for 15 business tables.
-- Run PHP CLI on database/migrations/20261211_id_preview.php with check, build or verify. The local-only build reads hifive_migration_test and creates hifive_id_preview once without overwriting existing databases.
-- Verified 1,404 rows and 32 foreign keys locally. Use php tests/entity-keys.php --local-preview to test allocation with rollback.
-- Added an opt-in local compatibility adapter for application reads, writes, transactional locks, recommendation data and chat history. Existing numeric URLs, sessions and payment metadata remain unchanged.
-- Added tests/preview-workflows.php for rollback-only fixtures and concurrent row locks. Keep production and workers on the original schema.
-
-## 2026-12-11 - Product and inventory workflow
-
-- Preserve product search, pagination and entry context through editing and saving. Warn before leaving unsaved forms.
-- Bind variants to the current product and validate sizes against its department. Block incompatible department changes.
-- Keep saved details open, show gallery before New In and link eligible unpublished products to publication controls.
-
-## 2026-12-11 - Admin inventory and content navigation
-
-- Keep the product picker in standalone Inventory and flag models not featured in New In.
-- Link Sign-in image under Website content, align campaign controls and target the selected homepage editor.
-
-## 2026-12-11 - Password validation
-
-- Share password rules across setup, registration, recovery, customer and admin forms with five live checks.
-- Reject full account emails, common passwords, four identical characters and four ascending or descending digits. Existing sign-ins are unchanged.
-
-## 2026-12-11 - New In model images
-
-- Added a colour-specific transparent model uploader to Inventory, with checkerboard preview and server-side alpha checks.
-- Separated the stocked model runway from the regular Fresh arrivals grid. See README for the migration and GD requirement.
-
-## 2026-12-11 - Deployment test fixtures
-
-- Updated valid new-password fixtures to match the current policy. Kept legacy passwords in sign-in and current-password fixtures.
-
-## 2026-12-11 - Password policy and visibility
-
-- Allowed optional digits and applied the revised password requirements when setting a password and added accessible password visibility buttons to password fields.
-
-## 2026-12-11 - Payment confirmation layout
-
-- Placed the copy action beside the order reference, simplified confirmation actions, and retained the test payment notice and receipt link.
 
 ## 2026-12-11 - Administrator account settings
 
@@ -275,33 +234,6 @@ This English summary condenses earlier development notes. Full batch details, fi
 - Gradient ignores pointer input and fades out when the white scrolled navigation appears; reduced-motion preferences retained.
 - Validation: checked gradient, scrolled override and non-interactive pseudo-element rules.
 
-## 2026-12-01 - Dashboard overview and visualisation(2026-12-01)
-- Overview uses four summary cards, a sales trend chart, current fulfilment tasks, the latest five orders and the five lowest-stock variants. Existing HIFIVE fonts, palette, navigation and administrative editors are retained.
-- Sales periods: last 7 days, last 30 days (default), year to date. Sales include Paid / Simulated paid test orders, excluding Cancelled, Expired and PaymentFailed. Payment date is used where available, with order date as a legacy fallback. Totals include the stored order total, including shipping/discount effects; this is not profit. No expenses, visitor counts, growth percentages or targets are fabricated.
-- Sales chart uses server-aggregated records and fills missing dates with zero. Hover/focus/click and a touch-accessible range control explore individual dates; arrow keys and a collapsible data table provide alternatives. Empty periods show an honest no-data state.
-- Current workload and stock alerts are current totals, independent of the sales period. Customers shows total customer accounts plus registrations during the selected period. Status and restock links open existing management pages.
-- Charts and cards use restrained entry motion, with reduced-motion support. Date range changes work with partial admin navigation and do not require external chart libraries or image downloads. Dashboard does not alter database records or payment processing.
-
-
-## 2026-12-01 - Reduced motion, destructive actions, and pagination
-
-- Site animations respect reduced-motion preferences. Switching the preference at runtime finishes active Web Animations while keeping controls and feedback available.
-- Destructive confirmations use dark red and separate the safe return action from confirmation. Cancel editing and close controls stay neutral.
-- The catalogue shows 12 products per page. Admin product, inventory, customer, order, review, promotion, category, and homepage banner lists show 20 records per page.
-- Pagination retains filters and sorting. A new catalogue sort or filter returns to page one. Invalid page numbers are corrected, and pages are recalculated after deletion.
-- Checks used isolated data. This update added no schema changes, external dependencies, or live payments.
-
-## 2026-12-01 - Navigation, authentication return and shopping state
-- Normal customer sign-in still goes home; a sign-in required by a protected screen or shopping action returns to its validated internal destination. Registration/login switching preserves the customer return target. Admin authentication uses an administrator-validated target. External URLs, setup/API/auth loops and customer returns into admin screens are rejected.
-- Product details and New In keep variant/colour/size/quantity (and product photograph where applicable) in per-tab sessionStorage for 30 minutes. Restored selections are checked against currently rendered stock and quantities are bounded; changed availability produces a review notice. Login never automatically repeats wishlist/cart/order/payment writes.
-- Native browser page history is retained. Frontend history entries remember scroll position; admin pushState/popstate behaviour is kept. Catalogue product links include the originating filters/page, enabling Back to results as well as browser Back. Applied filters/sorts/pagination remain encoded in URLs.
-- Logout clears this non-sensitive shopping UI state; cached pages from an older login state reload before being reused. Passwords, files, payment data and personal/address form drafts are not stored by this feature. Existing cart records and chat history stay server-side.
-- Checkout remembers the selected saved-address ID and only restores an option rendered for the current account; new address text is not cached. Cart/payment/admin session-expiry links preserve the current screen as a return destination. Chat session-expiry feedback includes a sign-in link with the same return context. Missing/unavailable records still use existing ownership/stock checks. Full reloads or a new login can require selecting upload files again; no browser history mechanism bypasses server validation.
-
-- Additional navigation checks: review sign-in returns to the product review anchor; admin order/detail, category/banner editing and customer-address returns retain their source list context.
-
-- Login/register modes share a temporary history position; successful authentication replaces that gate, so Back does not reopen a completed login. Normal page links retain native history. Authentication uses one CSRF-checked request with no automatic retries; normal non-JS redirects remain available. Protected return destinations offer a public Continue browsing exit rather than redirecting guests in a loop.
-
 ## 2026-12-01 — Admin workspace and image entry points
 
 - Grouped homepage/category banners/brand settings under Website content; renamed the stock entry Inventory.
@@ -464,15 +396,3 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 ## Product photography and catalogue controls
 
 - Set product galleries to 3:4, squared primary commerce buttons, combined swipe and click checkout, and added grouped multi-select catalogue filters.
-
-## Local ID regression checks and navigation
-
-- Verified address and draft product create, edit and delete in Edge against the local preview. Verified sequence floors against source high-water marks.
-- Moved the navigation transition opt-in into the document head. Eight address navigation attempts completed without transition aborts after the fix.
-- Added database/ID-REHEARSAL.md. No hosted migration or deployment was performed.
-
-## Staged ID migration rehearsal
-
-- Added a CLI-only empty-target migration and shared verification engine. Preserved the fixed local preview entry point.
-- Added explicit prefixed runtime selection and a completion marker. Existing configurations default to numeric IDs.
-- Rehearsed local staging, workflow rollback and switching back to the numeric source. No remote cutover.

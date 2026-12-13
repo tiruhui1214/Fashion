@@ -11,7 +11,8 @@ function review_replies_available(): bool
 
 function review_replies_for(array $reviews): array
 {
-    if (!$reviews || !review_replies_available()) return [];
+    if (!$reviews || !review_replies_available())
+        return [];
     $ids = array_map('intval', array_column($reviews, 'id'));
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
     return array_column(all("SELECT review_id, reply FROM review_replies WHERE review_id IN ($placeholders)", $ids), 'reply', 'review_id');

@@ -331,7 +331,14 @@ body .account-space .account-sidebar nav a[aria-current="page"]:not(:focus-visib
 .account-review-group { width: min(100%, 780px); margin-block: 16px 24px; }
 .account-review-group > h3 { margin-block: 0 8px; }
 .account-review-group .review-ready-row { margin-block: 4px; padding-block: 4px; gap: 8px 20px; flex-wrap: wrap; }
-.account-review-group .account-review { padding-block: 12px; }
+.account-review-group .account-review { display: grid; gap: 10px; padding-block: 18px; }
+.account-review-group .account-review:last-child { border-bottom: 0; padding-bottom: 0; }
+.account-review-heading, .account-review-rating { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.account-review-heading { justify-content: space-between; }
+.account-review-heading h4, .account-review-comment { margin: 0; }
+.account-review-rating { font-size: .875rem; }
+.account-review-photo { display: block; width: fit-content; max-width: 100%; }
+.account-review-photo img { display: block; border-radius: 8px; object-fit: cover; max-width: 100%; }
 .account-address-editor { max-width: 740px; }
 .account-address-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
 .information-sidebar nav + nav { margin-block-start: 28px; }

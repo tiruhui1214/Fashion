@@ -29,7 +29,7 @@ $apply = in_array('--apply', $argv, true);
 $categories = all('SELECT id, department, name FROM categories ORDER BY department, name, id');
 try {
     foreach ($categories as $category) {
-        $id = (int)$category['id'];
+        $id = (int) $category['id'];
         $department = $category['department'];
         $categoryName = $category['name'];
         $type = array_key_exists($categoryName, $styles) ? $categoryName : ucfirst(strtolower($categoryName));
@@ -51,10 +51,12 @@ try {
                 $pdo->beginTransaction();
                 [$description, $material, $style, $occasion] = $details[$index];
                 $price = ($basePrices[$type] ?? 79) + ($index * 10) - ($department === 'Kids' ? 20 : 0);
-                query('INSERT INTO products(category_id,name,price,description,material,style,occasion,featured,active) VALUES(?,?,?,?,?,?,?,0,1)',
-                    [$id, $name, sprintf('%d.90', $price), $title . '. ' . $description, $material, $style, $occasion]);
-                $productId = (int)$pdo->lastInsertId();
-                $sizes = $department === 'Kids' ? ['3-4Y','5-6Y','7-8Y','9-10Y'] : ['XS','S','M','L','XL'];
+                query(
+                    'INSERT INTO products(category_id,name,price,description,material,style,occasion,featured,active) VALUES(?,?,?,?,?,?,?,0,1)',
+                    [$id, $name, sprintf('%d.90', $price), $title . '. ' . $description, $material, $style, $occasion]
+                );
+                $productId = (int) $pdo->lastInsertId();
+                $sizes = $department === 'Kids' ? ['3-4Y', '5-6Y', '7-8Y', '9-10Y'] : ['XS', 'S', 'M', 'L', 'XL'];
                 $variants = [];
                 $images = [];
                 foreach (array_slice(array_keys($colours), $index % 3, 2) as $colour) {
@@ -75,7 +77,10 @@ try {
     }
 } catch (Throwable $exception) {
     if ($pdo->inTransaction()) {
-        try { $pdo->rollBack(); } catch (PDOException) {}
+        try {
+            $pdo->rollBack();
+        } catch (PDOException) {
+        }
     }
     $code = $exception instanceof PDOException ? ($exception->errorInfo[1] ?? $exception->getCode()) : 'internal';
     fwrite(STDERR, "Catalogue update failed (error $code).\n");

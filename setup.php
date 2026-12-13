@@ -58,8 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
     <link rel="icon" type="image/svg+xml" sizes="any" href="<?= e(brand_asset('favicon')) ?>">
     <title>HIFIVE · Local setup</title>
     <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
-    <link rel="stylesheet" href="assets/password-fields.css?v=<?=filemtime(__DIR__.'/assets/password-fields.css')?>">
-    <script data-rules="<?=e(json_encode(PASSWORD_RULES))?>" src="assets/password-fields.js?v=<?=filemtime(__DIR__.'/assets/password-fields.js')?>" defer></script>
+    <link rel="stylesheet" href="assets/password-fields.css?v=<?= filemtime(__DIR__ . '/assets/password-fields.css') ?>">
+    <script data-rules="<?= e(json_encode(PASSWORD_RULES)) ?>"
+        src="assets/password-fields.js?v=<?= filemtime(__DIR__ . '/assets/password-fields.js') ?>" defer></script>
 </head>
 
 <body class="setup-body">
@@ -77,9 +78,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
                 administrator account. Run only on your own computer.</p>
             <form method="post" class="form-grid"><?= token() ?><label>Administrator name<input name="name" required
                         maxlength="100" autocomplete="name"></label><label>Email<input name="email" type="email" required
-                        maxlength="190" autocomplete="email"></label><label>Password<input
-                        name="password" type="password" required minlength="8" maxlength="72"
-                        autocomplete="new-password"></label><label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label><button class="btn">Create local store</button></form>
+                        maxlength="190" autocomplete="email"></label><label>Password<input name="password" type="password"
+                        required minlength="8" maxlength="72" autocomplete="new-password"></label><label>Confirm
+                    password<input name="confirm_password" type="password" autocomplete="new-password" required
+                        minlength="8" maxlength="72"></label><button class="btn">Create local store</button></form>
             <small>Default database connection: 127.0.0.1:3306, database hifive (new local installs), user root, empty
                 password. If different, copy config.example.php to config.local.php and edit it. Never use these defaults on
                 a public server.</small><?php endif; ?>

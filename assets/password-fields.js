@@ -46,7 +46,7 @@
     if (email && lower.includes(email)) weak = 'Leave out your email address.';
     if (raw && raw === form.elements.namedItem('current_password')?.value) weak = 'Choose a different new password.';
     const checks = [
-      ['8–72 characters', !errors[1]],
+      ['Minimum 8 characters', !errors[1]],
       [errors[0] || 'English letters, digits or symbols · No spaces', !errors[0]],
       ['Uppercase, lowercase and a symbol', !errors[2]],
       [weak || 'No common or repeated patterns', weak ? false : errors.slice(0,3).some(Boolean) ? null : true],

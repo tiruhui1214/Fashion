@@ -1,13 +1,21 @@
 <?php
 declare(strict_types=1);
-class FormValidationException extends InvalidArgumentException {
- public array $errors;public ?int $itemId;
- public function __construct(string $message,array $errors=[],?int $itemId=null){parent::__construct($message);$this->errors=$errors;$this->itemId=$itemId;}
+class FormValidationException extends InvalidArgumentException
+{
+    public array $errors;
+    public ?int $itemId;
+    public function __construct(string $message, array $errors = [], ?int $itemId = null)
+    {
+        parent::__construct($message);
+        $this->errors = $errors;
+        $this->itemId = $itemId;
+    }
 }
 
-function string_password_field(string $field): string {
- $value = $_POST[$field] ?? null;
- return is_string($value) ? $value : '';
+function string_password_field(string $field): string
+{
+    $value = $_POST[$field] ?? null;
+    return is_string($value) ? $value : '';
 }
 
 // The browser consumes the same ordered checks. Patterns use the common JS/PCRE subset.
@@ -21,15 +29,22 @@ const PASSWORD_RULES = [
     ['letters', '^(.+)\1+$', 'Avoid repeated patterns.'],
     ['letters', '^(password|qwerty|qwertyuiop|qwertyuiopasdfgh|letmein|welcome|admin|administrator|iloveyou|changeme|abc|abcdefgh|asdfgh|hifive|passwrd|passcode|secret|login|welcomehome|monkey|dragon|football|sunshine|princess|trustnoone|qwertyui|pssword|default|guest|abcde|abcdefg|abcd)$', 'Avoid common passwords.'],
 ];
-function new_password_hash(string $password,string $confirm,string $email=''): string {
- $error = null;
- $lower = strtolower($password);
- $parts = ['raw'=>$password,'lower'=>$lower,'letters'=>preg_replace('/[^a-z]/','',$lower)];
- foreach(PASSWORD_RULES as [$part,$pattern,$message]){
-    if(preg_match('/'.$pattern.'/D',$parts[$part])){ $error=$message; break; }
- }
- if(!$error && $email!=='' && str_contains($lower,strtolower($email))) $error='Leave out your email address.';
- if($error!==null)throw new FormValidationException($error,['password'=>$error]);
- if(!hash_equals($password,$confirm))throw new FormValidationException('Passwords do not match.',['confirm_password'=>'Enter the same password again.']);
- return password_hash($password,PASSWORD_DEFAULT);
+function new_password_hash(string $password, string $confirm, string $email = ''): string
+{
+    $error = null;
+    $lower = strtolower($password);
+    $parts = ['raw' => $password, 'lower' => $lower, 'letters' => preg_replace('/[^a-z]/', '', $lower)];
+    foreach (PASSWORD_RULES as [$part, $pattern, $message]) {
+        if (preg_match('/' . $pattern . '/D', $parts[$part])) {
+            $error = $message;
+            break;
+        }
+    }
+    if (!$error && $email !== '' && str_contains($lower, strtolower($email)))
+        $error = 'Leave out your email address.';
+    if ($error !== null)
+        throw new FormValidationException($error, ['password' => $error]);
+    if (!hash_equals($password, $confirm))
+        throw new FormValidationException('Passwords do not match.', ['confirm_password' => 'Enter the same password again.']);
+    return password_hash($password, PASSWORD_DEFAULT);
 }

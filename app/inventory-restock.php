@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 const INVENTORY_STOCK_LIMIT = 100000;
 
-function restock_variant(int $variantId, int $quantity, string $requestId): array {
+function restock_variant(int $variantId, int $quantity, string $requestId): array
+{
     if (!preg_match('/\A[a-f0-9]{32}\z/', $requestId)) {
         throw new RuntimeException('Open Add Stock again to start a restock request.');
     }
@@ -16,7 +17,7 @@ function restock_variant(int $variantId, int $quantity, string $requestId): arra
             throw new RuntimeException('Variant not found.');
         }
 
-        $stock = (int)$variant['stock'];
+        $stock = (int) $variant['stock'];
         $alreadyRecorded = false;
         try {
             query(
@@ -24,11 +25,11 @@ function restock_variant(int $variantId, int $quantity, string $requestId): arra
                 [$requestId, $variantId, $quantity]
             );
         } catch (PDOException $error) {
-            if ((int)($error->errorInfo[1] ?? 0) !== 1062) {
+            if ((int) ($error->errorInfo[1] ?? 0) !== 1062) {
                 throw $error;
             }
             $original = one('SELECT variant_id, quantity FROM inventory_restocks WHERE request_id=?', [$requestId]);
-            if (!$original || (int)$original['variant_id'] !== $variantId || (int)$original['quantity'] !== $quantity) {
+            if (!$original || (int) $original['variant_id'] !== $variantId || (int) $original['quantity'] !== $quantity) {
                 throw new RuntimeException('This restock request has already been used. Open Add Stock to start a new request.');
             }
             $alreadyRecorded = true;
@@ -44,7 +45,7 @@ function restock_variant(int $variantId, int $quantity, string $requestId): arra
         }
 
         $connection->commit();
-        return ['product_id' => (int)$variant['product_id'], 'stock' => $stock, 'already_recorded' => $alreadyRecorded];
+        return ['product_id' => (int) $variant['product_id'], 'stock' => $stock, 'already_recorded' => $alreadyRecorded];
     } catch (Throwable $error) {
         if ($connection->inTransaction()) {
             $connection->rollBack();
