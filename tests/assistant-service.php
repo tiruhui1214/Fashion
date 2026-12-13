@@ -49,3 +49,13 @@ foreach (['', str_repeat('a', 601)] as $bad) {
         throw new RuntimeException('Invalid message accepted.');
 }
 echo "7 floating assistant service checks passed.\n";
+
+$_SESSION = [];
+$sizeReply = assistant_send_message('My child is 6 years old. Which size?');
+if (($sizeReply['preferences']['size'] ?? '') !== '5-6Y' || $sizeReply['show_results'])
+    throw new RuntimeException('Age-based sizing should suggest 5-6Y without a provider call.');
+unset($_SESSION['assistant_last']);
+$followUp = assistant_send_message('Kids shirt', '', 'fake_recommender');
+if (($followUp['preferences']['size'] ?? '') !== '5-6Y')
+    throw new RuntimeException('Sizing preference was lost on the next turn.');
+echo "PASS: age-based sizing and follow-up preference.\n";

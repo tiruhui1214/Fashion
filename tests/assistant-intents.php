@@ -159,3 +159,13 @@ $before = $calls;
 $r = send_intent('flibbertigibbet');
 intent_check($calls === $before && empty($r['show_results']), 'unrecognised non-preset word asks clarification');
 echo "$checks assistant intent checks passed.\n";
+
+foreach (['I usually wear M', 'M号', '我穿中码', 'Blue M?'] as $phrase) {
+    if (assistant_explicit_size($phrase) !== 'M')
+        throw new RuntimeException('Natural size phrase was not recognised.');
+}
+if (assistant_explicit_size('5–6岁') !== '5-6Y' || assistant_child_age('6yo') !== 6)
+    throw new RuntimeException('Child age or age range was not recognised.');
+if (assistant_kids_audience('男童裤') !== 'Boys' || assistant_kids_audience(assistant_normalize_message('baju budak perempuan')) !== 'Girls')
+    throw new RuntimeException('Kids collection was not recognised.');
+echo "PASS: natural sizing and Kids collections.\n";

@@ -396,3 +396,13 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 ## Product photography and catalogue controls
 
 - Set product galleries to 3:4, squared primary commerce buttons, combined swipe and click checkout, and added grouped multi-select catalogue filters.
+
+## 2026-12-13 - Assistant sizing and deployment checks
+
+- Added age-based Kids sizing guidance in English, Chinese and Malay. Follow-up catalogue searches retain the suggested size.
+- Fixed Kids recommendation demo fixtures and made review assertions tolerant of HTML whitespace.
+
+## 2026-12-13 - Assistant catalogue queries
+
+- Recognise conversational size labels and Boys or Girls preferences.
+- Check active catalogue items by full product name with colour and size matched on the same in-stock variant.

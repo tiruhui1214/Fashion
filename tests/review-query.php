@@ -79,7 +79,7 @@ function render_reviews($query, $count = 7, $currentUser = null, $old = [])
     $variants = [['id' => 12, 'color' => 'Sage']];
     ob_start();
     require __DIR__ . '/../app/product-reviews.php';
-    return ob_get_clean();
+    return preg_replace('/\s+/', ' ', ob_get_clean());
 }
 $db->exec("CREATE TABLE review_photos(review_id INTEGER PRIMARY KEY, photo_key TEXT); INSERT INTO review_photos VALUES(5,'visible-photo'),(7,'hidden-photo'),(8,'deleted-photo')");
 $db->exec("CREATE TABLE review_replies(review_id INTEGER PRIMARY KEY, reply TEXT); INSERT INTO review_replies VALUES(5,'Thanks <3'),(7,'Hidden reply'),(8,'Deleted reply')");
@@ -89,7 +89,7 @@ check(!str_contains($html, 'Hidden reply') && !str_contains($html, 'Deleted repl
 check(str_contains($html, 'key=visible-photo') && !str_contains($html, 'key=hidden-photo') && !str_contains($html, 'key=deleted-photo'), 'only published review photos appear');
 check(str_contains($html, 'data-review-photo-open') && str_contains($html, 'data-review-photo-dialog'), 'published photo has an enlargement link and dialog');
 check(str_contains($html, 'action="index.php#reviews"'), 'GET form anchored');
-check(str_contains($html, 'name="variant_id" value="12"') && str_contains($html, 'name="color" value="Sage"'), 'valid variant context retained');
+check(preg_match('/name="variant_id"\s+value="12"/', $html) && preg_match('/name="color"\s+value="Sage"/', $html), 'valid variant context retained');
 check(str_contains($html, '7 reviews') && str_contains($html, '2 reviews shown'), 'summary remains full count');
 check(str_contains($html, 'Clear review filters') && str_contains($html, '#reviews'), 'clear filter');
 $html = render_reviews(['stars' => ['5'], 'sort' => ['highest'], 'variant_id' => ['12'], 'color' => ['Sage']]);

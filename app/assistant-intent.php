@@ -15,7 +15,11 @@ function assistant_intent(string $message): string
     // Explicit unrelated requests are not shopping refinements even if they contain a colour/number.
     if (preg_match('/weather|天气|write.{0,20}(?:code|essay)|写代码|编程|股票|cryptocurrency|bitcoin|football|数学题/u', $m))
         return 'unrelated';
+    if (preg_match('/what size (?:should|would|do|fits)|recommend (?:me )?a size|which size|size guide|尺码推荐|推荐.*尺码|什么尺码|怎么选尺码|(?:saiz|size) apa|cadangkan (?:saiz|size)|panduan (?:saiz|size)/iu', $m) || (assistant_explicit_size($m) === '' && assistant_child_age($m) !== null))
+        return 'sizing';
     if (preg_match('/\b(?:shirt|shirts|top|tops|blouse|blouses|tee|tees|t-shirt|trousers|pants|jeans|skirt|skirts|shorts|dress|dresses|jacket|jackets|coat|coats|blazer|blazers|outfit|outfits|clothes|clothing|fashion|wear|workwear|shoes|sneakers|accessories|belt|scarf|women|men|kids|black|white|ivory|beige|blue|red|green|brown|grey|gray|pink|clay|sage|sand|ink|minimalist|elegant|classic|sporty|streetwear|work|dinner|casual|party|school|travel|budget|size|recommend|suggest|XS|S|M|L|XL|XXL)\b|smart casual|\brm\s*\d|女装|男装|童装|上衣|衬衫|裤|裙|外套|穿搭|衣服|衣裳|服装|尺码|颜色|预算|推荐|搭配|简约|上班|上课|日常|晚餐|旅行|陶土|鼠尾草|沙色|黑色|白色|红色|蓝色|绿色|棕色|粉色|米色|不限|any (?:style|occasion|size|colou?r)|no budget limit|start over|reset preferences|重新开始|重置偏好|any department|all departments|男女都可以/iu', $m))
+        return 'shopping';
+    if (assistant_explicit_size($m) !== '' || assistant_kids_audience($m) !== '')
         return 'shopping';
     return 'unknown';
 }
@@ -34,6 +38,17 @@ function assistant_preferences(string $message, array $previous): array
         $p['product_type'] = 'dress';
     elseif (preg_match('/外套/u', $message))
         $p['product_type'] = 'outer';
+    $audience = assistant_kids_audience($message);
+    if ($audience !== '') {
+        if (($previous['department'] ?? '') !== 'Kids' && !assistant_explicit_size($message))
+            $p['size'] = '';
+        $p['department'] = 'Kids';
+        $p['kids_audience'] = $audience;
+    } elseif (($p['department'] ?? '') !== 'Kids' || preg_match('/(?:any kids collection|不限男女童)/iu', $message)) {
+        unset($p['kids_audience']);
+    }
+    if (($size = assistant_explicit_size($message)) !== '')
+        $p['size'] = $size;
     return $p;
 }
 function assistant_has_brief(array $p): bool
@@ -45,7 +60,7 @@ function assistant_language(string $message, string $previous = 'en'): string
 {
     if (preg_match('/[\x{4e00}-\x{9fff}]/u', $message))
         return 'zh';
-    if (preg_match('/\b(?:hai|helo|salam|selamat|khabar|saya|nak|mahu|ingin|tolong|cadang\w*|baju|kemeja|seluar|pakaian|wanita|perempuan|lelaki|kanak|warna|saiz|bajet|hitam|putih|biru|merah|hijau|kelabu|coklat|krim|kerja|sekolah|kasual|troli|tukar|suka|cuaca|mulakan|mula|semula|mencari|boleh)\b/iu', $message))
+    if (preg_match('/\b(?:hai|helo|salam|selamat|khabar|saya|nak|mahu|ingin|tolong|cadang\w*|baju|kemeja|seluar|pakaian|wanita|perempuan|lelaki|kanak|warna|saiz|tahun|bajet|hitam|putih|biru|merah|hijau|kelabu|coklat|krim|kerja|sekolah|kasual|troli|tukar|suka|cuaca|mulakan|mula|semula|mencari|boleh)\b/iu', $message))
         return 'ms';
     if (preg_match('/\b(?:hello|hi|hey|recommend|suggest|change|shirt|trousers|outfit|what|how|black|white|blue|red|budget|work|casual)\b/iu', $message))
         return 'en';
@@ -151,4 +166,34 @@ function assistant_local_reply(string $language, string $english, string $chines
     if (str_starts_with($english, 'Suggested: '))
         return 'Cadangan: ' . substr($english, 11, -strlen('. Explore the pieces below.')) . '. Lihat produk di bawah.';
     return $replies[$english] ?? $english;
+}
+
+function assistant_child_age(string $message): ?int
+{
+    if (preg_match('/(?<![\d.-])(\d{1,2})(?:\s*[- ]?\s*years?\s*[- ]?\s*old\b|\s*yo\b|\s*tahun\b|\s*[岁歲])/iu', $message, $match))
+        return (int) $match[1];
+    return null;
+}
+
+function assistant_explicit_size(string $message): string
+{
+    $sizes = '(XXL|XL|XS|S|M|L|[3579]\s*[-–]\s*(?:4|6|8|10)\s*Y)';
+    if (preg_match('/(?:\b(?:size|saiz|wear|pakai)\s*[:：]?\s*|尺码\s*)' . $sizes . '\b|(?:^|[\s\/])' . $sizes . '\s*[?？。!！]*$|\b' . $sizes . '\s*[号號码碼]/iu', $message, $match)) {
+        foreach (array_slice($match, 1) as $value)
+            if ($value !== '')
+                return strtoupper(preg_replace('/\s+/', '', str_replace('–', '-', $value)));
+    }
+    foreach (['小码'=>'S','中码'=>'M','大码'=>'L'] as $label=>$size)
+        if (str_contains($message, $label))
+            return $size;
+    if (preg_match('/(?<!\d)([3579])\s*[-–]\s*(4|6|8|10)\s*[岁歲]/u', $message, $age) && (int)$age[2] === (int)$age[1] + 1)
+        return $age[1] . '-' . $age[2] . 'Y';
+    return '';
+}
+
+function assistant_kids_audience(string $message): string
+{
+    $boys = preg_match('/\bboys?\b|男童|\b(?:budak|kanak-kanak|kids)\s+(?:men|lelaki)\b/iu', $message);
+    $girls = preg_match('/\bgirls?\b|女童|\b(?:budak|kanak-kanak|kids)\s+(?:women|perempuan)\b/iu', $message);
+    return $boys === $girls ? '' : ($boys ? 'Boys' : 'Girls');
 }

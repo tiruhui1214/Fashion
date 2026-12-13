@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/feature-rules.php';
 // Add-only, explicitly labelled catalogue fixtures. Never changes existing catalogue rows.
 function seed_recommendation_demo(PDO $pdo): array
 {
@@ -38,7 +39,7 @@ function seed_recommendation_demo(PDO $pdo): array
                 $run('INSERT INTO products(category_id,name,price,description,material,style,occasion,created_by_admin_id,featured,active) VALUES(?,?,?,?,?,?,?,?,?,?)', [$categoryId, $name, $price, 'TEST CATALOGUE ITEM for shopping bag recommendation checks. Placeholder illustration; remove or unpublish after testing.', 'Cotton blend (demo)', 'minimalist, classic, smart casual', 'casual, work, travel, school', $admin, 0, 1]);
                 $pid = (int) $pdo->lastInsertId();
                 foreach ([['Clay', '#B6785F', 'assets/product-clay.svg'], ['Sage', '#A2AD94', 'assets/product-sage.svg']] as $colourIndex => $colour) {
-                    foreach (['S', 'M', 'L'] as $size) {
+                    foreach ($department === 'Kids' ? array_slice(department_size_options('Kids'), 0, 3) : ['S', 'M', 'L'] as $size) {
                         $run('INSERT INTO variants(product_id,color,hex,size,sku,stock,image,minimum_stock_level,active) VALUES(?,?,?,?,?,?,?,?,?)', [$pid, $colour[0], $colour[1], $size, $code . '-' . ($colourIndex + 1) . '-' . $size, 12, $colour[2], 3, 1]);
                     }
                     $run('INSERT INTO product_images(product_id,color,image) VALUES(?,?,?)', [$pid, $colour[0], $colour[2]]);

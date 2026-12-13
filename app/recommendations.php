@@ -3,7 +3,8 @@ require_once __DIR__ . '/recommendation-rules.php';
 function recommendation_catalog(): array
 {
     require_once __DIR__ . '/feature-rules.php';
-    $rows = all('SELECT p.id,p.name,p.price,p.style,p.occasion,c.name category,c.department,v.id variant_id,v.color,v.size,v.image FROM products p JOIN categories c ON c.id=p.category_id JOIN variants v ON v.product_id=p.id WHERE p.active=1 AND v.active=1 AND v.stock>0 ORDER BY p.id DESC,v.id');
+    $audience = function_exists('one') && one("SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='kids_audience'") ? 'p.kids_audience,' : '';
+    $rows = all('SELECT p.id,p.name,p.price,p.style,p.occasion,' . $audience . 'c.name category,c.department,v.id variant_id,v.color,v.size,v.image FROM products p JOIN categories c ON c.id=p.category_id JOIN variants v ON v.product_id=p.id WHERE p.active=1 AND v.active=1 AND v.stock>0 ORDER BY p.id DESC,v.id');
     return array_values(array_filter($rows, static fn(array $row): bool => in_array($row['size'], department_size_options($row['department']), true)));
 }
 function ai_settings(): array
@@ -210,7 +211,7 @@ function recommendations(array $prefs, string $message = '', array $history = []
     $model = null;
     $mode = 'Catalogue rules';
     $notice = '';
-    if (!$selected && $catalog && $message !== '' && !recommendation_is_simple_search($prefs, $message)) {
+    if (empty($prefs['product_id']) && empty($prefs['kids_audience']) && !$selected && $catalog && $message !== '' && !recommendation_is_simple_search($prefs, $message)) {
         try {
             $model = model_recommendation($catalog, $prefs, $message, $history);
             if ($model) {
@@ -352,4 +353,20 @@ function context_model_preferences(array $input, array $previous, string $messag
         $clean['budget'] = $explicit['budget'];
     // Reapply explicit clear/reset commands after model interpretation.
     return parse_preferences($message, $clean);
+}
+
+function assistant_named_product(string $message): ?array
+{
+    $fold = static fn(string $value): string => trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($value)));
+    $text = ' ' . $fold($message) . ' ';
+    $match = null;
+    $longest = 0;
+    foreach (all('SELECT p.id,p.name,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1') as $product) {
+        $name = $fold($product['name']);
+        if (mb_strlen($name) > $longest && $name !== '' && str_contains($text, ' ' . $name . ' ')) {
+            $match = $product;
+            $longest = mb_strlen($name);
+        }
+    }
+    return $match;
 }

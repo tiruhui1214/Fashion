@@ -68,6 +68,10 @@ function complementary(string $a, string $b): bool
 }
 function candidate_score(array $p, array $prefs): ?int
 {
+    if (!empty($prefs['product_id']) && (int)$prefs['product_id'] !== (int)$p['id'])
+        return null;
+    if (!empty($prefs['kids_audience']) && $prefs['kids_audience'] !== ($p['kids_audience'] ?? ''))
+        return null;
     if (($prefs['budget'] ?? null) !== null && to_cents((string) $p['price']) > $prefs['budget'])
         return null;
     if (($prefs['size'] ?? '') !== '' && $prefs['size'] !== $p['size'])
