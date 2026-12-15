@@ -24,13 +24,14 @@ verify_selection($empty['items'] === [] && $calls === 0, 'Empty selection must n
 verify_selection(str_contains($empty['notice'], 'Select'), 'Empty selection explains the prerequisite');
 function garment(int $id, string $category, string $department): array
 {
-    return ['id' => $id, 'variant_id' => $id, 'product_id' => $id, 'name' => $category, 'category' => $category, 'department' => $department, 'price' => '60.00', 'style' => '', 'occasion' => '', 'color' => 'Sand', 'size' => 'M', 'image' => ''];
+    return ['id' => $id, 'variant_id' => $id, 'product_id' => $id, 'name' => $category, 'category' => $category, 'department' => $department, 'price' => '60.00', 'style' => '', 'occasion' => '', 'color' => 'Sand', 'size' => $department === 'Kids' ? '5-6Y' : 'M', 'image' => ''];
 }
 $catalog = [garment(1, 'Tops', 'Women'), garment(2, 'Trousers', 'Women'), garment(3, 'Tops', 'Men'), garment(4, 'Trousers', 'Men'), garment(5, 'Outerwear', 'Kids'), garment(6, 'Accessories', 'Kids'), garment(7, 'Tops', 'Kids'), garment(8, 'Shorts', 'Kids')];
 $result = recommendations([], '', [], [garment(1, 'Tops', 'Women'), garment(4, 'Trousers', 'Men')]);
 $ids = array_column($result['items'], 'id');
 sort($ids);
 verify_selection($ids === [2, 3], 'Mixed-department bags use separate outfit roles, avoiding cross-department suppression');
+$catalog[] = array_replace(garment(11, 'Outerwear', 'Kids'), ['size' => 'M']);
 $result = cart_recommendation_result([garment(10, 'Co-ord Set', 'Kids')]);
 $ids = array_column($result['items'], 'id');
 sort($ids);

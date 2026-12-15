@@ -154,7 +154,10 @@ function model_recommendation(array $catalog, array $prefs, string $message, arr
         throw new RecommendationRateLimitException();
     }
     if ($ok === false || $status < 200 || $status >= 300) {
-        error_log(sprintf('HIFIVE model request failed (HTTP %d, cURL %d).', $status, $networkCode));
+        $failure = json_decode($response, true)['error'] ?? [];
+        $code = is_array($failure) ? ($failure['code'] ?? $failure['type'] ?? '') : '';
+        $code = is_string($code) && preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $code) ? $code : 'unknown';
+        error_log(sprintf('HIFIVE model request failed (HTTP %d, cURL %d, provider code %s).', $status, $networkCode, $code));
         throw new RuntimeException('Model service unavailable.');
     }
     try {
@@ -183,7 +186,7 @@ function clean_model_preferences(array $input, array $previous): array
             $p[$field] = trim($input[$field]);
     if (!in_array($p['department'] ?? '', ['', 'Women', 'Men', 'Kids'], true))
         $p['department'] = '';
-    if (!in_array($p['size'] ?? '', array_merge([''], size_options()), true))
+    if (!in_array($p['size'] ?? '', array_merge([''], department_size_options($p['department'] ?? '')), true))
         $p['size'] = '';
     if (array_key_exists('budget', $input) && ($input['budget'] === null || (is_int($input['budget']) && $input['budget'] >= 0 && $input['budget'] <= 99999999)))
         $p['budget'] = $input['budget'];
@@ -285,10 +288,10 @@ function recommendations(array $prefs, string $message = '', array $history = []
         $notice = recommendation_no_match_notice($catalog, $prefs);
     return refresh_recommendations(['items' => $items, 'mode' => $mode, 'notice' => $notice, 'preferences' => $prefs]);
 }
-function refresh_recommendations(array $result): array
+function refresh_recommendations(array $result, ?array $catalog = null): array
 {
     $fresh = [];
-    foreach (recommendation_catalog() as $p)
+    foreach (($catalog ?? recommendation_catalog()) as $p)
         $fresh[$p['variant_id']] = $p;
     $items = [];
     foreach ($result['items'] as $old) {

@@ -23,28 +23,24 @@ if (!$conversation['messages']): ?>
             bag</button>
     </div>
 <?php endif;
-foreach ($conversation['messages'] as $message): ?>
+$lastMessage = array_key_last($conversation['messages']);
+$liveCatalogue = null;
+foreach ($conversation['messages'] as $index => $message): ?>
     <div class="chat-message chat-message--<?= $message['role'] === 'user' ? 'user' : 'assistant' ?>"><span
             class="chat-message-author"><?= $message['role'] === 'user' ? 'You' : 'Style assistant' ?></span>
         <p><?= nl2br(e($message['text'])) ?></p>
     </div>
-<?php endforeach;
-if (array_filter($conversation['preferences'], static fn($value) => $value !== null && $value !== '' && $value !== [])): ?>
-    <details class="chat-preferences">
-        <summary>Current preferences</summary>
-        <p><?php foreach ($conversation['preferences'] as $key => $value):
-            if ($value === null || $value === '' || $value === [])
-                continue; ?><span><?= e(ucfirst(str_replace('_', ' ', $key))) ?>:
-                    <?= e(is_array($value) ? implode(', ', $value) : ($key === 'budget' ? money($value / 100) : $value)) ?></span><?php endforeach; ?>
-        </p>
-    </details><?php endif;
-if (empty($assistantHistoryView) && isset($conversation['result']) && ($conversation['show_results'] ?? true)):
-    $result = refresh_recommendations($conversation['result']); ?>
+<?php
+    $savedRecommendations = $message['recommendations'] ?? null;
+    if ($savedRecommendations === null && $index === $lastMessage && $message['role'] === 'assistant' && ($conversation['show_results'] ?? false))
+        $savedRecommendations = $conversation['result'] ?? null;
+    if ($savedRecommendations !== null):
+        $result = refresh_recommendations($savedRecommendations, $liveCatalogue ??= recommendation_catalog()); ?>
     <div class="chat-results">
         <p class="chat-mode"><?= e($result['mode']) ?></p><?php if ($result['notice']): ?>
             <p class="chat-notice"><?= e($result['notice']) ?></p><?php endif; ?>
         <?php if (!$result['items'] && !$result['notice']): ?>
-            <p class="chat-notice">No active, in-stock matches right now. Try a different size, colour or budget.</p>
+            <p class="chat-notice">These recommendations are no longer available.</p>
         <?php endif;
         foreach ($result['items'] as $product): ?>
             <article class="chat-product"><a
@@ -60,6 +56,18 @@ if (empty($assistantHistoryView) && isset($conversation['result']) && ($conversa
             </article>
         <?php endforeach; ?>
     </div><?php endif; ?>
+
+<?php endforeach;
+if (array_filter($conversation['preferences'], static fn($value) => $value !== null && $value !== '' && $value !== [])): ?>
+    <details class="chat-preferences">
+        <summary>Current preferences</summary>
+        <p><?php foreach ($conversation['preferences'] as $key => $value):
+            if ($value === null || $value === '' || $value === [])
+                continue; ?><span><?= e(ucfirst(str_replace('_', ' ', $key))) ?>:
+                    <?= e(is_array($value) ? implode(', ', $value) : ($key === 'budget' ? money($value / 100) : $value)) ?></span><?php endforeach; ?>
+        </p>
+    </details><?php endif;
+?>
 
 <?php if (($conversation['reply_type'] ?? '') === 'department'): ?>
     <div class="chat-quick-replies" role="group" aria-label="Choose a department">

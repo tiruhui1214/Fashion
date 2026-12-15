@@ -29,12 +29,20 @@ function assistant_send_message(string $message, string $requestId = '', ?callab
     ? assistant_named_product($message) : null;
   if ($namedProduct && assistant_child_age($normalized) === null)
     $intent = 'shopping';
+  // Legacy conversations stored only one result, without a per-message association.
+  if (isset($history['result']) && ($history['show_results'] ?? false)) {
+    $last = array_key_last($history['messages']);
+    if ($last !== null && $history['messages'][$last]['role'] === 'assistant')
+      $history['messages'][$last]['recommendations'] ??= $history['result'];
+  }
+  unset($history['result']);
   $history['messages'][] = ['role' => 'user', 'text' => $message];
   $_SESSION['assistant_last'] = time();
   $history['show_results'] = false;
   $history['reply_type'] = '';
   $reply = '';
   $selected = [];
+  $turnRecommendations = null;
   $language = $history['language'];
   $say = static fn(string $en, string $zh): string => assistant_local_reply($language, $en, $zh);
   if ($intent === 'greeting')
@@ -123,11 +131,24 @@ function assistant_send_message(string $message, string $requestId = '', ?callab
       if (empty($prefs['department']) && empty($history['any_department'])) {
         $reply = $say('Are you shopping for Women, Men or Kids?', '你想找女装、男装还是童装？');
         $history['reply_type'] = 'department';
+      } elseif (($prefs['department'] ?? '') === 'Kids' && preg_match('/^(?:XS|S|M|L|XL|XXL)$/iD', $prefs['size'] ?? '')) {
+        $history['preferences']['size'] = '';
+        unset($history['suggested_kids_size']);
+        $reply = match ($language) {
+          'zh' => '童装请选 3-4Y、5-6Y、7-8Y 或 9-10Y，也可以告诉我孩子几岁。',
+          'ms' => 'Pilih saiz kanak-kanak 3-4Y, 5-6Y, 7-8Y atau 9-10Y, atau beritahu umur anak.',
+          default => 'Choose a Kids size of 3-4Y, 5-6Y, 7-8Y or 9-10Y, or tell me the child’s age.',
+        };
       } elseif (empty($prefs['product_id']) && !assistant_has_brief($prefs))
         $reply = $say('What type of clothing or occasion do you have in mind? For example: a shirt, trousers or a work outfit.', '你想找哪种衣服，或用于什么场合？例如上衣、裤子或上班穿搭。');
     }
     if ($reply === '') {
-      $result = ($recommender ?? 'recommendations')($history['preferences'], $normalized, array_slice($history['messages'], -12), $selected);
+      $recentMessages = array_map(
+        static fn(array $entry): array => ['role' => $entry['role'], 'text' => $entry['text']],
+        array_slice($history['messages'], -12)
+      );
+      $result = ($recommender ?? 'recommendations')($history['preferences'], $normalized, $recentMessages, $selected);
+      $turnRecommendations = $result;
       $history['result'] = $result;
       $history['preferences'] = $result['preferences'];
       $history['show_results'] = true;
@@ -145,7 +166,10 @@ function assistant_send_message(string $message, string $requestId = '', ?callab
       $reply = $reply !== '' ? $reply : ($names ? $say('Suggested: ' . implode(', ', $names) . '. Explore the pieces below.', '为你找到：' . implode('、', $names) . '。可以查看下方商品。') : ($result['notice'] ?: $say('No matching products found. Try changing your colour, size, style or budget.', '没有符合条件的商品，可以试着调整颜色、尺码、风格或预算。')));
     }
   }
-  $history['messages'][] = ['role' => 'assistant', 'text' => $reply];
+  $response = ['role' => 'assistant', 'text' => $reply];
+  if ($turnRecommendations !== null)
+    $response['recommendations'] = $turnRecommendations;
+  $history['messages'][] = $response;
 
   $_SESSION['assistant'] = $history;
   if ($requestId !== '')
