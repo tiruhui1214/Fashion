@@ -18,3 +18,20 @@
 .stock-alerts{position:relative}.stock-alert-trigger{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:10px;border:1px solid transparent;border-radius:50%;background:transparent;color:inherit;cursor:pointer;transition:background .2s}.stock-alert-trigger:hover,.stock-alert-trigger[aria-expanded=true]{background:#e4e4df}.stock-alert-trigger:focus-visible{outline:2px solid currentColor;outline-offset:3px}[data-stock-count]{position:absolute;right:-3px;top:-3px;min-width:20px;height:20px;border-radius:50%;padding:2px 4px;font-size:11px;background:#8c303b;color:#fff}.stock-alert-panel{position:absolute;z-index:110;right:0;top:calc(100% + 12px);width:min(400px,calc(100vw - 32px));padding:20px;background:#fff;border:1px solid #dadbd5;border-radius:10px;box-shadow:0 12px 36px #0002;transform-origin:top right;max-height:65dvh;overflow:auto}.stock-alert-panel h2{font:500 17px/1.4 var(--sans,sans-serif);margin:0 0 12px}.stock-alert-panel ul{list-style:none;margin:0;padding:0}.stock-alert-panel li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #e7e7e2}.stock-alert-panel li>div{display:grid;gap:4px;min-width:0}.stock-alert-panel strong{font-size:13px;overflow-wrap:anywhere}.stock-alert-panel span,.stock-alert-empty{font-size:12px}.stock-alert-panel li>a{font-size:12px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}.quantity-auto-ready [data-auto-quantity] .bag-update{display:none}.quantity-auto-ready [data-auto-quantity] input{min-height:44px}
 @media(max-width:700px){.storage-notice{bottom:calc(68px + env(safe-area-inset-bottom));padding-inline-start:12px;gap:8px}.stock-alert-panel{position:fixed;right:16px;top:88px;max-height:calc(100dvh - 112px)}}
 @media(prefers-reduced-motion:reduce){.stock-alert-trigger{transition:none}}
+
+button.is-submit-pending::before {
+  content: "";
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-inline-end: .5em;
+  border: 1px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  vertical-align: -.08em;
+  animation: submit-spinner 700ms linear infinite;
+}
+@keyframes submit-spinner { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  button.is-submit-pending::before { animation: none; }
+}

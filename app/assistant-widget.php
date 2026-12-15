@@ -40,9 +40,8 @@ $_SESSION['chat_ui_epoch'] ??= bin2hex(random_bytes(12)); ?>
             </div>
         </header>
         <div class="chat-thread" data-chat-thread role="log" aria-live="polite" aria-relevant="additions text"></div>
-        <div class="chat-feedback" role="status" aria-live="polite"><span data-chat-status></span><span
-                class="chat-thinking-dots" aria-hidden="true" hidden
-                data-chat-thinking><i></i><i></i><i></i></span><button type="button" class="chat-retry" data-chat-retry
+        <div class="chat-thinking-dots" aria-hidden="true" hidden data-chat-thinking><i></i><i></i><i></i></div>
+        <div class="chat-feedback" role="status" aria-live="polite"><span data-chat-status></span><button type="button" class="chat-retry" data-chat-retry
                 hidden>Reload chat</button></div>
         <form class="chat-compose" data-chat-form <?= $currentUser ? '' : 'hidden' ?>>
             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><label class="chat-input-label"

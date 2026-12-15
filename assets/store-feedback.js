@@ -58,3 +58,35 @@
     finally{clearTimeout(timeout);page.inert=false;page.removeAttribute('aria-busy');pageBusy=false;}
   });
 })();
+
+(() => {
+  window.hifiveButtonPending = button => {
+    if (!(button instanceof HTMLButtonElement)) return;
+    const timer = setTimeout(() => {
+      button.classList.add('is-submit-pending');
+      button.setAttribute('aria-busy', 'true');
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      button.classList.remove('is-submit-pending');
+      button.removeAttribute('aria-busy');
+    };
+  };
+
+  const submitting = new Map();
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement)) return;
+    const action = form.elements.namedItem('action')?.value;
+    if (!['cart_add', 'promotion_apply', 'profile', 'address_save'].includes(action)) return;
+    if (submitting.has(form)) {
+      event.preventDefault();
+      return;
+    }
+    submitting.set(form, window.hifiveButtonPending(event.submitter));
+  });
+  window.addEventListener('pageshow', () => {
+    submitting.forEach(finish => finish?.());
+    submitting.clear();
+  });
+})();

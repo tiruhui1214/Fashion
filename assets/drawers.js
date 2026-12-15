@@ -170,9 +170,10 @@
   }
   cart.addEventListener('close',()=>{cancelRecommendations();refreshCheckout();});
   if (checkoutPage) window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
-  const request = async (form = null, passive = false) => {
+  const request = async (form = null, passive = false, submitter = null) => {
     if (busy || (passive && (quantityTimers.size || content.contains(document.activeElement) && document.activeElement.matches('input,select,textarea')))) return;
     cancelRecommendations();busy = true; content.querySelectorAll('[data-cart-error]').forEach(node=>node.remove());content.inert = true; content.setAttribute('aria-busy', 'true'); status.textContent = 'Updating your bag…';
+    const finishButton = window.hifiveButtonPending?.(submitter);
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 15000);
     try {
       const options = { credentials: 'same-origin', cache: 'no-store', signal: controller.signal, headers: { Accept: 'application/json' } };
@@ -209,6 +210,7 @@
       if(form?.matches('[data-auto-quantity]')){const input=form.querySelector('[name="quantity"]');if(input)input.value=input.dataset.savedQuantity;}
       status.textContent = message; if(!passive)notify(message, true);
     } finally {
+      finishButton?.();
       clearTimeout(timer); busy = false; content.inert = false; content.removeAttribute('aria-busy');
       if (needsRefresh && cart.open) { needsRefresh = false; request(); }
       refreshCheckout();
@@ -226,7 +228,7 @@
     const form = event.target, action = form.elements.action?.value;
     if (!['cart_add', 'cart_select', 'cart_update', 'cart_delete', 'cart_variant_edit'].includes(action)) return;
     if (action !== 'cart_add' && !cart.contains(form)) return;
-    event.preventDefault(); if (busy) { notify('Your bag is still updating. Please try again in a moment.', true); return; } request(form);
+    event.preventDefault(); if (busy) { notify('Your bag is still updating. Please try again in a moment.', true); return; } request(form, false, event.submitter);
   });
   const quantityTimers=new Map();
   cart.addEventListener('input',event=>{

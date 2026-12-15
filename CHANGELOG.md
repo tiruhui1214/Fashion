@@ -431,3 +431,8 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 
 - Reveal Women, Men and Kids images from bottom to top when the group enters view.
 - Fade in New Arrivals and Featured cards in sequence. Honour reduced motion and show content immediately on keyboard focus.
+
+## Waiting and submit feedback
+
+- Show a three-dot bubble while the Style Assistant is preparing a reply.
+- Show delayed loading feedback inside selected shopping and account buttons.
