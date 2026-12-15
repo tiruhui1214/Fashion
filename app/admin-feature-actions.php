@@ -59,12 +59,22 @@ if ($action === 'admin_product_save') {
     foreach (['style' => $style, 'occasion' => $occasion] as $field => $value)
         if (mb_strlen($value) > 255)
             throw new FormValidationException('Tags must be at most 255 characters.', [$field => 'Use at most 255 characters.']);
+    $collections = kids_collection_options();
+    $audience = null;
+    $saveAudience = $collections && ($targetCategory['department'] !== 'Kids' || array_key_exists('kids_audience', $_POST));
+    if ($saveAudience && $targetCategory['department'] === 'Kids') {
+        $value = scalar_value($_POST, 'kids_audience');
+        if (!array_key_exists($value, $collections))
+            throw new FormValidationException('Choose a valid Kids collection.', ['kids_audience' => 'Choose an available collection.']);
+        $audience = $value === '' ? null : $value;
+    }
+    $audienceParams = $saveAudience ? [$audience] : [];
     if ($id) {
         if (!one('SELECT id FROM products WHERE id=?', [$id]))
             throw new RuntimeException('Product not found.');
-        query('UPDATE products SET category_id=?,name=?,price=?,description=?,material=?,featured=?,active=?,style=?,occasion=? WHERE id=?', array_merge($values, [$style, $occasion, $id]));
+        query('UPDATE products SET category_id=?,name=?,price=?,description=?,material=?,featured=?,active=?,style=?,occasion=?' . ($saveAudience ? ',kids_audience=?' : '') . ' WHERE id=?', [...$values, $style, $occasion, ...$audienceParams, $id]);
     } else
-        query('INSERT INTO products(category_id,name,price,description,material,featured,active,style,occasion,created_by_admin_id) VALUES(?,?,?,?,?,?,?,?,?,?)', array_merge($values, [$style, $occasion, (int) $u['id']]));
+        query('INSERT INTO products(category_id,name,price,description,material,featured,active,style,occasion,created_by_admin_id' . ($saveAudience ? ',kids_audience' : '') . ') VALUES(?,?,?,?,?,?,?,?,?,?' . ($saveAudience ? ',?' : '') . ')', [...$values, $style, $occasion, (int) $u['id'], ...$audienceParams]);
     $createdProductId = $id ?: (int) db()->lastInsertId();
     require_once __DIR__ . '/new-in-selection.php';
     if (new_in_selection_available()) {

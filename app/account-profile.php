@@ -48,7 +48,7 @@ $showAddressForm = isset($_GET['new_address']) || $editingAddress || ($old['acti
         <p>No orders yet. <a class="text-link" href="<?= e(url('catalog')) ?>">Explore the collection →</a></p>
     <?php endif; ?>
     <?php foreach ($recentOrders as $o): ?>
-        <article class="account-list-row">
+        <article class="account-list-row account-recent-order">
             <div><strong><?= e($recentOrderLabels[$o['id']] ?? 'Order items unavailable') ?></strong>
                 <p><?= e($o['created_at']) ?> · <?= money($o['total']) ?></p>
             </div><span class="badge"><?= e($o['status']) ?></span><a class="text-link"

@@ -255,6 +255,9 @@ function product_card(array $p): void
         </div>
         <div class="card-meta"><small><?= e($p['department'] ?? 'HIFIVE') ?></small><span><?= money($p['price']) ?></span></div><a
             class="product-name" href="<?= e(url('product', ['id' => $p['id']])) ?>"><?= e($p['name']) ?></a>
+        <?php if (($collection = kids_collection_label($p)) !== ''): ?>
+            <span class="product-collection-label"><?= e($collection) ?></span>
+        <?php endif; ?>
         <div class="swatches"><?php foreach ($variants as $i => $v): ?><button type="button"
                     class="swatch <?= $i === 0 ? 'selected' : '' ?>" style="--swatch:<?= e($v['hex']) ?>"
                     data-card-image="<?= e(safe_image($v['image'])) ?>" aria-label="Show <?= e($v['color']) ?>"

@@ -109,3 +109,17 @@ function address_values(array $input): array
     $result['is_default'] = scalar_value($input, 'is_default') === '1' ? 1 : 0;
     return $result;
 }
+
+function kids_collection_label(array $product): string
+{
+    $audience = $product['kids_audience'] ?? '';
+    return ($product['department'] ?? '') === 'Kids' && in_array($audience, ['Boys', 'Girls', 'Unisex'], true)
+        ? $audience : '';
+}
+
+function kids_collection_filter_values(array $selected, bool $supportsUnisex): array
+{
+    if ($supportsUnisex && array_intersect($selected, ['Boys', 'Girls']) && !in_array('Unisex', $selected, true))
+        $selected[] = 'Unisex';
+    return $selected;
+}

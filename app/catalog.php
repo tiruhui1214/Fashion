@@ -14,7 +14,6 @@
     foreach (['category', 'color', 'size', 'kids_audience'] as $key)
         $chosen[$key] = $filterValues($_GET[$key] ?? []);
     $chosen['category'] = array_values(array_filter($chosen['category'], static fn($id) => ctype_digit($id) && (int) $id > 0));
-    $chosen['kids_audience'] = array_values(array_intersect($chosen['kids_audience'], ['Boys', 'Girls']));
     $categoryRow = count($chosen['category']) === 1 ? one('SELECT * FROM categories WHERE id=?', [(int) $chosen['category'][0]]) : null;
     if ($categoryRow && $department && $categoryRow['department'] !== $department)
         $categoryRow = null;
@@ -22,9 +21,9 @@
         $department = $categoryRow['department'];
     $scope = $categoryRow ? 'category_' . $categoryRow['id'] : ($department ? 'department_' . strtolower($department) : 'all');
     $chosen['size'] = array_values(array_intersect($chosen['size'], department_size_options($department)));
-    $kidsAudienceAvailable = $department === 'Kids' && one("SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='kids_audience'") !== null;
-    if (!$kidsAudienceAvailable)
-        $chosen['kids_audience'] = [];
+    $kidsCollections = $department === 'Kids' ? kids_collection_options() : [];
+    unset($kidsCollections['']);
+    $chosen['kids_audience'] = array_values(array_intersect($chosen['kids_audience'], array_keys($kidsCollections)));
     $addFilter = static function (&$conditions, &$parameters, $column, $values): void {
         if (!$values)
             return;
@@ -43,7 +42,7 @@
         $params = array_merge($params, search_parameters($search));
     }
     $addFilter($where, $params, 'c.id', $chosen['category']);
-    $addFilter($where, $params, 'p.kids_audience', $chosen['kids_audience']);
+    $addFilter($where, $params, 'p.kids_audience', kids_collection_filter_values($chosen['kids_audience'], isset($kidsCollections['Unisex'])));
     // Match each size to the department of the result, including in Shop all.
     $adultSizes = "'" . implode("','", department_size_options('Women')) . "'";
     $kidsSizes = "'" . implode("','", department_size_options('Kids')) . "'";
@@ -98,8 +97,8 @@
         }
         $colours = array_column(all('SELECT DISTINCT v.color FROM variants v JOIN products p ON p.id=v.product_id JOIN categories c ON c.id=p.category_id WHERE v.active=1 AND p.active=1' . ($department ? ' AND c.department=?' : '') . ' ORDER BY v.color', $department ? [$department] : []), 'color');
         $groups = ['category' => ['Product type', $categories], 'size' => ['Size', array_combine(department_size_options($department), department_size_options($department))], 'color' => ['Colour', array_combine($colours, $colours)]];
-        if ($kidsAudienceAvailable)
-            $groups['kids_audience'] = ['Kids collection', ['Boys' => 'Boys', 'Girls' => 'Girls']];
+        if ($kidsCollections)
+            $groups['kids_audience'] = ['Kids collection', $kidsCollections];
         $activeFilters = array_sum(array_map('count', $chosen)) + ((int) ($minPrice !== null || $maxPrice !== null));
         $filterQuery = ['department' => $department, 'search' => $search, 'sort' => $sort];
         foreach ($chosen as $key => $values)

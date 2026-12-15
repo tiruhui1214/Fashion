@@ -476,3 +476,18 @@ body .new-in-queue.model-runway .queue-figure > img {
 @media(max-width:600px) {
   .model-runway .queue-figure { bottom:112px; height:calc(100% - 160px); }
 }
+
+.account-space .account-content .account-recent-order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10rem 4.5rem;
+  gap: 8px 24px;
+  align-items: center;
+  padding-block: 18px;
+}
+.account-recent-order > div p { margin-block: 4px 0; }
+.account-recent-order > .badge { justify-self: start; }
+.account-recent-order > a { justify-self: end; white-space: nowrap; }
+@media (max-width: 800px) {
+  .account-space .account-content .account-recent-order { grid-template-columns: minmax(0, 1fr) auto; }
+  .account-recent-order > div { grid-column: 1 / -1; }
+}

@@ -416,3 +416,13 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 ## 2026-12-15 - Customer order actions
 
 - Place the return link above the order title, group receipt and contact links with payment details, and align Continue shopping with the order content.
+
+## Kids collection in Products
+
+- Show the assigned Kids collection beside the product price and let administrators edit it for Kids products.
+- Add an optional schema upgrade for Unisex. Preserve existing product names and collection assignments.
+
+## Storefront Kids collection labels
+
+- Show Boys, Girls or Unisex on Kids product cards and detail pages.
+- Include Unisex pieces in Boys and Girls filters after the Unisex schema update.

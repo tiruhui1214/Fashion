@@ -108,3 +108,17 @@ function feature_search_form(string $section, string $label = 'Search'): void
                 value="<?= e(is_string($_GET['search'] ?? null) ? $_GET['search'] : '') ?>"></label><button
             class="btn btn-outline">Search</button><a href="<?= e(url('admin', ['section' => $section])) ?>">Clear</a></form>
 <?php }
+
+function kids_collection_options(): array
+{
+    static $options;
+    if ($options !== null)
+        return $options;
+    $column = one("SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='kids_audience'");
+    if (!$column)
+        return $options = [];
+    $options = ['' => 'Unassigned', 'Boys' => 'Boys', 'Girls' => 'Girls'];
+    if (str_contains(strtolower($column['COLUMN_TYPE']), "'unisex'"))
+        $options['Unisex'] = 'Unisex';
+    return $options;
+}

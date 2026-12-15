@@ -56,8 +56,8 @@ foreach ($allRows as $r):
                     <?= $size === $r['size'] ? 'selected' : '' ?>       <?= count($colours) ? '' : 'disabled' ?>><?= e($size) ?></option>
                 <?php endforeach; ?>
               </select></label>
-            <label>Quantity<input type="number" name="quantity" min="1" max="99" value="<?= (int) $r['quantity'] ?>"
-                required></label><button class="bag-update">Save changes</button>
+            <input type="hidden" name="quantity" value="<?= (int) $r['quantity'] ?>">
+            <button class="bag-update">Save changes</button>
           </form>
         </details>
         <div class="bag-item-actions">

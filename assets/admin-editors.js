@@ -1,6 +1,19 @@
 "use strict";
 (() => {
  const init=(scope=document)=>{
+  const collection = scope.querySelector('[data-kids-collection]');
+  const category = collection?.form?.elements.namedItem('category_id') || collection?.closest('form')?.elements.namedItem('category_id');
+  if (category && !collection.dataset.ready) {
+   collection.dataset.ready = '1';
+   const select = collection.querySelector('select');
+   const sync = () => {
+    const isKids = category.selectedOptions[0]?.textContent.trim().startsWith('Kids / ') === true;
+    collection.hidden = !isKids;
+    select.disabled = !isKids;
+   };
+   category.addEventListener('change', sync);
+   sync();
+  }
   scope.querySelectorAll('.admin-split').forEach(layout=>{
    if(layout.dataset.inlineReady)return;
    const editor=[...layout.children].find(node=>node.matches('.admin-editor')||node.querySelector('.admin-editor'));

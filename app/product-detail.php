@@ -71,7 +71,7 @@ if ($catalogReturn) {
         </div>
     </div>
     <div class="product-info">
-        <p class="eyebrow"><?= e($p['department'] . ' / ' . $p['category']) ?></p>
+        <p class="eyebrow"><?= e($p['department'] . ' / ' . (kids_collection_label($p) ?: $p['category'])) ?></p>
         <h1><?= e($p['name']) ?></h1>
         <div class="product-summary-line">
             <p class="detail-price"><?= money($p['price']) ?></p><a class="product-rating-link"

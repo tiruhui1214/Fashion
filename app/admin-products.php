@@ -10,6 +10,7 @@ if (!empty($adminCsv)) {
     return;
 }
 
+$kidsCollections = kids_collection_options();
 $editId = max(0, (int) scalar_value($_GET, 'edit', '0'));
 $editing = $editId ? one('SELECT * FROM products WHERE id=?', [$editId]) : null;
 $showEditor = isset($_GET['add']) || $editId || ($old['action'] ?? '') === 'admin_product_save';
@@ -71,6 +72,18 @@ if ($showEditor):
                         <h3>Organisation & price</h3>
                         <?php aselect('category_id', 'Category', $cats, $editing['category_id'] ?? '');
                         afield('price', 'Price · RM', $editing['price'] ?? ''); ?>
+                        <?php if ($kidsCollections): ?>
+                            <?php $selectedCollection = !empty($GLOBALS['admin_form_restore'])
+                                ? ($old['kids_audience'] ?? $editing['kids_audience'] ?? '')
+                                : ($editing['kids_audience'] ?? ''); ?>
+                            <label data-kids-collection>Kids collection
+                                <select name="kids_audience">
+                                    <?php foreach ($kidsCollections as $value => $label): ?>
+                                        <option value="<?= e($value) ?>" <?= $selectedCollection === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                        <?php endif; ?>
                     </section>
                     <section id="publish-product" tabindex="-1" class="admin-card">
                         <h3>Visibility</h3><?php if ($editing)
@@ -107,6 +120,7 @@ feature_search_form('products', 'Product name');
                 <tr>
                     <th>Product</th>
                     <th>Price</th>
+                    <th>Kids collection</th>
                     <th>Visibility</th>
                     <th>Actions</th>
                 </tr>
@@ -119,6 +133,7 @@ feature_search_form('products', 'Product name');
                                     class="admin-current-label">Editing</small><?php endif; ?><small><?= e($p['department']) ?></small>
                         </td>
                         <td class="admin-money"><?= money($p['price']) ?></td>
+                        <td><?= $p['department'] === 'Kids' ? e(($p['kids_audience'] ?? '') ?: 'Unassigned') : '—' ?></td>
                         <td><span class="badge"><?= $p['active'] ? 'Published' : 'Hidden' ?></span><?php if ($p['featured']): ?>
                                 <span class="badge">Featured</span><?php endif; ?></td>
                         <td>
