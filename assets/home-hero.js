@@ -9,7 +9,7 @@
   const status = hero.querySelector('[data-home-hero-status]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, timer, hovered = false, focused = false, visible = true, generation = 0;
-  let wipe = null;
+  let transition = null;
   const paused = () => reduced.matches || hovered || focused || !visible || document.hidden;
   const schedule = () => {
     clearTimeout(timer);
@@ -29,7 +29,7 @@
     }
     if (requested !== generation) return;
     if (!manual && paused()) { schedule(); return; }
-    wipe?.cancel();
+    transition?.cancel();
     const outgoing = slides[index];
     const incoming = slides[next];
     const animate = !reduced.matches && typeof incoming.animate === 'function';
@@ -42,17 +42,27 @@
       slide.inert = !active;
     });
     if (animate) {
-      const animation = incoming.animate([
-        { clipPath: direction < 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' },
-        { clipPath: 'inset(0 0 0 0)' },
-      ], { duration: 650, easing: 'cubic-bezier(.22,.61,.36,1)' });
-      wipe = animation;
-      const finish = () => {
-        if (wipe !== animation) return;
-        outgoing.classList.remove('is-outgoing');
-        wipe = null;
+      const side = direction < 0 ? -1 : 1;
+      const timing = { duration: 650, easing: 'cubic-bezier(.22,.61,.36,1)' };
+      const enter = incoming.animate([
+        { translate: (side * 100) + '% 0' },
+        { translate: '0 0' },
+      ], timing);
+      const leave = outgoing.animate([
+        { translate: '0 0' },
+        { translate: (-side * 100) + '% 0' },
+      ], { ...timing, fill: 'forwards' });
+      const current = {
+        cancel() {
+          if (transition !== current) return;
+          outgoing.classList.remove('is-outgoing');
+          enter.cancel();
+          leave.cancel();
+          transition = null;
+        },
       };
-      animation.finished.then(finish, finish);
+      transition = current;
+      Promise.all([enter.finished, leave.finished]).then(current.cancel, current.cancel);
     }
     dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
     if (manual && status) status.textContent = `Collection ${index + 1} of ${slides.length}`;
@@ -70,7 +80,7 @@
   hero.addEventListener('focusin', () => { focused = true; schedule(); });
   hero.addEventListener('focusout', () => requestAnimationFrame(() => { focused = hero.contains(document.activeElement); schedule(); }));
   document.addEventListener('visibilitychange', schedule);
-  reduced.addEventListener('change', () => { if (reduced.matches) wipe?.cancel(); schedule(); });
+  reduced.addEventListener('change', () => { if (reduced.matches) transition?.cancel(); schedule(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting; schedule();
   }, { threshold: .15 }).observe(hero);
