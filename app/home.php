@@ -22,12 +22,12 @@ $departmentImages = department_card_images();
         </article><?php endforeach; ?>
     <?php if (count($heroPanels) > 1): ?>
         <div class="home-hero-controls" data-home-hero-controls hidden><button type="button" class="home-hero-arrow prev"
-                data-home-hero-prev aria-label="Previous collection">←</button>
+                data-home-hero-prev aria-label="Previous collection"></button>
             <div class="home-hero-dots" role="group" aria-label="Choose a collection">
                 <?php foreach ($heroPanels as $i => $banner): ?><button type="button" class="home-hero-dot" data-home-hero-dot
                         aria-label="Show collection <?= $i + 1 ?>: <?= e($banner['title']) ?>"
                         aria-current="<?= $i === 0 ? 'true' : 'false' ?>"></button><?php endforeach; ?></div><button type="button"
-                class="home-hero-arrow next" data-home-hero-next aria-label="Next collection">→</button>
+                class="home-hero-arrow next" data-home-hero-next aria-label="Next collection"></button>
         </div><span class="motion-sr-only" data-home-hero-status role="status" aria-live="polite"></span><?php endif; ?>
     <?php if (!$heroPanels): ?>
         <div class="editorial-empty">
