@@ -70,7 +70,7 @@ $departmentImages = department_card_images();
     </div>
 </section>
 <?php if ($story['active'] === '1'): ?>
-    <section class="editorial-story" aria-labelledby="story-heading">
+    <section class="editorial-story" data-home-reveal="story" aria-labelledby="story-heading">
         <div class="editorial-story-media"><?php homepage_picture($story); ?><span class="editorial-story-stamp"
                 aria-hidden="true">H.</span></div>
         <div class="editorial-story-copy">
