@@ -23,7 +23,16 @@ html:active-view-transition #main { animation:none; }
 .editorial-hero[data-home-hero] .editorial-hero-image img { transform:scale(1.02); }
 .editorial-hero[data-home-hero] .is-active .editorial-hero-image img { animation:hero-zoom 7s linear both; }
 @keyframes hero-zoom { from { transform:scale(1.02); } to { transform:scale(1.045); } }
-.editorial-hero[data-home-hero] .editorial-hero-copy { left:clamp(48px,7vw,110px); right:clamp(48px,7vw,110px); bottom:100px; max-width:760px; }
+.editorial-hero[data-home-hero] .editorial-hero-copy {
+  --hero-copy-inset: clamp(48px, 7vw, 110px);
+  inset-inline: var(--hero-copy-inset);
+  bottom: 100px;
+  width: min(760px, calc(100% - 2 * var(--hero-copy-inset)));
+  max-width: none;
+  margin-inline: 0 auto;
+}
+.editorial-hero[data-home-hero] .align-center .editorial-hero-copy { margin-inline: auto; }
+.editorial-hero[data-home-hero] .align-right .editorial-hero-copy { margin-inline: auto 0; }
 .hero-word { display:inline-block; }
 .is-active .hero-word { animation:hero-word-in .75s cubic-bezier(.2,.7,.3,1) both; animation-delay:calc(.15s + var(--word-index) * .065s); }
 @keyframes hero-word-in { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:translateY(0); } }
@@ -60,7 +69,7 @@ html:active-view-transition #main { animation:none; }
 @media(max-width:640px) {
  .product-grid,.page-home .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
  .page-home:has(.editorial-announcement) .editorial-hero[data-home-hero] { height:calc(100svh - 32px); }
- .editorial-hero[data-home-hero] .editorial-hero-copy { left:24px; right:24px; bottom:94px; }
+ .editorial-hero[data-home-hero] .editorial-hero-copy { --hero-copy-inset: 24px; bottom:94px; }
  .editorial-hero[data-home-hero] .editorial-hero-copy h1,.editorial-hero[data-home-hero] .editorial-hero-copy h2 { font-size:clamp(40px,10.5vw,58px); }
  .home-hero-arrow { width:40px; height:40px; top:auto; bottom:28px; transform:none; }
  .home-hero-arrow.prev { left:24px; }.home-hero-arrow.next { right:24px; }

@@ -160,7 +160,6 @@
 }
 
 /* One quiet headline and one text link; the companion image remains unobstructed. */
-.editorial-hero-panel:first-child .editorial-hero-copy { text-align:left; }
 .editorial-hero-copy h1 { margin-bottom:20px; }
 .editorial-hero-link { display:inline-flex; gap:26px; align-items:center; min-height:44px; padding:7px 0; font:500 12px/1.6 var(--sans); color:inherit; border-bottom:1px solid currentColor; text-underline-offset:5px; }
 .editorial-hero-link:hover { opacity:.8; }
