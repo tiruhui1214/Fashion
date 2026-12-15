@@ -219,3 +219,13 @@
 .site-header.editorial-header { align-items:center; }
 .site-header.editorial-header > :is(.wordmark, .menu-toggle, .header-tools) { align-self:center; }
 .site-header.editorial-header .main-nav a { white-space:nowrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-home [data-home-reveal="departments"].home-reveal-pending .editorial-department > div {
+    clip-path: inset(100% 0 0);
+  }
+  .page-home [data-home-reveal="products"].home-reveal-pending > .product-card {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}

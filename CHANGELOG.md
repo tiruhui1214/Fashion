@@ -426,3 +426,8 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 
 - Show Boys, Girls or Unisex on Kids product cards and detail pages.
 - Include Unisex pieces in Boys and Girls filters after the Unisex schema update.
+
+## Homepage collection motion
+
+- Reveal Women, Men and Kids images from bottom to top when the group enters view.
+- Fade in New Arrivals and Featured cards in sequence. Honour reduced motion and show content immediately on keyboard focus.

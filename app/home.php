@@ -47,7 +47,7 @@ $departmentImages = department_card_images();
         <p class="eyebrow">FIND YOUR EVERYDAY</p>
         <h2 class="restored-heading" id="department-heading">Yours, in <em>every way.</em></h2>
     </div>
-    <div class="editorial-department-grid">
+    <div class="editorial-department-grid" data-home-reveal="departments">
         <?php foreach (['Women', 'Men', 'Kids'] as $i => $department): ?><a class="editorial-department"
                 href="<?= e(url('catalog', ['department' => $department])) ?>">
                 <div><img loading="lazy" decoding="async" src="<?= e(safe_image($departmentImages[$department])) ?>"
@@ -64,7 +64,7 @@ $departmentImages = department_card_images();
             <h2 class="restored-heading" id="arrivals-heading">A fresh <em>perspective.</em></h2>
         </div><a class="editorial-arrow" href="<?= e(url('newin')) ?>">Discover New In →</a>
     </div>
-    <div class="product-grid">
+    <div class="product-grid" data-home-reveal="products">
         <?php foreach (all('SELECT p.*,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 ORDER BY p.created_at DESC,p.id DESC LIMIT 4') as $product)
             product_card($product); ?>
     </div>
@@ -106,7 +106,7 @@ $departmentImages = department_card_images();
             <h2 class="restored-heading" id="featured-heading">Good things, <em>on repeat.</em></h2>
         </div><a class="editorial-arrow" href="<?= e(url('catalog')) ?>">Shop the edit →</a>
     </div>
-    <div class="product-grid">
+    <div class="product-grid" data-home-reveal="products">
         <?php foreach (all('SELECT p.*,c.department FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 AND p.featured=1 ORDER BY p.id LIMIT 4') as $product)
             product_card($product); ?>
     </div>
