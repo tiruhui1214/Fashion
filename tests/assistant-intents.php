@@ -17,7 +17,7 @@ function intent_fake(array $preferences, string $message, array $history): array
 {
     global $calls;
     $calls++;
-    return ['items' => [['id' => 1, 'name' => 'Cotton Shirt']], 'preferences' => $preferences, 'mode' => 'Catalogue rules', 'notice' => ''];
+    return ['items' => [['id' => 1, 'variant_id' => 1, 'name' => 'Cotton Shirt']], 'preferences' => $preferences, 'mode' => 'Catalogue rules', 'notice' => ''];
 }
 function send_intent(string $m): array
 {
@@ -62,6 +62,8 @@ $r = send_intent('Men');
 intent_check($calls === 5 && $r['preferences']['budget'] === 15000, 'preset answer retains budget');
 $_SESSION = [];
 $r = send_intent('Kids Clay shirt size M under RM100');
+intent_check($calls === 5 && empty($r['show_results']) && str_contains(end($r['messages'])['text'], '5-6Y'), 'Kids requests with adult sizes ask for an age size');
+$r = send_intent('Kids Clay shirt size 5-6Y under RM100');
 intent_check($calls === 6 && !empty($r['show_results']), 'complete request directly recommends');
 $_SESSION['assistant_last'] = 0;
 $before = $calls;
@@ -109,13 +111,14 @@ function money($value): string
 }
 function all(string $sql, array $params = []): array
 {
-    throw new RuntimeException('Non-product reply must not query catalogue during rendering.');
+    return []; // Historical recommendation cards are refreshed against current stock.
 }
+$beforeGreeting = $calls;
 $r = send_intent('hi');
 ob_start();
 require dirname(__DIR__) . '/app/assistant-content.php';
 $html = ob_get_clean();
-intent_check(!str_contains($html, 'class="chat-results"'), 'greeting does not re-render stale cards');
+intent_check($calls === $beforeGreeting && str_contains($html, 'These recommendations are no longer available.'), 'greeting preserves historical recommendations without another model call');
 $_SESSION = [];
 ob_start();
 require dirname(__DIR__) . '/app/assistant-content.php';
@@ -152,8 +155,8 @@ intent_check($r['language'] === 'zh' && $r['preferences']['color'] === 'white', 
 $r = send_intent('tukar kepada merah');
 intent_check($r['language'] === 'ms' && $r['preferences']['color'] === 'red', 'switch back to Malay');
 $_SESSION = [];
-$r = send_intent('baju kanak-kanak warna merah jambu saiz S bawah RM80');
-intent_check($r['preferences']['department'] === 'Kids' && $r['preferences']['color'] === 'pink' && $r['preferences']['size'] === 'S', 'Malay kids and compound colour');
+$r = send_intent('baju kanak-kanak warna merah jambu saiz 5-6Y bawah RM80');
+intent_check($r['preferences']['department'] === 'Kids' && $r['preferences']['color'] === 'pink' && $r['preferences']['size'] === '5-6Y', 'Malay kids and compound colour');
 $_SESSION = [];
 $before = $calls;
 $r = send_intent('flibbertigibbet');

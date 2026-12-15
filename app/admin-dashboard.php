@@ -40,7 +40,8 @@ if (($dashboardExport ?? '') === 'pdf') {
 if (!empty($dashboardExport)) {
     header('Content-Type: text/csv; charset=UTF-8');
     header('Cache-Control: private, no-store');
-    header('Content-Disposition: attachment; filename="hifive-summary-' . $period['range'] . '.csv"');
+    $rangeName = $period['range'] === 'year' ? 'year-to-date' : 'last-' . $period['range'] . '-days';
+    header('Content-Disposition: attachment; filename="hifive-sales-summary-' . $rangeName . '-' . date('Y-m-d') . '.csv"');
     $csv = fopen('php://output', 'w');
     foreach ([
         ['HIFIVE dashboard summary', 'Test sales', 'MYR'],

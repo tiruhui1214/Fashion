@@ -1,8 +1,16 @@
 <?php
 if (!empty($adminCsv)) {
     $selectedId = filter_var($_GET['product_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $filename = 'products-all-' . date('Y-m-d');
+    if ($selectedId) {
+        $product = one('SELECT name FROM products WHERE id=?', [$selectedId]);
+        $slug = trim(preg_replace('/[^a-z0-9]+/i', '-', strtolower($product['name'] ?? '')), '-');
+        $slug = rtrim(substr($slug, 0, 64), '-');
+        $productCode = db() instanceof EntityStore ? entity_key('products', $selectedId) : (string) $selectedId;
+        $filename = 'product-' . $productCode . ($slug !== '' ? '-' . $slug : '') . '-' . date('Y-m-d');
+    }
     admin_csv(
-        'products',
+        $filename,
         ['Product ID', 'Product', 'Department', 'Category', 'Price (MYR)', 'Published'],
         query('SELECT p.id,p.name,c.department,c.name,p.price,p.active FROM products p JOIN categories c ON c.id=p.category_id' . ($selectedId ? ' WHERE p.id=?' : '') . ' ORDER BY p.name,p.id', $selectedId ? [$selectedId] : []),
         [0 => "products"]
@@ -120,7 +128,6 @@ feature_search_form('products', 'Product name');
                 <tr>
                     <th>Product</th>
                     <th>Price</th>
-                    <th>Kids collection</th>
                     <th>Visibility</th>
                     <th>Actions</th>
                 </tr>
@@ -133,7 +140,6 @@ feature_search_form('products', 'Product name');
                                     class="admin-current-label">Editing</small><?php endif; ?><small><?= e($p['department']) ?></small>
                         </td>
                         <td class="admin-money"><?= money($p['price']) ?></td>
-                        <td><?= $p['department'] === 'Kids' ? e(($p['kids_audience'] ?? '') ?: 'Unassigned') : '—' ?></td>
                         <td><span class="badge"><?= $p['active'] ? 'Published' : 'Hidden' ?></span><?php if ($p['featured']): ?>
                                 <span class="badge">Featured</span><?php endif; ?></td>
                         <td>

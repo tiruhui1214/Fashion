@@ -7,15 +7,23 @@ if ($search !== '') {
     $where[] = '(o.reference LIKE ? OR u.email LIKE ? OR u.name LIKE ?)';
     $params = array_fill(0, 3, '%' . $search . '%');
 }
-if (in_array($status, ['PendingPayment', 'Confirmed', 'Processing', 'Shipped', 'Completed', 'Cancelled', 'Expired', 'PaymentFailed'], true)) {
+$statusNames = [
+    'PendingPayment' => 'pending-payment', 'Confirmed' => 'confirmed',
+    'Processing' => 'processing', 'Shipped' => 'shipped', 'Completed' => 'completed',
+    'Cancelled' => 'cancelled', 'Expired' => 'expired', 'PaymentFailed' => 'payment-failed',
+];
+if (isset($statusNames[$status])) {
     $where[] = 'o.status=?';
     $params[] = $status;
 }
 $orderListParams = ['section' => 'orders', 'list_page' => max(1, (int) scalar_value($_GET, 'list_page', '1')), 'search' => $search, 'status' => $status];
 if (!empty($adminCsv)) {
     $orderWhere = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+    $scope = $statusNames[$status] ?? ($search !== '' ? 'filtered' : 'all');
+    if (isset($statusNames[$status]) && $search !== '')
+        $scope .= '-filtered';
     admin_csv(
-        'orders',
+        'orders-' . $scope . '-' . date('Y-m-d'),
         ['Order ID', 'Order reference', 'Placed', 'Total (MYR)', 'Payment status', 'Order status'],
         query('SELECT o.id,o.reference,o.created_at,o.total,o.payment_status,o.status FROM orders o JOIN users u ON u.id=o.user_id' . $orderWhere . ' ORDER BY o.id DESC', $params),
         [0 => "orders"]
