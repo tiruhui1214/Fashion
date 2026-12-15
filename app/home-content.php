@@ -41,7 +41,7 @@ function homepage_hero_panels(array $banners): array
     if (!$banners)
         return [];
     $defaults = ['id' => 0, 'title' => 'The everyday, reimagined.', 'subtitle' => 'Discover the latest HIFIVE edit.', 'image' => 'assets/home-hero-right.jpg', 'mobile_image' => '', 'text_color' => '#FFFFFF', 'alignment' => 'left', 'button_text' => 'Shop New In', 'link' => 'index.php?page=newin'];
-    $panels = array_slice($banners, 0, 2);
+    $panels = array_values($banners);
     foreach ($panels as $i => &$panel) {
         $panel = $panel + $defaults;
         if (($i === 1 || (int) ($panel['sort_order'] ?? 0) > 0) && in_array($panel['image'], ['', 'assets/hero-sage.svg', 'assets/hero-sand.svg'], true))

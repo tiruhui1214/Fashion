@@ -92,13 +92,6 @@ $departmentImages = department_card_images();
                 ↗</a>
         </div>
     </section><?php endforeach; ?>
-<?php if (count($heroRecords) > 2): ?>
-    <section class="editorial-lookbook" aria-label="More HIFIVE collections">
-        <?php foreach (array_slice($heroRecords, 2) as $banner): ?><a
-                href="<?= e(homepage_valid_link($banner['link']) ? $banner['link'] : url('catalog')) ?>"><?php homepage_picture($banner); ?>
-                <h3><?= e($banner['title']) ?> ↗</h3>
-            </a><?php endforeach; ?></section><?php endif; ?>
-
 <section class="editorial-products editorial-featured" aria-labelledby="featured-heading">
     <div class="editorial-section-heading editorial-heading-row">
         <div>
