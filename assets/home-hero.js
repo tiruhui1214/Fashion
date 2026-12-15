@@ -42,27 +42,20 @@
       slide.inert = !active;
     });
     if (animate) {
-      const side = direction < 0 ? -1 : 1;
-      const timing = { duration: 650, easing: 'cubic-bezier(.22,.61,.36,1)' };
       const enter = incoming.animate([
-        { translate: (side * 100) + '% 0' },
-        { translate: '0 0' },
-      ], timing);
-      const leave = outgoing.animate([
-        { translate: '0 0' },
-        { translate: (-side * 100) + '% 0' },
-      ], { ...timing, fill: 'forwards' });
+        { clipPath: direction < 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' },
+        { clipPath: 'inset(0 0 0 0)' },
+      ], { duration: 650, easing: 'cubic-bezier(.22,.61,.36,1)' });
       const current = {
         cancel() {
           if (transition !== current) return;
           outgoing.classList.remove('is-outgoing');
           enter.cancel();
-          leave.cancel();
           transition = null;
         },
       };
       transition = current;
-      Promise.all([enter.finished, leave.finished]).then(current.cancel, current.cancel);
+      enter.finished.then(current.cancel, current.cancel);
     }
     dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
     if (manual && status) status.textContent = `Collection ${index + 1} of ${slides.length}`;
