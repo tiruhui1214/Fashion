@@ -4,8 +4,9 @@ if (!empty($adminCsv)) {
     $selectedId = filter_var($_GET['product_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     admin_csv(
         'inventory',
-        ['Product', 'SKU', 'Colour', 'Size', 'Stock', 'Minimum stock', 'Shortfall to minimum', 'Active'],
-        query('SELECT p.name,v.sku,v.color,v.size,v.stock,v.minimum_stock_level,GREATEST(CAST(v.minimum_stock_level AS SIGNED)-CAST(v.stock AS SIGNED),0),v.active FROM variants v JOIN products p ON p.id=v.product_id' . ($selectedId ? ' WHERE v.product_id=?' : '') . ' ORDER BY p.name,v.id', $selectedId ? [$selectedId] : [])
+        ['Product ID', 'Product', 'Variant ID', 'SKU', 'Colour', 'Size', 'Stock', 'Minimum stock', 'Shortfall to minimum', 'Active'],
+        query('SELECT p.id,p.name,v.id,v.sku,v.color,v.size,v.stock,v.minimum_stock_level,GREATEST(CAST(v.minimum_stock_level AS SIGNED)-CAST(v.stock AS SIGNED),0),v.active FROM variants v JOIN products p ON p.id=v.product_id' . ($selectedId ? ' WHERE v.product_id=?' : '') . ' ORDER BY p.name,v.id', $selectedId ? [$selectedId] : []),
+        [0 => "products", 2 => "variants"]
     );
     return;
 }

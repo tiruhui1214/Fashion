@@ -64,3 +64,11 @@
 .page-adminlogin .auth-form :is(input,select,textarea) { border-radius: var(--radius-sm); }
 .page-adminlogin .auth-form label { gap: 8px; }
 .page-adminlogin .auth-form .field-error { overflow-wrap: anywhere; }
+
+.order-detail-back { display: inline-flex; align-items: center; min-height: 44px; margin-block-end: 12px; }
+.order-detail-support { display: flex; flex-direction: column; align-items: flex-start; margin-block: 12px; }
+.order-detail-support a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
+.order-detail-footer { display: flex; justify-content: flex-start; margin-block-start: 24px; }
+@media (max-width: 480px) {
+  .order-detail-footer .btn { width: 100%; }
+}

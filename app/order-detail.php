@@ -12,6 +12,7 @@ $pending = $o['status'] === 'PendingPayment';
 $accepted = in_array($o['status'], ['Confirmed', 'Processing', 'Shipped', 'Completed'], true) && (!$stripeOrder || $o['payment_status'] === 'Paid');
 $payment = one('SELECT * FROM payments WHERE order_id=?', [$o['id']]);
 ?>
+<a class="text-link order-detail-back" href="<?= e(url('orders')) ?>">← Back to my orders</a>
 <header class="commerce-heading order-confirm-heading"><?php if ($accepted): ?><span class="order-check"
             aria-hidden="true">✓</span><?php endif; ?>
     <h1><?= e($titles[$o['status']] ?? 'Your order record.') ?></h1><?php if ($pending): ?>
@@ -106,6 +107,13 @@ if ($timeline[array_key_last($timeline)]['status'] !== $o['status']) {
                     </div><?php endif; ?>
             </dl>
         </details>
+        <div class="order-detail-support">
+            <?php if (test_receipt_available($o)): ?>
+                <a class="text-link" target="_blank" rel="noopener"
+                    href="<?= e(url('order', ['id' => $o['id'], 'document' => 'receipt'])) ?>">Download test receipt</a>
+            <?php endif; ?>
+            <a class="text-link" href="<?= e(url('help', ['topic' => 'contact', 'order' => $o['id']])) ?>">Contact about this order</a>
+        </div>
         <p class="checkout-test-note"><?= $stripeOrder ? 'Stripe sandbox order' : 'Demonstration order' ?> · No real money
             collected.</p>
         <?php if (!$stripeOrder && in_array($o['status'], ['Confirmed', 'Processing'], true)): ?>
@@ -114,8 +122,6 @@ if ($timeline[array_key_last($timeline)]['status'] !== $o['status']) {
                     value="<?= $o['id'] ?>"><button class="text-button danger">Cancel order</button></form><?php endif; ?>
     </aside>
 </div>
-<div class="order-next"><a class="text-link" href="<?= e(url('help', ['topic' => 'contact', 'order' => $o['id']])) ?>">Contact
-        about this order</a><?php if (test_receipt_available($o)): ?><a class="text-link" target="_blank" rel="noopener"
-            href="<?= e(url('order', ['id' => $o['id'], 'document' => 'receipt'])) ?>">Download test receipt</a><?php endif; ?><a
-        class="btn" href="<?= e(url('catalog')) ?>">Continue shopping ↗</a><a href="<?= e(url('orders')) ?>">View all
-        orders</a></div>
+<div class="order-detail-footer">
+    <a class="btn secondary" href="<?= e(url('catalog')) ?>">Continue shopping ↗</a>
+</div>

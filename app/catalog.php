@@ -53,8 +53,8 @@
         $addFilter($variantWhere, $params, 'v.size', $chosen['size']);
         $where[] = 'EXISTS(SELECT 1 FROM variants v WHERE ' . implode(' AND ', $variantWhere) . ')';
     }
-    $minPrice = is_numeric($_GET['min_price'] ?? null) ? max(0, (float) $_GET['min_price']) : null;
-    $maxPrice = is_numeric($_GET['max_price'] ?? null) ? max(0, (float) $_GET['max_price']) : null;
+    $minPrice = is_numeric($_GET['min_price'] ?? null) ? max(0, (int) floor((float) $_GET['min_price'])) : null;
+    $maxPrice = is_numeric($_GET['max_price'] ?? null) ? max(0, (int) ceil((float) $_GET['max_price'])) : null;
     if ($minPrice !== null && $maxPrice !== null && $minPrice > $maxPrice)
         [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
     if ($minPrice !== null) {
@@ -153,10 +153,10 @@
                     <details <?= ($minPrice !== null || $maxPrice !== null) ? 'open' : '' ?>>
                         <summary>Price · RM</summary>
                         <div class="catalog-price-range">
-                            <label>Minimum <output data-price-label="min"></output><input type="range" data-price="min"
-                                    min="0" max="<?= $priceCeiling ?>" step="0.01" value="<?= e($minPrice ?? 0) ?>"></label>
-                            <label>Maximum <output data-price-label="max"></output><input type="range" data-price="max"
-                                    min="0" max="<?= $priceCeiling ?>" step="0.01"
+                            <label><span>Minimum</span><output data-price-label="min"></output><input type="range" data-price="min"
+                                    min="0" max="<?= $priceCeiling ?>" step="1" value="<?= e($minPrice ?? 0) ?>"></label>
+                            <label><span>Maximum</span><output data-price-label="max"></output><input type="range" data-price="max"
+                                    min="0" max="<?= $priceCeiling ?>" step="1"
                                     value="<?= e($maxPrice ?? $priceCeiling) ?>"></label>
                         </div>
                         <input type="hidden" name="min_price" value="<?= e($minPrice ?? '') ?>"

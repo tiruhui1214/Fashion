@@ -51,7 +51,7 @@
         ranges.forEach((range, i) => {
           fields[i].value = range.value;
           fields[i].disabled = +range.value === +(i ? range.max : range.min);
-          range.closest('label').querySelector('output').textContent = 'RM ' + Number(range.value).toFixed(2);
+          range.closest('label').querySelector('output').textContent = 'RM ' + Number(range.value).toLocaleString('en-MY');
         });
         chips.replaceChildren();
         [...boxes.filter(box=>box.checked).map(box=>[box.closest('label').textContent.trim(),()=>{box.checked=false;}]),

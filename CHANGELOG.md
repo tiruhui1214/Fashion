@@ -406,3 +406,13 @@ Orders: add All / To pay / In progress / Completed / Cancelled categories with c
 
 - Recognise conversational size labels and Boys or Girls preferences.
 - Check active catalogue items by full product name with colour and size matched on the same in-stock variant.
+
+## 2026-12-15 - Catalogue price filters and CSV IDs
+
+- Align price labels and sliders and use whole-ringgit filter bounds. Stored prices retain cents.
+- Export prefixed product, variant and order IDs from the migrated schema. Retain SKU and order reference fields.
+- Add an optional migration to prefix assigned Kids product names with Boys or Girls.
+
+## 2026-12-15 - Customer order actions
+
+- Place the return link above the order title, group receipt and contact links with payment details, and align Continue shopping with the order content.

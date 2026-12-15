@@ -4,7 +4,8 @@ if (!empty($adminCsv)) {
     admin_csv(
         'products',
         ['Product ID', 'Product', 'Department', 'Category', 'Price (MYR)', 'Published'],
-        query('SELECT p.id,p.name,c.department,c.name,p.price,p.active FROM products p JOIN categories c ON c.id=p.category_id' . ($selectedId ? ' WHERE p.id=?' : '') . ' ORDER BY p.name,p.id', $selectedId ? [$selectedId] : [])
+        query('SELECT p.id,p.name,c.department,c.name,p.price,p.active FROM products p JOIN categories c ON c.id=p.category_id' . ($selectedId ? ' WHERE p.id=?' : '') . ' ORDER BY p.name,p.id', $selectedId ? [$selectedId] : []),
+        [0 => "products"]
     );
     return;
 }

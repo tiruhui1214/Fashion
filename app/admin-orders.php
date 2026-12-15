@@ -16,8 +16,9 @@ if (!empty($adminCsv)) {
     $orderWhere = $where ? ' WHERE ' . implode(' AND ', $where) : '';
     admin_csv(
         'orders',
-        ['Order reference', 'Placed', 'Total (MYR)', 'Payment status', 'Order status'],
-        query('SELECT o.reference,o.created_at,o.total,o.payment_status,o.status FROM orders o JOIN users u ON u.id=o.user_id' . $orderWhere . ' ORDER BY o.id DESC', $params)
+        ['Order ID', 'Order reference', 'Placed', 'Total (MYR)', 'Payment status', 'Order status'],
+        query('SELECT o.id,o.reference,o.created_at,o.total,o.payment_status,o.status FROM orders o JOIN users u ON u.id=o.user_id' . $orderWhere . ' ORDER BY o.id DESC', $params),
+        [0 => "orders"]
     );
     return;
 }

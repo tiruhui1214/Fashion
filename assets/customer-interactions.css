@@ -387,7 +387,9 @@ body .queue-figure img { object-fit: cover; }
 .filter-drawer .shop-drawer-header [data-drawer-close] { position:static; margin:0; align-self:center; }
 .catalog-draft-chips:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px; margin-block:4px 14px; }
 .catalog-draft-chips button { padding:6px 10px; border:1px solid var(--line); min-height:36px; }
-.catalog-price-range label { display:grid; grid-template-columns:1fr auto; gap:6px; }
+body .catalog-price-range { display: grid; gap: 16px; }
+body .catalog-price-range label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 0; }
+.catalog-price-range output { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .catalog-price-range input[type="range"] { grid-column:1/-1; width:100%; min-width:0; padding:0; accent-color:var(--purchase); }
 
 .checkout-submit.has-payment-slide {
