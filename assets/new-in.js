@@ -14,6 +14,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, pointer = null, ignoreClickUntil = 0;
   const count = figures.length;
+  const queueRevisions = new WeakMap();
   let autoEnabled = count > 1 && !reduced.matches, hovered = false, timer = null;
   const schedule = () => {
     clearTimeout(timer);
@@ -33,19 +34,34 @@
     const previous = index;
     const direction = next < index ? -1 : 1;
     index = ((next % count) + count) % count;
-    if (direction < 0 && index !== previous && !reduced.matches) {
-      // PREV enters from the right at full size, rather than growing from the hidden left queue.
-      const incoming = figures[index];
-      incoming.style.transition = 'none';
-      incoming.dataset.position = '-1';
-      void incoming.offsetWidth;
-      incoming.style.transition = '';
-    }
     figures.forEach((figure, i) => {
       const offset = (i - index + count) % count;
-      // The just-departed main image exits to the right while queued images advance.
-      const position = i === previous && previous !== index && offset > 2 ? -1 : Math.min(offset, 3);
-      figure.dataset.position = String(position);
+      const position = String(Math.min(offset, 3));
+      const revision = Symbol();
+      queueRevisions.set(figure, revision);
+      const placeWithoutTransition = slot => {
+        figure.style.transition = 'none';
+        figure.dataset.position = slot;
+        void figure.offsetWidth;
+        figure.style.transition = '';
+      };
+
+      if (reduced.matches || previous === index) {
+        placeWithoutTransition(position);
+      } else if (direction > 0 && i === previous) {
+        // Exit right, then rejoin at the back from the hidden left slot.
+        figure.dataset.position = '-1';
+        void figure.offsetWidth;
+        Promise.allSettled(figure.getAnimations().map(animation => animation.finished)).then(() => {
+          if (queueRevisions.get(figure) !== revision) return;
+          placeWithoutTransition('3');
+          figure.dataset.position = position;
+        });
+      } else {
+        if (direction < 0 && i === index) placeWithoutTransition('-1');
+        else if (figure.dataset.position === '-1') placeWithoutTransition('3');
+        figure.dataset.position = position;
+      }
       figure.classList.toggle('is-current', i === index);
       figure.setAttribute('aria-pressed', String(i === index));
       figure.tabIndex = offset <= 2 ? 0 : -1;

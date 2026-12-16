@@ -106,6 +106,8 @@ admin_product_navigation($workspaceProduct, 'inventory'); ?>
                 afield('minimum_stock_level', 'Minimum stock level', $editing['minimum_stock_level'] ?? 5, 'number');
                 acheck('active', 'Variant active', (bool) ($editing['active'] ?? true));
                 afield('image', 'Colour-specific main photo', '', 'file', !$editing);
+                if ($editing)
+                    acheck('apply_main_photo_to_colour', 'Apply to all sizes in this colour', false);
                 ?>
                 <button class="btn">Save variant</button>
             </form>

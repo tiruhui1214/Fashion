@@ -143,23 +143,30 @@ if ($action === 'admin_variant_save') {
     $initialStock = $id ? null : integer_input('stock', 0, INVENTORY_STOCK_LIMIT);
     $hex = color_input('hex');
     $minimumStock = integer_input('minimum_stock_level', 0, 100000);
-    $image = upload('image', $variant['image'] ?? '', true);
+    $applyToColour = $id && isset($_POST['apply_main_photo_to_colour']);
+    $image = upload('image', $applyToColour ? '' : ($variant['image'] ?? ''), true);
     $values = [$productId, $color, $hex, $size, $sku, $image, $minimumStock, isset($_POST['active']) ? 1 : 0];
     if ($variant && !isset($_POST['active'])) {
         require_alternative_published_variant((int) $variant['product_id'], $id);
     }
     if ($id) {
+        if ($applyToColour)
+            db()->beginTransaction();
         query(
             'UPDATE variants SET color=?,hex=?,size=?,sku=?,image=?,minimum_stock_level=?,active=? WHERE id=? AND product_id=?',
             [...array_slice($values, 1), $id, $productId]
         );
+        if ($applyToColour) {
+            query('UPDATE variants SET image=? WHERE product_id=? AND color=? AND id<>?', [$image, $productId, $color, $id]);
+            db()->commit();
+        }
     } else {
         query(
             'INSERT INTO variants(product_id,color,hex,size,sku,image,minimum_stock_level,active,stock) VALUES(?,?,?,?,?,?,?,?,?)',
             [...$values, $initialStock]
         );
     }
-    flash('Variant saved.');
+    flash($applyToColour ? 'Variant saved and main photo updated for all sizes in this colour.' : 'Variant saved.');
     go('admin', product_context() + ['section' => 'inventory', 'product_id' => $productId, 'list_page' => max(1, (int) scalar_value($_POST, 'list_page', '1'))]);
 }
 if ($action === 'admin_variant_delete') {
