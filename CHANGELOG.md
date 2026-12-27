@@ -1,438 +1,126 @@
 # HIFIVE Changelog
 
-## 2026-12-13 - Product sizing and account details
+This summary records significant features, fixes and maintenance changes. Dates follow the original notes and use Malaysia time. Small visual adjustments are grouped rather than listed individually.
 
-- Filtered incompatible variant sizes from shopping bag options and recommendations and rejected incompatible selections at purchase entry points.
-- Simplified the password length hint while retaining 8–72 character validation.
-- Moved Edit details into the account summary card and added review photos with clearer rating and action layout.
+Historical verification statements below come from the existing development records; they were not rerun during this documentation update. A recorded change does not, by itself, confirm deployment or a complete end-to-end test.
 
-Dates use Malaysia time. New entries should describe changes, affected files, verification, and deployment status.
+Detailed history: [original development log](https://github.com/tiruhui1214/Fashion/blob/7b11cc406179e101df73a71667a2c0662727f672/CHANGELOG.md) · [source snapshot](https://github.com/tiruhui1214/Fashion/tree/7b11cc406179e101df73a71667a2c0662727f672).
 
-## 2026-12-11 - Administrator account settings
+## Documentation update
 
-- Added a responsive account settings page, authenticated password changes, and a server-operator recovery path from administrator sign-in.
+- Put the hosted website entry point, customer steps and existing screenshots at the start of README.
+- Corrected the AI configuration link in the code walkthrough.
+- Consolidated repetitive visual-change entries and retained the verification limits below.
 
-## 2026-12-11 - AI rate limit handling
+## 2026-12-15 — Catalogue, identifiers and orders
 
-- Route straightforward catalogue searches locally and share a provider cooldown between chat and bag recommendations after HTTP 429. Preserve catalogue fallback and stock checks.
+- Refined catalogue price labels and whole-ringgit filter bounds while retaining cents in stored prices.
+- Added CSV support for prefixed product, variant and order IDs on the migrated schema; kept SKU and order reference fields.
+- Added an optional migration for Boys/Girls prefixes on assigned Kids product names.
+- Grouped customer order actions, payment details, receipts and contact links.
 
-## 2026-12-11 - Customer account security
+## 2026-12-13 — Product sizes, accounts and assistant queries
 
-- Removed competing accordion animations, closed sibling sections when opening a new one, and styled account security actions as primary buttons.
-- Enabled email-code password recovery from customer profiles and added live password requirements to sign-up, password reset and password change forms.
-- Verified PHP and JavaScript syntax. Browser interaction and live email delivery remain unverified.
+- Excluded incompatible variant sizes from cart options and recommendations, including validation at purchase entry points.
+- Retained 8–72 character password validation while simplifying its help text.
+- Refined account details and review-photo layouts.
+- Added age-based Kids sizing guidance in English, Chinese and Malay, and retained the suggested size in follow-up searches.
+- Improved conversational colour, size and Boys/Girls matching against the same in-stock variant.
+- Corrected Kids recommendation fixtures and review assertions affected by HTML whitespace.
 
-## 2026-12-11 - Bound AI recommendation requests
+## 2026-12-11 — Account security, recommendations and administration
 
-- Limited the catalogue context and conversation excerpts sent to the model to prevent oversized requests. Kept full local catalogue matching and fallback.
+- Added administrator account settings, authenticated password changes and a server-operator recovery path.
+- Added customer profile recovery entry points and live password guidance. PHP and JavaScript syntax checks were recorded; browser interaction and live mail delivery remained unverified for this change.
+- Routed straightforward catalogue questions locally, bounded model context and shared a provider cooldown after HTTP 429 while preserving catalogue fallback and stock checks.
+- Improved review filters and moderation layout, inventory/product exports, selected-record feedback and department-image editing.
+- Consolidated shared image corners, navigation, form spacing and administration controls.
+- Database ID migration and rollback procedures are documented separately. Local rehearsals are not production cutover approval; see [database migration and rollback](database/ID-REHEARSAL.md).
 
-## 2026-12-11 - Review moderation layout
+## 2026-12-10 — Checkout, reports, support and storefront
 
-- Added rating and removed-review filters, displayed submission dates, and reorganised comments, photos, replies, and moderation actions.
+- Limited pending-payment cart locks to reserved variants, allowing unrelated items to remain editable while keeping one checkout pending at a time.
+- Added pending-checkout resume controls and automatic payment-status checks.
+- Added owner-restricted printable test receipts using saved order amounts.
+- Added order/inventory CSV exports and period-based dashboard CSV and printable summaries.
+- Added an order-aware customer contact form, phone/WhatsApp links and a searchable administrator inbox. Existing stores require the applicable contact-enquiry schema update.
+- Added live homepage banner previews and configurable department/sign-in images while preserving existing records.
+- Improved catalogue filtering and sorting feedback, selected filters, free-delivery progress, shopping bag layout and account navigation.
+- Grouped repeated refinements to product imagery, buttons, tables, dashboard controls, cookie notices, support pages and mobile layouts. Browser/deployment verification was pending for several individual visual changes in the original notes.
 
-## 2026-12-11 - Inventory toolbar
+## 2026-12-09 — Catalogue, arrivals and shared styles
 
-- Removed the inventory export shortcut, widened the product selector, and used the primary button style for gallery saves.
+- Expanded the demonstration catalogue; the original notes recorded 76 added sample products and 93 published products in the configured test database. These figures are historical, not a promise about the current hosted catalogue.
+- Added curated New In selections and links from recommendations to the available colour and size.
+- Returned HTTP 404 for unavailable products and normalised payment-schema comparisons.
+- Improved dashboard metrics, notification counts, responsive tables and reduced-motion-aware interaction feedback.
+- Documented shared colours, typography, spacing and components in [DESIGN.md](DESIGN.md).
 
-## 2026-12-11 - Catalogue card corner correction
+## 2026-12-07 — Stripe test payment methods
 
-- Removed the square corner override for catalogue, New In, and search product cards.
+- Added Card and FPX support for eligible new Stripe test orders after an additive migration.
+- Stored allowed payment methods on each order so older pending orders retained their original methods.
+- Preserved payment verification, inventory reservations, cancellation and idempotency. Account-specific payment availability still needs verification in the configured Stripe environment.
 
-## 2026-12-11 - Inventory and product export fixes
+## 2026-12-04 — Orders, notifications and shopping bag
 
-- Fixed inventory CSV shortfall arithmetic, moved inventory export to the right, and added single-product and all-product exports to Products. Aligned admin sidebar icons with their labels.
+- Added order-status categories, counts and pagination.
+- Added the necessary-storage notice, readable status badges and administrator stock notifications.
+- Improved bag row ordering, quantity feedback, stock warnings and idle refresh while retaining pending-payment restrictions.
 
-## 2026-12-11 - Product image clipping and size guide
+## 2026-12-02 — Customer authentication and recovery
 
-- Applied small-radius clipping to product card image links, homepage department images, and New In. Removed the three department shortcuts from the size guide.
+- Added optional Google customer sign-in and password-confirmed account linking; matching email addresses alone do not merge accounts.
+- Added an additive Google identity schema and retained existing password accounts and administrator sign-in.
+- Added email-code registration verification and password recovery with expiry, resend/guess limits, recovery grants and session invalidation.
+- Added an encrypted mail queue, CLI SMTP worker, configuration generator and read-only diagnostic.
+- Added canonical +60 phone input, password confirmation and profile email-change protection.
+- Owner-provided OAuth settings, private mail credentials, migrations, scheduling and actual inbox delivery require separate environment validation.
 
-## 2026-12-11 - Department image editor layout
+## 2026-12-01 — Payments and application workflow
 
-- Separated department cards from their single image editor. Preserved current images and warned before switching with an unsaved file.
+- Added Stripe Sandbox checkout, address selection, cart variant editing and catalogue search suggestions.
+- Expanded help/privacy pages and reorganised checkout, order confirmation and sign-in.
+- Added recommendation intent improvements, account-based chat history and responsive storefront/administrator workflows.
+- Consolidated administrator image/stock controls, inline editors, filters, contextual navigation and account menus.
 
-## 2026-12-11 - Admin back links
+## 2026-11-30 — Storefront presentation
 
-- Used a single-line text link for admin back navigation and removed the fixed-width order back button.
+- Refined the editorial homepage, hero/navigation contrast, image display, shopping bag/filter drawers, shipping ticker and notifications.
+- Preserved keyboard feedback and reduced-motion handling.
+- Added component-discovery configuration; this did not introduce a React runtime or a frontend build requirement.
 
-## 2026-12-11 - Admin navigation and export controls
+## 2026-11-20 to 2026-11-27 — Initial feature development
 
-- Kept Contact enquiries inside the Customers submenu after responsive navigation enhancement, aligned the brand mark with the header text, and shared the download icon across export controls.
+- Added promotions, order discount snapshots, selected-item checkout, stock handling, addresses, customer administration, reviews, recommendations and payment history.
+- Fixed installation-marker loops and added schema-readiness checks for existing databases.
+- Updated branding to HIFIVE, consolidated setup documentation and prepared GitHub deployment.
+- Added New In rotation, separate administrator sign-in, asynchronous saved items and improved account/review entry points.
 
-## 2026-12-10 - Shopping bag during pending payment
+## Other changes without a dated heading
 
-- Restricted cart locks to reserved items while an existing payment is pending. Other bag items stay editable, and only one checkout can be pending at a time.
+The original log did not assign dates to these entries; no dates are inferred here.
 
-## 2026-12-10 - Order and inventory exports and customer workspace
+- Added authenticated customer password changes, account layout refinements, order-event timelines and grouped catalogue filters.
+- Added administrator editing of Kids collection assignments and optional Unisex schema support; included eligible Unisex products in Boys/Girls filters.
+- Added homepage collection reveals, loading/submit feedback and a waiting indicator for the Style assistant, with reduced-motion handling.
+- Moved shopping bag recommendations out of the selection response into the existing asynchronous request to reduce checkout-selection delays.
 
-- Added administrator CSV exports for orders and inventory. Separated the customer register from its profile, order, and address views.
+## Historical verification and outstanding work
 
-## 2026-12-10 - Dashboard export menu motion
+| Area | What the existing notes record | What remains to verify |
+|---|---|---|
+| Source checks | An earlier UI pass recorded 37 existing PHP test scripts, template lint and whitespace checks passing. Later cart work recorded syntax checks, 8 recommendation-selection checks and 35 cart-edit checks. | These were historical runs, not a fresh regression run of the current tree. |
+| Responsive pages | Catalogue, one product page and administrator sign-in had 18 viewport measurements without page-width overflow. A later administrator sweep recorded 36 landing-page measurements, plus a narrow Overview check. | Nested editors/reports, all routes, real touch gestures, role-denial checks and form submissions were not fully covered. |
+| Populated cart and checkout | An earlier selection timed out. After moving recommendations out of that response, one local HTTP sample selected the item in 12.77 seconds; checkout returned HTTP 200 with RM129.90 subtotal and RM137.90 total. The test item was removed afterwards. | Intermittent latency, responsive populated-checkout behaviour, address/promotion interactions and complete order/payment submission were not established by that sample. |
+| External integrations | OAuth, email and Stripe setup instructions exist. | Validate actual callbacks, mail delivery, payment events and scheduled workers in the intended test environment. |
+| Database conversion | A local ID conversion rehearsal and staged CLI are documented. Numeric IDs remain the default. | Hosted permissions, production cutover, provider interactions and reversal after new writes remain unverified. |
 
-- Added a short export menu transition, keyboard dismissal, and reduced-motion support.
+Deleting an obsolete UI work log does not resolve its open test items. Keep this table current as checks are completed, and record the environment and evidence for future results.
 
-## 2026-12-10 - Dashboard disclosure controls
+## Maintenance notes
 
-- Added sales data disclosure motion and a mobile disclosure for the recent orders table. Kept the View all shortcut available when closed.
+- Use [README](README.md) for the website, setup and optional integrations, and [the code walkthrough](docs/CODE-WALKTHROUGH.md) for the six-module mapping.
+- Preserve private configuration, uploaded files and the installation marker when updating an existing store.
+- Apply only the migrations required by the installed schema. Do not reinstall or overwrite an existing database to update documentation.
 
-## 2026-12-10 - Contact email link
-
-- Opened the public contact address in Gmail web compose with the recipient prefilled.
-
-## 2026-12-10 - Company Gmail and sold-out products
-
-- Routed replies through the HIFIVE Gmail sign-in chooser. Aligned payment summary amounts with their labels and separated draft products from sold-out products.
-
-## 2026-12-10 - Pending payment controls
-
-- Added slide-to-resume for pending test checkout and removed the manual refresh control. Continued automatic payment status checks while the page is visible.
-
-## 2026-12-10 - Table and sort control alignment
-
-- Left-aligned amount columns in customer and admin tables and kept the current sort selection inside the animated menu.
-
-## 2026-12-10 - Homepage management and company enquiry replies
-
-- Tucked enquiries under Customers, limited reply sending to the configured HIFIVE Gmail account, and refined homepage banner rows, editor groups, and image previews.
-
-## 2026-12-10 - Customer care Gmail
-
-- Opened enquiry replies in Gmail with the HIFIVE customer care account requested and the recipient and reference prefilled.
-
-## 2026-12-10 - Homepage overview and enquiry details
-
-- Compacted the homepage management overview, moved banner editing behind Add/Edit, and grouped enquiry messages and processing controls. Added colour-coded enquiry statuses and aligned filter actions.
-
-## 2026-12-10 - Catalogue controls and support navigation
-
-- Tightened filter count spacing, standardized product photo corners at 12 px, and scoped help navigation to its current topic group. Grouped Contact enquiries under Customers.
-
-## 2026-12-10 - Sold-out cards and model diagnostics
-
-- Added sold-out labels to product cards and server-side model failure codes without logging credentials or response content.
-
-## 2026-12-10 - Catalogue sort transitions
-
-- Updated catalogue sorting without reloading the toolbar. Added the current sort label, keyboard dismissal, delayed skeletons, and browser history support.
-
-## 2026-12-10 - Bag and checkout feedback
-
-- Added free delivery progress, animated changed amounts, and refreshed checkout after editing the bag drawer. Improved payment slider contrast, admin return labels, and monetary column alignment.
-
-## 2026-12-10 - Live homepage banner previews
-
-- Added desktop and mobile banner previews that update from local image selections, title, button text, and alignment before saving.
-
-## 2026-12-10 - Catalogue filter preview
-
-- Added removable filter selections, live result counts, price sliders, and department-specific storefront sizes.
-
-## 2026-12-10 - Compact cookie notice
-
-- Replaced the cookie notice card with a short, bottom-centred bar. Retained the policy link and acknowledgement behaviour.
-
-## 2026-12-10 - Product image frames
-
-- Unified storefront product image frames with rounded corners and a light background across catalogue cards, homepage products, recommendations, and product galleries.
-
-## 2026-12-10 - Contact channel layout
-
-- Grouped public email, phone and WhatsApp links into consistent rows next to the enquiry form.
-
-## 2026-12-10 - Account and report layout refinement
-
-- Aligned order totals, reduced separators, grouped reviews, and simplified address editing. Kept account navigation for Wishlist opened from the profile. Split the information navigation into two groups and added readable order-status badges. Aligned Dashboard Export with its toolbar.
-
-## 2026-12-10 - Account and storefront controls
-
-- Aligned account panels, collapsed security forms, supplied store phone and WhatsApp defaults, and applied the shared 12 px button shape. Left-aligned the catalogue filter drawer.
-
-## 2026-12-10 - Contact enquiries
-
-- Added direct phone and optional WhatsApp links, an order-aware contact form, and a searchable admin inbox. Existing deployments require database/contact-enquiries.sql.
-
-## 2026-12-10 - A4 test receipts
-
-- Added printable test receipts to confirmed payments and order details. Receipts use saved order amounts and are available only to the owner of an eligible paid order.
-
-## 2026-12-10 - Dashboard summary export
-
-- Added an Export menu with CSV and a printable A4 summary using the selected dashboard period, a sales trend, current operations, and a test-sales label.
-
-## 2026-12-10 - Storefront controls and dashboard export
-
-- Nested the sign-in image under website content, set the checkout promotion input to white, centered the product save and assistant icons, and restored square purchase buttons. Simplified Dashboard Export and removed the duplicate Open orders link.
-
-## 2026-12-10 - Admin table density
-
-- Gave the promotions list more desktop width and stacked its editor at narrower sizes. Grouped row actions with wrapping and tightened the mobile cards for Products, Orders, and Promotions.
-
-## 2026-12-10 - Shared primary button shape
-
-- Applied the shared 12 px radius to authentication, account save, catalogue filter apply, and admin primary buttons. Git whitespace check passed. Browser verification and deployment are pending.
-
-## 2026-12-10 - Admin selection and purchase buttons
-
-- Applied current-row highlighting to customer, promotion, category, and order records when their edit or details view is active. Purchase buttons use the shared small-radius token. PHP syntax and whitespace checks passed locally.
-
-## 2026-12-10 — Homepage department cards and sign-in image
-
-- Added independent image uploads for the homepage department cards and the shared sign-in image. Existing images serve as defaults. Removed image controls from category management and retained existing category records and files. PHP syntax and Git whitespace checks passed. Browser upload verification and deployment are pending.
-
-## 2026-12-10 - Storefront and dashboard copy
-
-- Removed redundant storefront labels and shortened review, sign-up, recommendation, promotion, and brand settings guidance. Simplified dashboard text while retaining test-sales labels and metric definitions. PHP syntax and Git whitespace checks passed. Browser verification and deployment are pending.
-
-## 2026-12-10 - First pass on storefront and admin copy
-
-- Removed redundant labels and shortened guidance in New In, Search, Checkout, Order Details, and the admin image sections. Retained payment warnings and full order references. PHP and JavaScript syntax checked locally. Browser verification and deployment are pending.
-
-## 2026-12-10 — Customer order list
-
-- Show the full order reference and placement date below the product summary in My orders. Retain order status, total, and the existing order and payment actions. Updated the customer orders template and stylesheet. PHP syntax checked locally. Browser verification and deployment are pending.
-
-## 2026-12-09 — Admin dashboard and table refinements
-
-- Grouped dashboard metrics with subtle background colours. Paid test sales and new customer registrations show directional comparisons against the preceding interval of equal length when a percentage can be calculated and the value changed.
-- Added staggered metric and chart entry, eased number counts, and left-to-right sales line drawing. The dashboard respects reduced-motion preferences.
-- Capped the visible stock notification badge at 99+ while keeping the exact count in its accessible label. Retained the existing six status colours and text labels.
-- Added sticky admin table headers, a sticky first column on wider screens, and alternating row backgrounds. Row actions remain visible for mouse, keyboard, and touch users.
-- Added a funnel icon to the sales period filter and retained the dropdown indicator.
-- PHP and JavaScript syntax checks passed. Browser verification and deployment are pending.
-
-## 2026-12-09 — Shared design guidelines
-
-- Documented HIFIVE's palette, typography, spacing, radii, and common components in [DESIGN.md](DESIGN.md).
-- Shared the purchase button style across Product Details and New In, and aligned admin card spacing and radii.
-
-## Historical summary — 20 November to 1 December 2026
-
-This English summary condenses earlier development notes. Full batch details, file lists, and verification records are in [the original changelog at commit fd0a41b](https://github.com/tiruhui1214/Fashion/blob/fd0a41b503cb99f3f903f65723f712f3a0247c63/CHANGELOG.md).
-
-- **20 November.** Added promotion management and order discount snapshots, checkout selection and stock handling, saved addresses, customer management, inventory variant controls, review moderation, outfit recommendations, and order/payment history. Fixed setup loops involving the installation marker and added schema readiness checks for existing databases. Moved the assistant into a floating storefront panel.
-- **26 November.** Updated branding to HIFIVE, consolidated user documentation, prepared GitHub deployment, and integrated the supplied primary, brand, and favicon assets.
-- **27 November.** Added the New In carousel and automatic rotation, refined cursor and slide direction, separated admin sign-in, improved account and review entry points, fixed stale assistant preferences, and introduced asynchronous wishlist updates and an account icon.
-- **30 November.** Refined the editorial homepage, hero and navigation contrast, and admin image settings. Added responsive layouts, page transitions, shopping bag and filter drawers, shipping ticker, filled product photography and zoom, timed notifications, and simplified New In controls.
-- **1 December.** Expanded help and privacy pages, added Stripe Sandbox checkout and updated its API parameters, fixed fallback UI flashing, and reorganised checkout, order confirmation, sign-in, and Our Story. Added address selection, catalogue search suggestions and cart variant editing. Improved multilingual recommendation intent, account-based chat history and drag behaviour. Refined responsive storefront and admin layouts, sidebar motion, filtering, confirmation dialogs, stock and order feedback, and main branch deployment.
-
-## 2026-11-30 | React Bits MCP setup
-
-- Added components.json with the @react-bits registry for component discovery.
-- Registered the shadcn MCP server in this computer's Codex configuration; teammates must configure their own Codex client.
-- No React runtime, components, or page animations installed. Restart Codex to load the server.
-- Validation: parsed project JSON and Codex TOML; verified registry URL and server launch configuration. Live MCP connection must be checked after restart.
-
-## 2026-11-30 | Hero navigation contrast
-
-- Added a dark translucent, blurred homepage navigation background for readable white navigation and logo.
-- White navigation background now appears near the end of the hero, with a 0.7-second colour transition; reverse scrolling restores the dark state.
-- Recalculates on resize and respects reduced-motion preferences. Existing hero images and layout retained.
-- Validation: JavaScript syntax and header scroll-state checks.
-
-## 2026-11-30 | Feathered hero navigation gradient
-
-- Replaced the rectangular translucent navigation fill and blur with a dark-to-transparent gradient extending 100px below the header.
-- Gradient ignores pointer input and fades out when the white scrolled navigation appears; reduced-motion preferences retained.
-- Validation: checked gradient, scrolled override and non-interactive pseudo-element rules.
-
-## 2026-12-01 — Admin workspace and image entry points
-
-- Grouped homepage/category banners/brand settings under Website content; renamed the stock entry Inventory.
-- Linked product details to the same product's colours, images and stock, with consistent contextual navigation.
-- Standardised admin cards, filters, form columns, upload fields and action spacing across desktop and mobile.
-- Added local replacement-image previews that work after partial navigation; retained validation, stock handling, existing image data and reduced-motion behaviour.
-
-## 2026-12-01 — Inline admin editors
-
-- Replaced generic Add/Edit side drawers with adjacent list/editor columns; stacked editor first on narrow screens.
-- Kept the dedicated product editor; placed variant, gallery and stock controls together.
-- Removed generated floating Add buttons and aligned save controls within their forms.
-
-## 2026-12-01 — Admin account menu and sidebar motion
-
-- Replaced duplicate logout/view-store entries with a compact account dropdown.
-- Kept logout confirmation, keyboard access, Escape and outside-click dismissal.
-- Preserved multiple expanded sidebar groups during navigation; automatic expansion and manual collapse share smooth height motion and respect reduced motion.
-
-## 2026-12-01 — Filter toolbar alignment
-
-- Standardised top-level admin search/select toolbars, input widths and Search/Clear heights across pages.
-- Aligned Add product with the desktop filter controls; used a deliberate stacked mobile layout.
-- Preserved automatic product/banner selectors and inline list editors.
-
-## 2026-12-02 — Authentication photography
-
-- Replaced the shared sign-in/registration illustration with the supplied studio photograph. Preserved typography, overlay and responsive layout; centred the image crop.
-
-## 2026-12-02 — Service section and footer hierarchy
-
-- Added a warm grey homepage service section with three line icons, concise headings and supporting text.
-- Changed the shared footer to charcoal with readable off-white text while preserving its link layout and underline interactions.
-- Added restrained one-time service entry motion with reduced-motion support and a stacked mobile layout.
-
-## 2026-12-02 — Light footer refinement
-
-- Removed service icons and separators; centred three text-only promises with spacing between them.
-- Used pale warm grey for services and warm white for the shared footer, with charcoal headings and readable grey supporting text.
-- Preserved footer links, underline feedback, entry motion and mobile stacking.
-
-- Swapped the two backgrounds: warm-white service section (#F7F6F2), pale warm-grey footer (#EAE7E1); layout and motion retained.
-
-## 2026-12-02 — Google customer sign-in integration
-
-- Added configurable Continue with Google on customer sign-in/register and explicit password-confirmed account linking in account details.
-- Added an additive Google identity migration; retained existing password accounts and prevented automatic email-only merging or admin access through Google.
-- Added state, nonce, PKCE, signed ID-token validation, one-use callback state, safe return destinations and session rotation.
-- Added private auth configuration exclusions, deployment support and setup instructions. Live OAuth testing still requires the owner's Google credentials and redirect configuration; verification/recovery mail setup remains a separate pending step.
-
-## 2026-12-02 — Gmail email verification and password recovery
-
-- Added email-code verification before creating new email/password customers; preserved existing accounts and Google login.
-- Added customer Forgot password → code verification → new password, one-use reset grants and invalidation of existing sessions.
-- Added six-digit expiry/guess limits, resend cooldown, email/IP rate limits and generic account-recovery responses.
-- Added encrypted email queue, CLI-only Gmail SMTP worker, additive migration, pinned PHPMailer 7.3.0 with license/source hashes and a private-config generator.
-- Added responsive verification forms, paste/autofill input and resend countdown. Credentials, live migration, scheduler and real delivery still require owner setup; no live email is sent during tests.
-
-## 2026-12-02 — Email setup diagnostics
-- Added a CLI-only, read-only mail configuration check with masked PASS/FAIL output and environment-override hints; no credentials or raw errors are displayed.
-
-## 2026-12-02 — Account UI, input validation and saved items
-
-- Added Google's official logo to Continue with Google and consistent customer/admin auth photo geometry.
-- Fixed notification header measurement when admin markup loads after the motion script.
-- Added fixed +60 phone controls and canonical server-side storage across customer/admin/address forms.
-- Unified new-password confirmation and stronger length rules, added admin-customer password confirmation and protected profile email changes.
-- Made Google binding status and confirmed password recovery available from account details.
-- Removed unrelated account sidebar from the standalone Wishlist page; retained async saved-item interactions.
-
-## 2026-12-02 — Navigation text and editable detail photos
-
-- Increased desktop navigation to 14 px without shrinking mobile drawer links.
-- Added Edit photo to the product detail gallery, optional replacement uploads, product-bound validation and context-preserving saves/deletes.
-- Corrected native file-button height/padding across customer and admin upload fields.
-
-- Updated the footer to a restrained top-to-bottom warm-white/stone gradient, retaining the existing text, layout and link interactions.
-
-
-Orders: add All / To pay / In progress / Completed / Cancelled categories with counts and pagination. Pending-payment bags remain visible read-only; existing payment and inventory guards are retained.
-
-
-2026-12-04 — Add first-visit necessary-storage notice, semantic status badges, protected admin stock notification bell, single-category sidebar collapse, newest-first bag rows, debounced quantity saving, live stock warnings and idle refresh. Preserve checkout stock locks and pending-payment read-only bag.
-
-
-2026-12-04 — Centre the cookie notice at the bottom; suppress it on its information page without recording acknowledgement. Extend status badges to catalogue, inventory, reviews, customer history and payment records; display readable payment-status labels.
-
-
-2026-12-07 — Add Card + FPX support for new Stripe test orders after an additive database migration. Snapshot the allowed methods on each order so legacy pending retries stay card-only. Preserve payment verification, stock reservations, cancellation and idempotency. Update checkout wording and setup steps; courier integration unchanged.
-
-## 2026-12-09 - Expanded demonstration catalogue
-
-- Added 76 sample products across 19 categories: 28 Women, 24 Men, and 24 Kids. Verified 93 published products in the configured database.
-
-## 2026-12-09 - Curated arrivals and shopping continuity
-
-- Limited New In to 12 published selections, with up to 8 in the carousel. Administrators can curate the list after applying the SQL migration.
-- Opened assistant recommendations on their available colour and size, and allowed customers to resume saved conversations.
-- Added delayed loading placeholders for catalogue navigation and admin table reads, with static placeholders under reduced motion.
-
-## 2026-12-09 - Product responses and payment schema checks
-
-- Return HTTP 404 for unavailable products while preserving the storefront message.
-- Normalise SQL line endings before comparing payment table definitions.
-
-## 2026-12-09 - Customer interaction states
-
-- Added shared customer control feedback, focus styling, selected states, and reduced-motion rules.
-- Aligned chat panel motion and prevented search Escape from also dismissing the chat panel.
-
-## 2026-12-10 - Kids navigation and compact product controls
-
-- Added a Boys and Girls navigation disclosure, compacted product purchase controls, and switched the Style assistant launcher to an icon with a hover label.
-
-## 2026-12-10 - Shopping bag drawer refinements
-
-- Added a live bag count, compact item rows, horizontal recommendations, and a safer mobile checkout footer.
-
-## 2026-12-10 - Consistent storefront corner radii
-
-- Reused the shared 12px radius for customer form controls and shopping bag thumbnails across items and recommendations.
-
-## 2026-12-10 - Payment confirmation and Kids navigation
-
-- Refined verified payment confirmation, added reference copying and shopping links, and clarified the current Kids navigation selection.
-
-## Full-application UI refinement
-
-- Aligned storefront controls and functional page spacing, improved account order dates, and refined admin tables, forms, and sign-in styling.
-
-- Moved shopping bag recommendation rendering off the selection response to avoid delaying checkout access.
-
-## 2026-12-10 - Editorial product image alignment
-
-- Fixed homepage product image frames to a 3:4 ratio and used square corners for catalogue, New In, and search product cards.
-
-- Restored Kids as a direct navigation link and kept Boys and Girls in the catalogue filters.
-
-## Customer password changes
-
-- Added an authenticated password change form to Profile. Password recovery remains on the customer sign-in page.
-
-## Dashboard navigation and report export
-
-- Refined admin disclosure arrows and dashboard action alignment. Added an administrator-only CSV summary for the selected reporting period.
-
-## Dashboard reference layout
-
-- Reworked Overview into a segmented period toolbar, compact metric row, burgundy sales area chart, and aligned order and stock panels.
-
-## Order and purchase interaction refinements
-
-- Aligned monetary values, highlighted the active product and variant row, and displayed recorded order events in a vertical timeline.
-- Added a reduced-motion-aware wishlist particle burst and an optional swipe shortcut for Stripe test checkout.
-
-## Customer account layout refinement
-
-- Grouped account content on subtle surfaces, separated rows with spacing, and replaced boxed sidebar focus with an underline.
-
-## Product photography and catalogue controls
-
-- Set product galleries to 3:4, squared primary commerce buttons, combined swipe and click checkout, and added grouped multi-select catalogue filters.
-
-## 2026-12-13 - Assistant sizing and deployment checks
-
-- Added age-based Kids sizing guidance in English, Chinese and Malay. Follow-up catalogue searches retain the suggested size.
-- Fixed Kids recommendation demo fixtures and made review assertions tolerant of HTML whitespace.
-
-## 2026-12-13 - Assistant catalogue queries
-
-- Recognise conversational size labels and Boys or Girls preferences.
-- Check active catalogue items by full product name with colour and size matched on the same in-stock variant.
-
-## 2026-12-15 - Catalogue price filters and CSV IDs
-
-- Align price labels and sliders and use whole-ringgit filter bounds. Stored prices retain cents.
-- Export prefixed product, variant and order IDs from the migrated schema. Retain SKU and order reference fields.
-- Add an optional migration to prefix assigned Kids product names with Boys or Girls.
-
-## 2026-12-15 - Customer order actions
-
-- Place the return link above the order title, group receipt and contact links with payment details, and align Continue shopping with the order content.
-
-## Kids collection in Products
-
-- Show the assigned Kids collection beside the product price and let administrators edit it for Kids products.
-- Add an optional schema upgrade for Unisex. Preserve existing product names and collection assignments.
-
-## Storefront Kids collection labels
-
-- Show Boys, Girls or Unisex on Kids product cards and detail pages.
-- Include Unisex pieces in Boys and Girls filters after the Unisex schema update.
-
-## Homepage collection motion
-
-- Reveal Women, Men and Kids images from bottom to top when the group enters view.
-- Fade in New Arrivals and Featured cards in sequence. Honour reduced motion and show content immediately on keyboard focus.
-
-## Waiting and submit feedback
-
-- Show a three-dot bubble while the Style Assistant is preparing a reply.
-- Show delayed loading feedback inside selected shopping and account buttons.

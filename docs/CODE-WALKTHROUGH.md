@@ -21,7 +21,7 @@ Use the browser's Network panel to follow a POST → redirect → GET. Refreshin
 | Order | admin-orders.php, feature-services.php, admin-feature-actions.php; orders/order_items/payments/order_status_history | Simulated payment, search/status, cancellation and once-only stock restoration |
 | Review and Rating | product-reviews.php, admin-reviews.php, feature-actions.php; reviews | Completed-purchase reviews, editing, moderation, visible-only average/count |
 
-Authentication and content/brand management are shared support. The floating recommendation assistant and selected-cart complements are independent entry points; see [README — AI setup](../README.md#4-ai-setup). Actual individual contributions and tutor-approved module names must match the report. PHP files are under app/ unless otherwise noted.
+Authentication and content/brand management are shared support. The floating recommendation assistant and selected-cart complements are independent entry points; see [README — AI setup](../README.md#groq-or-another-compatible-ai-provider). Actual individual contributions and tutor-approved module names must match the report. PHP files are under app/ unless otherwise noted.
 
 ## Explain these business rules in your own words
 
@@ -56,3 +56,4 @@ The project is not a replacement for your individual understanding, original wor
 ## Database versus brand
 
 HIFIVE is the storefront name. Database names and service credentials come from config.local.php and need not match the brand. An existing legacy brand_name value is displayed as HIFIVE; newly entered custom brand names remain supported. Existing SKU/order references are historical identifiers, not labels to rewrite.
+

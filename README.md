@@ -1,8 +1,48 @@
 # HIFIVE
 
-HIFIVE is a fashion store for a student project. Browse clothing, save favourites and place test orders. Checkout uses a local simulation or Stripe Sandbox. **No real payment is collected.**
+**A fashion storefront built with PHP, MariaDB, HTML, CSS and JavaScript.**
 
-[Visit HIFIVE](https://hifive.alwaysdata.net/) · [Customer guide](#9-customer-guide) · [Administrator guide](#10-administrator-guide) · [Install locally](#4-local-installation)
+## Open the website
+
+### [Visit HIFIVE →](https://hifive.alwaysdata.net/)
+
+**Website:** https://hifive.alwaysdata.net/
+
+Open the link in your browser to try the hosted store. No download, local installation or XAMPP is needed to browse the website.
+
+1. Browse Women, Men, Kids and New In, or search for a product.
+2. Register or sign in as a customer when you want to use favourites, the shopping bag and account features.
+3. Choose a product's colour, size and quantity, then follow the checkout flow.
+4. View test orders and receipts under **My orders**.
+
+HIFIVE is a student project. Checkout uses a local simulation or Stripe Sandbox. **No real payment is collected.**
+
+[Customer guide](#9-customer-guide) · [Administrator guide](#10-administrator-guide) · [Install locally](#4-local-installation) · [Source repository](https://github.com/tiruhui1214/Fashion)
+
+## Screenshots
+
+### Desktop storefront
+
+![HIFIVE desktop storefront](docs/home-desktop.png)
+
+<details>
+<summary>More screenshots: mobile, products and administration</summary>
+
+### Mobile storefront
+
+<img src="docs/home-mobile.png" alt="HIFIVE mobile storefront" width="320" />
+
+### Product page
+
+![HIFIVE product page](docs/product-desktop.png)
+
+### Administrator dashboard
+
+![HIFIVE administrator dashboard](docs/dashboard-desktop.png)
+
+</details>
+
+Screenshots illustrate the project interface; the hosted catalogue and content may change.
 
 ## Contents
 
@@ -217,3 +257,4 @@ Push or merge to `main` to trigger deployment. Configure the repository's Action
 - Use test payment credentials only. Never expose a verification code or API key in logs or screenshots.
 
 [Changelog](CHANGELOG.md) · [Design guidelines](DESIGN.md) · [Code walkthrough](docs/CODE-WALKTHROUGH.md) · [Database migration and rollback](database/ID-REHEARSAL.md)
+
