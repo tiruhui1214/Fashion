@@ -19,31 +19,6 @@ HIFIVE is a student project. Checkout uses a local simulation or Stripe Sandbox.
 
 [Customer guide](#9-customer-guide) · [Administrator guide](#10-administrator-guide) · [Install locally](#4-local-installation) · [Source repository](https://github.com/tiruhui1214/Fashion)
 
-## Screenshots
-
-### Desktop storefront
-
-![HIFIVE desktop storefront](docs/home-desktop.png)
-
-<details>
-<summary>More screenshots: mobile, products and administration</summary>
-
-### Mobile storefront
-
-<img src="docs/home-mobile.png" alt="HIFIVE mobile storefront" width="320" />
-
-### Product page
-
-![HIFIVE product page](docs/product-desktop.png)
-
-### Administrator dashboard
-
-![HIFIVE administrator dashboard](docs/dashboard-desktop.png)
-
-</details>
-
-Screenshots illustrate the project interface; the hosted catalogue and content may change.
-
 ## Contents
 
 [1. Overview](#1-overview) · [2. Features](#2-features) · [3. Technology and requirements](#3-technology-and-requirements) · [4. Local installation](#4-local-installation) · [5. Database](#5-database) · [6. Configuration](#6-configuration) · [7. Optional services](#7-optional-services) · [8. Running the application](#8-running-the-application) · [9. Customer guide](#9-customer-guide) · [10. Administrator guide](#10-administrator-guide) · [11. Deployment](#11-deployment) · [12. Troubleshooting](#12-troubleshooting) · [13. Security](#13-security)
